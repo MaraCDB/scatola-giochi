@@ -1,0 +1,48 @@
+export const BOX_STYLES = ['tin', 'cardboard', 'print'] as const;
+export const ITEM_IDS = ['die', 'cat', 'yarn', 'cow', 'dragon', 'crown', 'rocket', 'fish', 'car', 'hen', 'castle', 'rainbow'] as const;
+export const AVATAR_IDS = ['cat', 'cow', 'dragon', 'rabbit'] as const;
+export const FRAME_IDS = ['plain', 'rope', 'dots'] as const;
+export const BACKGROUND_IDS = ['plain', 'meadow', 'night'] as const;
+export const GAME_SIZES = ['small', 'medium', 'large'] as const;
+export const SHEET_IDS = ['coloring-1', 'coloring-2', 'recipe-1', 'recipe-2', 'craft-1', 'craft-2', 'together-1', 'together-2'] as const;
+
+export type BoxStyle = (typeof BOX_STYLES)[number];
+export type ItemId = (typeof ITEM_IDS)[number];
+export type AvatarId = (typeof AVATAR_IDS)[number];
+export type FrameId = (typeof FRAME_IDS)[number];
+export type BackgroundId = (typeof BACKGROUND_IDS)[number];
+export type GameSize = (typeof GAME_SIZES)[number];
+export type SheetId = (typeof SHEET_IDS)[number];
+
+export type GameId = 'snakes' | 'memory';
+export type Seat =
+  | { kind: 'profile'; profileId: string; avatar: AvatarId }
+  | { kind: 'guest' | 'bot'; avatar: AvatarId };
+export interface SnakesState { size: GameSize; seats: Seat[]; positions: number[]; turn: number; winner: number | null }
+export interface MemoryState { size: GameSize; seats: Seat[]; cards: ItemId[]; matchedBy: (number | null)[]; faceUp: number[]; turn: number }
+export type Slots = readonly (ItemId | null)[];
+
+export interface Profile {
+  id: string; name: string; avatar: AvatarId;
+  startStyle: BoxStyle; secondStyle: BoxStyle | null; boxStyle: BoxStyle;
+  frame: FrameId; background: BackgroundId; slots: Slots;
+  stars: number; celebratedLevel: number; celebratedRewards: string[];
+  savedGames: { snakes: SnakesState | null; memory: MemoryState | null };
+  createdAt: string;
+}
+export interface AppData { version: 1; profiles: Profile[]; settings: { muted: boolean; volume: number }; lastExportAt: string | null }
+
+export const CURRENT_VERSION: AppData['version'] = 1;
+export const MAX_PROFILES = 6;
+export const SLOT_COUNT = 6;
+export const MAX_NAME_LENGTH = 20;
+export const DEFAULT_VOLUME = 0.7;
+export const SNAKES_CELL_COUNTS: Readonly<Record<GameSize, number>> = { small: 36, medium: 64, large: 100 };
+export const MEMORY_CARD_COUNTS: Readonly<Record<GameSize, number>> = { small: 6, medium: 12, large: 16 };
+
+/**
+ * Creates the data of an app that has never been used.
+ */
+export function emptyAppData(): AppData {
+  return { version: CURRENT_VERSION, profiles: [], settings: { muted: false, volume: DEFAULT_VOLUME }, lastExportAt: null };
+}

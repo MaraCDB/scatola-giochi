@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { emptyAppData, type AppData } from './model';
+import { loadAppData, openStorage, saveAppData } from './storage';
+
+const DATA_KEY = 'la-scatola-dei-giochi:data';
+const BROKEN_KEY_PREFIX = 'la-scatola-dei-giochi:broken-';
+
+function readBrokenCopies(): (string | null)[] {
+  return Object.keys(localStorage)
+    .filter((key) => key.startsWith(BROKEN_KEY_PREFIX))
+    .map((key) => localStorage.getItem(key));
+}
+
+function failOn(method: 'getItem' | 'setItem'): void {
+  vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+    throw new DOMException('denied');
+  });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  localStorage.clear();
+});
+
+describe('openStorage', () => {
+  it('returns the local storage', () => {
+    expect(openStorage()).toBe(localStorage);
+  });
+
+  it('returns null when access is denied', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('denied');
+    });
+
+    expect(openStorage()).toBeNull();
+  });
+});
+
+describe('loadAppData', () => {
+  it('returns empty without data', () => {
+    expect(loadAppData(localStorage)).toEqual({ status: 'empty', data: emptyAppData() });
+  });
+
+  it('returns the saved data', () => {
+    const data: AppData = { ...emptyAppData(), settings: { muted: true, volume: 0.2 } };
+
+    expect(saveAppData(localStorage, data)).toBe(true);
+    expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(data));
+    expect(loadAppData(localStorage)).toEqual({ status: 'ok', data });
+  });
+
+  it.each([
+    ['broken JSON', '{"version":'],
+    ['wrong content', '{"version":1}'],
+    ['a newer version', '{"version":2}'],
+    ['an empty text', ''],
+  ])('keeps a copy of an unreadable document: %s', (_, text) => {
+    localStorage.setItem(DATA_KEY, text);
+
+    expect(loadAppData(localStorage)).toEqual({ status: 'unreadable', data: emptyAppData() });
+    expect(readBrokenCopies()).toEqual([text]);
+  });
+
+  it('does not copy the same unreadable document twice', () => {
+    vi.useFakeTimers();
+    localStorage.setItem(DATA_KEY, 'broken');
+    loadAppData(localStorage);
+    vi.advanceTimersByTime(1000);
+    loadAppData(localStorage);
+
+    expect(readBrokenCopies()).toEqual(['broken']);
+
+    localStorage.setItem(DATA_KEY, 'broken again');
+    loadAppData(localStorage);
+
+    expect(readBrokenCopies().sort()).toEqual(['broken', 'broken again']);
+  });
+
+  it('reports unreadable when the copy cannot be written', () => {
+    localStorage.setItem(DATA_KEY, 'broken');
+    failOn('setItem');
+
+    expect(loadAppData(localStorage).status).toBe('unreadable');
+  });
+
+  it('reports unreadable when reading throws', () => {
+    failOn('getItem');
+
+    expect(loadAppData(localStorage)).toEqual({ status: 'unreadable', data: emptyAppData() });
+  });
+});
+
+describe('saveAppData', () => {
+  it('returns false when the storage is full', () => {
+    failOn('setItem');
+
+    expect(saveAppData(localStorage, emptyAppData())).toBe(false);
+  });
+
+  it('works without storage', () => {
+    expect(loadAppData(null)).toEqual({ status: 'empty', data: emptyAppData() });
+    expect(saveAppData(null, emptyAppData())).toBe(false);
+  });
+});
