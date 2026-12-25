@@ -1,0 +1,36 @@
+[data-box-style='print'] {
+  --font: 'Londrina Solid', system-ui, sans-serif;
+  --table: #f04e30;
+  --text: #141414;
+  --frame: #ffc61a;
+  --f1: #ffc61a;
+  --f2: #1f5fd0;
+  --radius: 0px;
+  --box-shadow: 0 0 0 4px #141414, 9px 9px 0 4px #141414;
+  --inside: #fff;
+  --inside-shadow: 0 0 0 4px #141414;
+  --slot: #fff;
+  --slot-border: 3px solid #141414;
+  --slot-radius: 0px;
+  --slot-shadow: none;
+  --line: #141414;
+  --off: #fff;
+  --on: #1f5fd0;
+  --on-text: #fff;
+  --dot: 0;
+  --locker: #fff;
+  --sky: #bcd6ff;
+  --grass: #ffc61a;
+  --ink: #141414;
+  --a: #ffc61a;
+  --b: #f04e30;
+  --c: #1f5fd0;
+  --w: #fff;
+  --sw: 3.5;
+  --obj-filter: none;
+}
+
+[data-box-style='print'] .box-title {
+  font-size: 27px;
+  font-weight: 900;
+}

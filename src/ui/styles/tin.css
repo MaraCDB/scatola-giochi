@@ -1,0 +1,31 @@
+[data-box-style='tin'] {
+  --font: 'Grandstander', system-ui, sans-serif;
+  --table: #23465c;
+  --text: #2a1a14;
+  --frame: #b3202c;
+  --f1: #b3202c;
+  --f2: #e2b04a;
+  --radius: 26px;
+  --box-shadow: inset 0 0 0 3px #e2b04a, inset 0 3px 8px #ffffff70, 0 12px 22px #0006;
+  --inside: linear-gradient(135deg, #d9dde0, #aab2b8 45%, #e4e7e9);
+  --inside-shadow: inset 0 5px 12px #0007;
+  --slot: #f4f5f5;
+  --slot-border: 2px solid #89939a;
+  --slot-radius: 14px;
+  --slot-shadow: inset 0 3px 6px #0004;
+  --line: #6f7a82;
+  --off: #c3cace;
+  --on: #b3202c;
+  --on-text: #fff;
+  --dot: 8px;
+  --locker: linear-gradient(160deg, #e3e6e8, #b9c0c5);
+  --sky: #8fd0ea;
+  --grass: #5fa845;
+  --ink: #3a2018;
+  --a: #ef8a2b;
+  --b: #d63a3a;
+  --c: #2f8f83;
+  --w: #fff;
+  --sw: 2.5;
+  --obj-filter: drop-shadow(0 3px 2px #0006);
+}

@@ -1,0 +1,30 @@
+import { artUrl, type ArtKind } from './art-images';
+import { DRAFT_ART, PLACEHOLDER_ART, SHEET_PLACEHOLDER, UNKNOWN_PLACEHOLDER } from './draft-art';
+import './styles/base.css';
+
+type ArtworkProps = { kind: ArtKind; id: string; label?: string; silhouette?: boolean };
+
+/**
+ * Picture of an item, avatar, background or sheet: the webp file when present, otherwise a drawing made in code.
+ * Without a label it is decorative and hidden from screen readers.
+ */
+export function Artwork({ kind, id, label, silhouette }: ArtworkProps) {
+  const shared = {
+    'data-kind': kind,
+    'data-silhouette': silhouette ? true : undefined,
+    ...(label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true }),
+  };
+  const url = artUrl(kind, id);
+
+  if (url) return <img {...shared} class="artwork" src={url} alt={label ?? ''} />;
+  if (kind === 'background') return <span {...shared} class="artwork scene" data-scene={id} />;
+
+  const draft = DRAFT_ART[id];
+  const placeholder = kind === 'sheet' ? SHEET_PLACEHOLDER : (PLACEHOLDER_ART[id] ?? UNKNOWN_PLACEHOLDER);
+
+  return (
+    <svg {...shared} class="artwork" viewBox="0 0 100 100" data-source={draft ? 'draft' : 'placeholder'}>
+      {draft ?? placeholder}
+    </svg>
+  );
+}

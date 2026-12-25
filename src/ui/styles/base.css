@@ -1,0 +1,177 @@
+[data-box-style] {
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.box,
+.box *,
+.child-button {
+  box-sizing: border-box;
+}
+
+.box {
+  position: relative;
+  padding: 22px;
+  border-radius: var(--radius);
+  background: var(--frame);
+  box-shadow: var(--box-shadow);
+}
+
+.box[data-frame='rope'] {
+  background: repeating-linear-gradient(45deg, var(--f1) 0 12px, var(--f2) 12px 24px);
+}
+
+.box[data-frame='dots'] {
+  background:
+    radial-gradient(circle, var(--f2) 5px, transparent 5.5px) 0 0 / 22px 22px,
+    var(--f1);
+}
+
+.box-inside {
+  padding: 14px;
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--inside);
+  box-shadow: var(--inside-shadow);
+}
+
+.box-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.box-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.avatar {
+  flex: none;
+  width: 62px;
+  height: 62px;
+  padding: 5px;
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  background: var(--slot);
+}
+
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 104px;
+  aspect-ratio: 1.18;
+  border: var(--slot-border);
+  border-radius: var(--slot-radius);
+  background: var(--slot);
+  box-shadow: var(--slot-shadow);
+}
+
+.slot > .artwork {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+}
+
+[data-background='meadow'] .slot,
+.scene[data-scene='meadow'] {
+  background: linear-gradient(var(--sky, #8fd0ea) 58%, var(--grass, #5fa845) 58%);
+}
+
+[data-background='night'] .slot,
+.scene[data-scene='night'] {
+  --moon: transparent;
+  background:
+    radial-gradient(circle at 9% 12%, #ffe27a 0 3px, transparent 4px),
+    radial-gradient(circle at 91% 18%, #ffe27a 0 2px, transparent 3px),
+    radial-gradient(circle at 8% 88%, #ffe27a 0 2px, transparent 3px),
+    radial-gradient(circle closest-side, var(--moon) 104%, transparent 106%),
+    #26386f;
+  color: #fff;
+}
+
+[data-background='night'] .slot:has(.artwork),
+.scene[data-scene='night'] {
+  --moon: #fff3c4;
+}
+
+.scene[data-scene='plain'] {
+  background: var(--slot, #f4f5f5);
+}
+
+[data-scene-image] .slot {
+  background: var(--scene) center / cover;
+}
+
+.slot > .icon {
+  opacity: 0.55;
+}
+
+.artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  object-fit: contain;
+}
+
+.artwork[data-kind='item'],
+.artwork[data-kind='avatar'] {
+  filter: var(--obj-filter, none);
+}
+
+.artwork[data-silhouette] {
+  filter: brightness(0) opacity(0.4);
+}
+
+.child-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 8px 14px;
+  border: 3px solid currentcolor;
+  border-radius: 14px;
+  background: var(--slot, #fff);
+  color: var(--text, #141414);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.child-button:focus-visible {
+  outline: 4px solid #0b63ce;
+  outline-offset: 2px;
+}
+
+.child-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.child-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .child-button {
+    transition: none;
+  }
+
+  .child-button:active:not(:disabled) {
+    transform: none;
+  }
+}
