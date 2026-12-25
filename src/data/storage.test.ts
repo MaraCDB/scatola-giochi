@@ -39,7 +39,7 @@ describe('openStorage', () => {
 
 describe('loadAppData', () => {
   it('returns empty without data', () => {
-    expect(loadAppData(localStorage)).toEqual({ status: 'empty', data: emptyAppData() });
+    expect(loadAppData(localStorage)).toEqual({ status: 'empty', data: emptyAppData(), canOverwrite: true });
   });
 
   it('returns the saved data', () => {
@@ -47,7 +47,7 @@ describe('loadAppData', () => {
 
     expect(saveAppData(localStorage, data)).toBe(true);
     expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(data));
-    expect(loadAppData(localStorage)).toEqual({ status: 'ok', data });
+    expect(loadAppData(localStorage)).toEqual({ status: 'ok', data, canOverwrite: true });
   });
 
   it.each([
@@ -58,7 +58,7 @@ describe('loadAppData', () => {
   ])('keeps a copy of an unreadable document: %s', (_, text) => {
     localStorage.setItem(DATA_KEY, text);
 
-    expect(loadAppData(localStorage)).toEqual({ status: 'unreadable', data: emptyAppData() });
+    expect(loadAppData(localStorage)).toEqual({ status: 'unreadable', data: emptyAppData(), canOverwrite: true });
     expect(readBrokenCopies()).toEqual([text]);
   });
 
@@ -77,17 +77,25 @@ describe('loadAppData', () => {
     expect(readBrokenCopies().sort()).toEqual(['broken', 'broken again']);
   });
 
-  it('reports unreadable when the copy cannot be written', () => {
+  it('forbids overwriting a document that could not be copied', () => {
     localStorage.setItem(DATA_KEY, 'broken');
     failOn('setItem');
 
-    expect(loadAppData(localStorage).status).toBe('unreadable');
+    expect(loadAppData(localStorage)).toEqual({ status: 'unreadable', data: emptyAppData(), canOverwrite: false });
+  });
+
+  it('counts an existing identical copy as copied', () => {
+    localStorage.setItem(DATA_KEY, 'broken');
+    localStorage.setItem(`${BROKEN_KEY_PREFIX}1`, 'broken');
+    failOn('setItem');
+
+    expect(loadAppData(localStorage).canOverwrite).toBe(true);
   });
 
   it('reports unreadable when reading throws', () => {
     failOn('getItem');
 
-    expect(loadAppData(localStorage)).toEqual({ status: 'unreadable', data: emptyAppData() });
+    expect(loadAppData(localStorage)).toEqual({ status: 'unreadable', data: emptyAppData(), canOverwrite: false });
   });
 });
 
@@ -99,7 +107,7 @@ describe('saveAppData', () => {
   });
 
   it('works without storage', () => {
-    expect(loadAppData(null)).toEqual({ status: 'empty', data: emptyAppData() });
+    expect(loadAppData(null)).toEqual({ status: 'empty', data: emptyAppData(), canOverwrite: true });
     expect(saveAppData(null, emptyAppData())).toBe(false);
   });
 });

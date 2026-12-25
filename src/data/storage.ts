@@ -1,12 +1,13 @@
 import { emptyAppData, type AppData } from './model';
 import { upgradeAndValidate } from './validate';
 
-const DATA_KEY = 'la-scatola-dei-giochi:data';
+export const DATA_KEY = 'la-scatola-dei-giochi:data';
 const BROKEN_KEY_PREFIX = 'la-scatola-dei-giochi:broken-';
 
 export interface LoadResult {
   status: 'empty' | 'ok' | 'unreadable';
   data: AppData;
+  canOverwrite: boolean;
 }
 
 function parseJson(text: string): unknown {
@@ -17,15 +18,20 @@ function parseJson(text: string): unknown {
   }
 }
 
-function keepBrokenCopy(storage: Storage, text: string): void {
+function keepBrokenCopy(storage: Storage, text: string): boolean {
   try {
     const isAlreadyKept = Array.from({ length: storage.length }, (_, index) => storage.key(index)).some(
       (key) => key !== null && key.startsWith(BROKEN_KEY_PREFIX) && storage.getItem(key) === text,
     );
     if (!isAlreadyKept) storage.setItem(`${BROKEN_KEY_PREFIX}${Date.now()}`, text);
+    return true;
   } catch {
-    return;
+    return false;
   }
+}
+
+function startEmpty(status: 'empty' | 'unreadable', canOverwrite: boolean): LoadResult {
+  return { status, data: emptyAppData(), canOverwrite };
 }
 
 /**
@@ -41,20 +47,20 @@ export function openStorage(): Storage | null {
 
 /**
  * Loads the saved data. A document that cannot be used is copied aside and reported as `unreadable`, with empty data.
+ * `canOverwrite` is false when the saved document could not be read or copied, so writing over it would lose it.
  */
 export function loadAppData(storage: Storage | null): LoadResult {
-  if (storage === null) return { status: 'empty', data: emptyAppData() };
+  if (storage === null) return startEmpty('empty', true);
   let text: string | null;
   try {
     text = storage.getItem(DATA_KEY);
   } catch {
-    return { status: 'unreadable', data: emptyAppData() };
+    return startEmpty('unreadable', false);
   }
-  if (text === null) return { status: 'empty', data: emptyAppData() };
+  if (text === null) return startEmpty('empty', true);
   const result = upgradeAndValidate(parseJson(text));
-  if (result.status === 'ok') return { status: 'ok', data: result.data };
-  keepBrokenCopy(storage, text);
-  return { status: 'unreadable', data: emptyAppData() };
+  if (result.status === 'ok') return { status: 'ok', data: result.data, canOverwrite: true };
+  return startEmpty('unreadable', keepBrokenCopy(storage, text));
 }
 
 /**
