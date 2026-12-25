@@ -10,9 +10,6 @@ const PLACEHOLDER = 'var(--line, #6f7a82)';
 
 const outline = { stroke: INK, 'stroke-width': LINE_WIDTH, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
 
-/**
- * Drawings of the approved style draft, coloured by the variables of the box style.
- */
 export const DRAFT_ART: Partial<Record<string, ComponentChild>> = {
   cat: (
     <g {...outline}>
@@ -108,9 +105,6 @@ export const DRAFT_ART: Partial<Record<string, ComponentChild>> = {
   ),
 };
 
-/**
- * Flat shapes of the objects the draft has no drawing for.
- */
 export const PLACEHOLDER_ART: Partial<Record<string, ComponentChild>> = {
   hen: (
     <path fill={PLACEHOLDER} d="M12 36q22 24 40 6 0-22 14-22 0-14 8-8 8-4 7 10 5 3 5 10l9 6-10 5q6 40-27 42l3 9H49l2-9H41l-3 9H26l7-11Q10 72 12 36z" />
@@ -128,12 +122,6 @@ export const PLACEHOLDER_ART: Partial<Record<string, ComponentChild>> = {
   ),
 };
 
-/**
- * Flat shape of a printable sheet.
- */
 export const SHEET_PLACEHOLDER = <path fill={PLACEHOLDER} d="M22 8h40l18 18v66H22z" />;
 
-/**
- * Shape used when an id has no drawing of its own.
- */
 export const UNKNOWN_PLACEHOLDER = <circle cx="50" cy="50" r="38" fill={PLACEHOLDER} />;
