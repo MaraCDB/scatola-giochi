@@ -43,7 +43,7 @@ export function ResumeChoice<Game extends GameId>(props: ResumeChoiceProps<Game>
           </span>
         </ChildButton>
         <ChildButton class="resume-picture" label={TEXT.newGame} onPress={tap(onNew)}>
-          {definition.sizePicture(saved.size)}
+          {definition.sizePicture('small')}
           <span class="resume-badge">
             <Icon name="plus" />
           </span>

@@ -2,13 +2,14 @@ import { act, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SoundContext } from '../../audio/sound-context';
 import { ITEM_NAMES, TEXT } from '../../content/text.it';
-import type { MemoryState, Seat } from '../../data/model';
+import { MEMORY_CARD_COUNTS, type MemoryState, type Seat } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
 import { createStore } from '../../data/store';
-import { makeProfiles, renderApp, renderWithStore, saveData } from '../../test/render-app';
+import { makeFullStorage, makeProfiles, renderApp, renderWithStore, saveData } from '../../test/render-app';
 import { createSequence } from '../../test/random-sequence';
 import { saveGame } from '../shared/saved-games';
 import { MemoryScreen } from './MemoryScreen';
+import { createMemory } from './rules';
 
 const TICK_MS = 50;
 const [anna] = makeProfiles('Anna');
@@ -52,7 +53,7 @@ function stubOrientation(isPortraitAtStart: boolean) {
     });
 }
 
-function renderGame(initial: MemoryState) {
+function renderGame(initial: MemoryState, storage: Storage = localStorage) {
   saveData({ profiles: [{ ...anna, savedGames: { snakes: null, memory: initial } }] });
   const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
   const onLeave = vi.fn();
@@ -66,6 +67,7 @@ function renderGame(initial: MemoryState) {
         random={createSequence(2026)}
       />
     </SoundContext.Provider>,
+    storage,
   );
   const played = () => sound.play.mock.calls.map(([id]) => id);
   return { ...view, onLeave, played };
@@ -271,6 +273,19 @@ describe('MemoryScreen', () => {
     expect(saved()).toMatchObject({ size: 'small', seats: [owner], faceUp: [], turn: 0 });
   });
 
+  it('reaches the end and counts the star when saving fails', async () => {
+    const initial = createGame({ seats: [owner], matchedBy: [0, 0, 0, null, 0, null] });
+    const { store } = renderGame(initial, makeFullStorage());
+
+    await tapCards(3, 5);
+    await wait(900);
+
+    expect(saved()).toEqual(initial);
+    expect(crownedSeats()).toEqual([true]);
+    expect(screen.getByRole('button', { name: TEXT.playAgain })).toBeDefined();
+    expect(store.get().profiles[0].stars).toBe(1);
+  });
+
   it('crowns every tied player', async () => {
     renderGame(createGame({ seats: [owner, guest, dragon], matchedBy: [0, 1, 0, null, 1, null], turn: 2 }));
 
@@ -359,5 +374,12 @@ describe('Memory in the app', () => {
     expect(picture.querySelectorAll('.card-back')).toHaveLength(4);
     await tap(TEXT.resumeGame);
     expect(openCards()).toEqual([0, 1, 2]);
+  });
+
+  it('shows the small size on the new game picture, even with a larger game saved', async () => {
+    await openBox(createMemory('large', [owner], createSequence(2026)));
+    const picture = screen.getByRole('button', { name: TEXT.newGame });
+
+    expect(picture.querySelectorAll('.picture-card')).toHaveLength(MEMORY_CARD_COUNTS.small);
   });
 });
