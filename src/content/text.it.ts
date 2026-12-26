@@ -43,6 +43,7 @@ export const TEXT = {
   emptySlot: 'Posto libero',
   muteSound: 'Togli il suono',
   unmuteSound: 'Rimetti il suono',
+  turnUpright: 'Gira il telefono in verticale',
   snakesName: 'Scale e Serpenti',
   memoryName: 'Memory',
   seatTable: 'Al tavolo',

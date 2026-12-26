@@ -1,16 +1,20 @@
 import { useLayoutEffect } from 'preact/hooks';
 import { usePageVisibility } from './page-visibility';
+import { usePaused } from './pause';
 
 /**
- * Calls `action` once, `delayMs` from now; `null` waits for nothing. The count starts again when `delayMs` or
- * `restartKey` change, and the `action` called is the one of the render that started the count.
+ * Calls `action` once, `delayMs` from now; `null` waits for nothing, and so does a paused app. The count starts again
+ * when `delayMs` or `restartKey` change or the pause ends, and the `action` called is the one of the render that started
+ * the count.
  */
 export function useTimeout(action: () => void, delayMs: number | null, restartKey: unknown): void {
+  const runningDelayMs = usePaused() ? null : delayMs;
+
   useLayoutEffect(() => {
-    if (delayMs === null) return;
-    const timer = setTimeout(action, delayMs);
+    if (runningDelayMs === null) return;
+    const timer = setTimeout(action, runningDelayMs);
     return () => clearTimeout(timer);
-  }, [delayMs, restartKey]);
+  }, [runningDelayMs, restartKey]);
 }
 
 /**

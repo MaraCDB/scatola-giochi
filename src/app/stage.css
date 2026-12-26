@@ -32,3 +32,50 @@ body:has(.stage) {
   scrollbar-width: thin;
   scrollbar-color: #ffffff80 transparent;
 }
+
+.turn-upright {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: #23465c;
+  color: #fff;
+  font: 800 28px/1.2 'Grandstander', system-ui, sans-serif;
+  text-align: center;
+  text-shadow: 0 3px 0 #0006;
+}
+
+.turn-upright > svg {
+  width: min(220px, 50vh);
+}
+
+.turn-upright > p {
+  margin: 0;
+}
+
+.turn-upright-phone {
+  animation: turn-upright 2.4s ease-in-out infinite;
+}
+
+@keyframes turn-upright {
+  0%,
+  20% {
+    transform: rotate(-90deg);
+  }
+
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-upright-phone {
+    animation: none;
+  }
+}

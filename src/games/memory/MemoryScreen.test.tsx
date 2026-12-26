@@ -5,10 +5,12 @@ import { ITEM_NAMES, TEXT } from '../../content/text.it';
 import { MEMORY_CARD_COUNTS, type MemoryState, type Seat } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
 import { createStore } from '../../data/store';
+import { StoreContext } from '../../data/store-context';
 import { stubMedia } from '../../test/media';
 import { makeFullStorage, makeProfiles, renderApp, renderWithStore, saveData } from '../../test/render-app';
 import { createSequence } from '../../test/random-sequence';
 import { PORTRAIT_QUERY } from '../../ui/media';
+import { PauseContext } from '../../ui/pause';
 import { saveGame } from '../shared/saved-games';
 import { MemoryScreen } from './MemoryScreen';
 import { createMemory } from './rules';
@@ -49,20 +51,19 @@ function renderGame(initial: MemoryState, storage: Storage = localStorage) {
   saveData({ profiles: [{ ...anna, savedGames: { snakes: null, memory: initial } }] });
   const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
   const onLeave = vi.fn();
-  const view = renderWithStore(
-    <SoundContext.Provider value={sound}>
-      <MemoryScreen
-        ownerId={anna.id}
-        boxStyle="tin"
-        initial={initial}
-        onLeave={onLeave}
-        random={createSequence(2026)}
-      />
-    </SoundContext.Provider>,
-    storage,
+  const random = createSequence(2026);
+  const gameScreen = (isPaused: boolean) => (
+    <PauseContext.Provider value={isPaused}>
+      <SoundContext.Provider value={sound}>
+        <MemoryScreen ownerId={anna.id} boxStyle="tin" initial={initial} onLeave={onLeave} random={random} />
+      </SoundContext.Provider>
+    </PauseContext.Provider>
   );
+  const view = renderWithStore(gameScreen(false), storage);
+  const setPaused = (isPaused: boolean) =>
+    view.rerender(<StoreContext.Provider value={view.store}>{gameScreen(isPaused)}</StoreContext.Provider>);
   const played = () => sound.play.mock.calls.map(([id]) => id);
-  return { ...view, onLeave, played };
+  return { ...view, onLeave, played, setPaused };
 }
 
 function writeInAnotherTab(state: MemoryState | null) {
@@ -184,6 +185,21 @@ describe('MemoryScreen', () => {
     expect(openCards()).toEqual([0, 1]);
     await wait(50);
     expect(openCards()).toEqual([]);
+  });
+
+  it('keeps two different cards face up while paused', async () => {
+    const { setPaused } = renderGame(createGame());
+    await tapCards(0, 1);
+
+    await setPaused(true);
+    await wait(10_000);
+
+    expect(saved()!.faceUp).toHaveLength(2);
+    await setPaused(false);
+    await wait(1450);
+    expect(saved()!.faceUp).toHaveLength(2);
+    await wait(50);
+    expect(saved()!.faceUp).toEqual([]);
   });
 
   it('ignores a third card while two are open', async () => {

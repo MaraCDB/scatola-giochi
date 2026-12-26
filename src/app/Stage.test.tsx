@@ -1,8 +1,10 @@
-import { render, renderHook } from '@testing-library/preact';
+import { render, renderHook, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stubMedia } from '../test/media';
 import { createTapper, makeProfiles, renderApp, saveData } from '../test/render-app';
-import { PORTRAIT_QUERY, TABLET_FRAME_QUERY } from '../ui/media';
+import { TEXT } from '../content/text.it';
+import { PORTRAIT_QUERY, ROTATED_PHONE_QUERY, TABLET_FRAME_QUERY } from '../ui/media';
+import { usePaused } from '../ui/pause';
 import { usePortrait } from '../ui/use-portrait';
 import { Stage } from './Stage';
 
@@ -45,6 +47,49 @@ describe('Stage', () => {
     media.set(PORTRAIT_QUERY, false);
 
     expect(result.current).toBe(false);
+  });
+
+  it('asks to turn the phone and keeps the screen and its focus', () => {
+    const media = stubMedia();
+    render(
+      <Stage>
+        <button type="button">gioco</button>
+      </Stage>,
+    );
+    const button = screen.getByText('gioco');
+    button.focus();
+
+    media.set(ROTATED_PHONE_QUERY, true);
+
+    expect(screen.getByRole('status').textContent).toContain(TEXT.turnUpright);
+    expect(button.closest('[inert]')).not.toBeNull();
+    button.blur();
+
+    media.set(ROTATED_PHONE_QUERY, false);
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('gioco')).toBe(button);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('pauses what it holds only while the phone is turned', () => {
+    const media = stubMedia(ROTATED_PHONE_QUERY);
+    function Probe() {
+      return <p>{usePaused() ? 'ferma' : 'in moto'}</p>;
+    }
+    const { container } = render(
+      <Stage>
+        <Probe />
+      </Stage>,
+    );
+    const content = container.querySelector('.stage-content')!;
+    expect(content.textContent).toBe('ferma');
+    expect(content.hasAttribute('inert')).toBe(true);
+
+    media.set(ROTATED_PHONE_QUERY, false);
+
+    expect(content.textContent).toBe('in moto');
+    expect(content.hasAttribute('inert')).toBe(false);
   });
 
   it('holds every screen of the app', () => {

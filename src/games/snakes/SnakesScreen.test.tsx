@@ -5,7 +5,9 @@ import { TEXT } from '../../content/text.it';
 import type { SnakesState } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
 import { createStore } from '../../data/store';
+import { StoreContext } from '../../data/store-context';
 import { makeFullStorage, makeProfiles, renderWithStore, saveData } from '../../test/render-app';
+import { PauseContext } from '../../ui/pause';
 import { saveGame } from '../shared/saved-games';
 import { createSnakes } from './rules';
 import { SnakesScreen } from './SnakesScreen';
@@ -38,14 +40,18 @@ function renderGameOn(storage: Storage, initial: SnakesState, ...rolls: number[]
   const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
   const onLeave = vi.fn();
   const random = () => ((rolls.shift() ?? 1) - 0.5) / 6;
-  const view = renderWithStore(
-    <SoundContext.Provider value={sound}>
-      <SnakesScreen ownerId={anna.id} boxStyle="tin" initial={initial} onLeave={onLeave} random={random} />
-    </SoundContext.Provider>,
-    storage,
+  const gameScreen = (isPaused: boolean) => (
+    <PauseContext.Provider value={isPaused}>
+      <SoundContext.Provider value={sound}>
+        <SnakesScreen ownerId={anna.id} boxStyle="tin" initial={initial} onLeave={onLeave} random={random} />
+      </SoundContext.Provider>
+    </PauseContext.Provider>
   );
+  const view = renderWithStore(gameScreen(false), storage);
+  const setPaused = (isPaused: boolean) =>
+    view.rerender(<StoreContext.Provider value={view.store}>{gameScreen(isPaused)}</StoreContext.Provider>);
   const played = () => sound.play.mock.calls.map(([id]) => id);
-  return { ...view, onLeave, played };
+  return { ...view, onLeave, played, setPaused };
 }
 
 function writeInAnotherTab(state: SnakesState | null) {
@@ -160,6 +166,20 @@ describe('SnakesScreen', () => {
 
     expect(saved()).toMatchObject({ positions: [1, 5], turn: 0 });
     expect(played()).toEqual(['die']);
+  });
+
+  it('keeps the robot still while paused', async () => {
+    const { setPaused } = renderGame({ ...againstBot, turn: 1 }, 4);
+
+    await setPaused(true);
+    await wait(10_000);
+
+    expect(saved()).toMatchObject({ positions: [1, 1], turn: 1 });
+    await setPaused(false);
+    await wait(850);
+    expect(saved()).toMatchObject({ turn: 1 });
+    await wait(50);
+    expect(saved()).toMatchObject({ positions: [1, 5], turn: 0 });
   });
 
   it('keeps quiet while a move goes on in a hidden page', async () => {
