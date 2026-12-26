@@ -24,12 +24,22 @@ La configurazione di Vite, TypeScript ed ESLint, il file `publish.json` e il cal
 
 ## Immagini
 
-Generate con l'intelligenza artificiale (Google Gemini) da Mara il 2026-12-25, poi ritagliate con `tools/images/prepare-art.ts`.
+Generate con l'intelligenza artificiale (Google Gemini) da Mara il 2026-12-25 e il 2026-12-26, poi ritagliate con `tools/images/prepare-art.ts`.
 
 | Immagine | File |
 | --- | --- |
 | Gatto | `src/assets/art/item/cat.webp` |
 | Mucca | `src/assets/art/item/cow.webp` |
 | Gomitolo | `src/assets/art/item/yarn.webp` |
+| Dado | `src/assets/art/item/die.webp` |
+| Drago | `src/assets/art/item/dragon.webp` |
+| Corona | `src/assets/art/item/crown.webp` |
+| Razzo | `src/assets/art/item/rocket.webp` |
+| Pesce | `src/assets/art/item/fish.webp` |
+| Automobile | `src/assets/art/item/car.webp` |
+| Gallina | `src/assets/art/item/hen.webp` |
+| Castello | `src/assets/art/item/castle.webp` |
+| Arcobaleno | `src/assets/art/item/rainbow.webp` |
+| Gatto che saluta (avatar) | `src/assets/art/avatar/cat.webp` |
 
 Il codice di ritaglio in `tools/images/` è ripreso e adattato da KoKiWord.

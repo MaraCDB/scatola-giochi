@@ -6,81 +6,84 @@ Note per Mara:
 - Salva l'originale in `_materiale/lab/scatola-dei-giochi/sorgenti/<tipo>/<id>.png` (vanno bene anche `.jpg` e `.jpeg`): tipo e id sono scritti nel titolo di ogni riquadro. Un solo file per id.
 - Poi, nella cartella del progetto, `npm run images:prepare` ritaglia, alleggerisce e mette le immagini in `src/assets/art/`.
 - Il viola e il magenta nel soggetto si confondono con il fondo: se il generatore li usa, rigenera.
-- Gatto, mucca e gomitolo sono già fatti: i loro testi descrivono gli originali, nel caso servisse rifarli.
 - I disegni da colorare arrivano nella fase 5.
 
 ## Oggetti
 
-### Dado — `item/die`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a single six-sided game die seen in three-quarter view, cream white, orange and red faces, large dark-brown round dots
-```
-
-### Gatto (già fatto) — `item/cat`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a sitting orange cat seen from the front, cream-white blaze, muzzle, chest and paws, cream inner ears, big dark eyes, small red nose, teal collar, tail raised and curled on the right
-```
-
-### Gomitolo (già fatto) — `item/yarn`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a round ball of red wool with crossing wound strands and a short loose thread coming out at the bottom, making one wavy loop
-```
-
-### Mucca (già fatta) — `item/cow`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a standing cream-white cow in three-quarter view facing right, black-brown patches, pink muzzle with a smile, two small beige horns, curly tuft on the forehead, dark hooves, thin tail with a dark tip
-```
-
-### Drago — `item/dragon`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a friendly small teal dragon sitting, orange belly, red wings, orange spikes, big dark eyes, smiling, curled tail
-```
-
-### Corona — `item/crown`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a chunky orange-gold royal crown with three rounded points, red band, one large teal gem and two cream-white gems
-```
-
-### Razzo — `item/rocket`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a chubby cream-white toy rocket standing upright, red nose cone, teal fins and round window, small orange flame
-```
-
-### Pesce — `item/fish`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a plump orange fish seen from the side, cream-white belly, red fins and tail, one big dark eye, smiling
-```
-
-### Automobile — `item/car`
-
-```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a rounded red toy car seen from the side, cream-white windows, teal bumpers, two big dark wheels with cream hubs
-```
-
 ### Gallina — `item/hen`
 
 ```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a round cream-white hen standing in side view, red comb and wattle, orange beak and legs, teal wing feathers
+A cute flat 2D vector illustration of a plump white hen with warm cream feathers, red comb and wattle, orange beak and orange legs, full body, standing, body in three-quarter view, face turned toward the viewer with both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, small shiny dark brown eyes, simple friendly expression, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
 ```
 
 ### Castello — `item/castle`
 
 ```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a small toy castle with two round towers and a central gate, cream-white stone walls, red pointed roofs, teal wooden door, tiny orange flags
+A cute flat 2D vector illustration of a small toy castle with two round towers and a central gate, warm cream stone walls, red pointed roofs, brown wooden door, tiny orange flags, whole object visible, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+```
+
+### Dado — `item/die`
+
+```text
+A cute flat 2D vector illustration of a single six-sided game die seen in three-quarter view, three visible faces in cream white, orange and red, large round dark brown dots, rounded corners, whole object visible, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+```
+
+### Drago — `item/dragon`
+
+```text
+A cute flat 2D vector illustration of a small friendly green dragon sitting, warm yellow belly, small red wings, orange spikes, curled tail, full body, body in three-quarter view, face turned toward the viewer with both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, small shiny dark brown eyes, simple friendly expression, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+```
+
+### Corona — `item/crown`
+
+```text
+A cute flat 2D vector illustration of a chunky golden yellow royal crown with three rounded points, red band, one large teal gem in the middle and two small cream white gems, whole object visible, front view, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+```
+
+### Razzo — `item/rocket`
+
+```text
+A cute flat 2D vector illustration of a chubby cream white toy rocket standing upright, red nose cone, red fins, one round light blue window, small orange and yellow flame at the bottom, whole object visible, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no smoke, no text, no logo.
+```
+
+### Pesce — `item/fish`
+
+```text
+A cute flat 2D vector illustration of a plump orange fish seen from the side, cream white belly, red fins and red tail, one big shiny dark brown eye, small smile, full body, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, simple friendly expression, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no water, no bubbles, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+```
+
+### Automobile — `item/car`
+
+```text
+A cute flat 2D vector illustration of a small rounded red toy car seen from the side, light blue windows, cream white bumpers, two big dark brown wheels with cream hubs, whole object visible, no face, no eyes, no driver, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no road, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
 ```
 
 ### Arcobaleno (fondo bianco) — `item/rainbow`
 
 ```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform white #ffffff background, no ground shadow, no text, no logo, no brand characters. Subject: a thick rainbow arch with red, orange, yellow, teal and blue bands, a small rounded cream-white cloud with dark-brown outline at each end
+A cute flat 2D vector illustration of a thick rainbow arch with five wide bands in red, orange, yellow, green and blue, a small rounded cream white cloud with a dark brown outline at each end, whole object visible, no face, no eyes, clean thick uniform dark brown outlines around the whole shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of a square image, on a solid flat pure white background (#FFFFFF), no sticker outline, no purple, no pink, no sky, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+```
+
+### Già fatti con i testi di prima
+
+Gatto, mucca e gomitolo nascono da testi più vecchi e stanno bene con gli altri. Questi testi nello stile nuovo servono solo se un giorno vuoi rifarli.
+
+#### Gatto — `item/cat`
+
+```text
+A cute flat 2D vector illustration of a sitting orange cat, cream white muzzle, chest and paws, cream inner ears, small red nose, teal collar, tail raised and curled on the right, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, small shiny dark brown eyes, simple friendly expression, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+```
+
+#### Mucca — `item/cow`
+
+```text
+A cute flat 2D vector illustration of a cream white cow standing on four legs, dark brown patches, peach muzzle, two small beige horns, curly tuft on the forehead, dark hooves, thin tail with a dark tip, full body, body in three-quarter view, face turned toward the viewer with both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, small shiny dark brown eyes, simple friendly expression, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+```
+
+#### Gomitolo — `item/yarn`
+
+```text
+A cute flat 2D vector illustration of a round ball of red wool with crossing wound strands and one short loose thread at the bottom making a wavy loop, whole object visible, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no needles, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
 ```
 
 ## Avatar
@@ -90,25 +93,25 @@ Sono personaggi in piedi che salutano, per distinguerli dagli oggetti con lo ste
 ### Gatto — `avatar/cat`
 
 ```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a cheerful orange cat character standing upright on two legs, front view, waving one paw, cream-white muzzle and belly, teal scarf
+A cute flat 2D vector illustration of a cheerful orange cat character standing upright on two legs, waving one paw, cream white muzzle and belly, teal scarf, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
 ```
 
 ### Mucca — `avatar/cow`
 
 ```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a cheerful cream-white cow character standing upright on two legs, front view, waving one hoof, black-brown patches, pink muzzle, small beige horns, red neckerchief
+A cute flat 2D vector illustration of a cheerful black and white cow character standing upright on two legs, waving one hoof, dark brown patches, peach muzzle, two small beige horns, red neckerchief, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
 ```
 
 ### Drago — `avatar/dragon`
 
 ```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a cheerful small teal dragon character standing upright, front view, waving one paw, orange belly, small red wings
+A cute flat 2D vector illustration of a cheerful small green dragon character standing upright on two legs, waving one paw, warm yellow belly, small red wings, orange spikes, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
 ```
 
 ### Coniglio — `avatar/rabbit`
 
 ```text
-children's board game token illustration, single full-body centred subject, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, readable as a silhouette at 48 px, plain uniform magenta #ff00ff background, no ground shadow, no text, no logo, no brand characters. Subject: a cheerful cream-white rabbit character standing upright, front view, waving one paw, long ears with pink inside, orange overalls
+A cute flat 2D vector illustration of a cheerful light beige rabbit character standing upright on two legs, waving one paw, long ears with peach inside, cream white belly, orange overalls, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of a square image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
 ```
 
 ## Sfondi
@@ -118,11 +121,11 @@ Sono scene intere: niente fondo magenta e niente soggetto singolo. Il centro res
 ### Prato — `background/meadow`
 
 ```text
-children's board game token illustration, full square scene used as a background behind the tokens, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, calm and almost empty centre, small details only near the edges, no characters, no animals, no text, no logo, no brand characters. Scene: sunny meadow: light blue sky in the upper part, soft green grass in the lower part, horizon a little below the middle, a few tiny flowers and grass tufts near the bottom corners, one small cloud near a top corner
+A cute flat 2D vector illustration of a sunny meadow, full square scene filling the whole image edge to edge, light blue sky in the upper part, soft green grass in the lower part, horizon a little below the middle, a few tiny flowers and grass tufts only near the bottom corners, one small cloud near a top corner, calm and almost empty center, clean dark brown outlines on the small details only, soft warm colors, minimal flat cel-shading, rounded simple shapes, no characters, no animals, no border, no frame, no gradients, no text, no logo.
 ```
 
 ### Notte — `background/night`
 
 ```text
-children's board game token illustration, full square scene used as a background behind the tokens, bold rounded shapes, thick dark-brown outline #3a2018, flat colours with one soft shadow tone, orange #ef8a2b, red #d63a3a, teal #2f8f83, cream white, calm and almost empty centre, small details only near the edges, no characters, no animals, no text, no logo, no brand characters. Scene: quiet night sky in deep navy blue #26386f, a very large pale cream full moon glow filling the centre, light enough for dark-brown outlines placed on it to stay readable, a few small yellow stars only near the corners
+A cute flat 2D vector illustration of a quiet night sky, full square scene filling the whole image edge to edge, deep navy blue sky (#26386F), one very large flat pale cream full moon filling the center, light enough for dark brown drawings placed on it to stay readable, a few small yellow stars only near the corners, calm and empty center, minimal flat cel-shading, rounded simple shapes, no characters, no animals, no face on the moon, no border, no frame, no gradients, no text, no logo.
 ```
