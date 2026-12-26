@@ -167,4 +167,29 @@ describe('upgradeAndValidate', () => {
   ])('rejects wrong content: %s', (_, path, value) => {
     expect(upgradeAndValidate(createDocumentWith(path, value))).toEqual({ status: 'invalid' });
   });
+
+  it.each<[string, string, unknown, AppData['profiles'][number]['savedGames']]>([
+    ['a broken snakes game', `${snakes}.turn`, 9, { snakes: null, memory: createProfile('first').savedGames.memory }],
+    ['a broken memory game', `${memory}.cards`, ['cat'], { snakes: createProfile('first').savedGames.snakes, memory: null }],
+    ['a snakes game of the wrong shape', snakes, 'lost', { snakes: null, memory: createProfile('first').savedGames.memory }],
+    ['a memory game of the wrong shape', memory, [], { snakes: createProfile('first').savedGames.snakes, memory: null }],
+    ['missing saved games', 'profiles.0.savedGames', undefined, { snakes: null, memory: null }],
+    ['saved games that are not a record', 'profiles.0.savedGames', 'lost', { snakes: null, memory: null }],
+  ])('keeps every child when one saved game is broken: %s', (_, path, value, savedGames) => {
+    const second = createProfile('second');
+    const raw = createDocumentWith(path, value) as AppData;
+    raw.profiles.push(second);
+
+    expect(upgradeAndValidate(raw)).toEqual({ status: 'invalid' });
+    expect(upgradeAndValidate(raw, { canDropBrokenGames: true })).toEqual({
+      status: 'ok',
+      data: { ...createDocument(), profiles: [{ ...createProfile('first'), savedGames }, second] },
+    });
+  });
+
+  it('stays strict about the rest of the document when broken games can be dropped', () => {
+    const raw = createDocumentWith('profiles.0.stars', -1);
+
+    expect(upgradeAndValidate(raw, { canDropBrokenGames: true })).toEqual({ status: 'invalid' });
+  });
 });

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyAppData, type AppData } from './model';
 import { loadAppData, openStorage, saveAppData } from './storage';
+import { makeProfiles } from '../test/render-app';
 
 const DATA_KEY = 'la-scatola-dei-giochi:data';
 const BROKEN_KEY_PREFIX = 'la-scatola-dei-giochi:broken-';
@@ -48,6 +49,19 @@ describe('loadAppData', () => {
     expect(saveAppData(localStorage, data)).toBe(true);
     expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(data));
     expect(loadAppData(localStorage)).toEqual({ status: 'ok', data, canOverwrite: true });
+  });
+
+  it('keeps every child when one saved game is broken', () => {
+    const [profile] = makeProfiles('Anna');
+    const broken = { ...profile, savedGames: { snakes: { size: 'huge' }, memory: null } };
+    localStorage.setItem(DATA_KEY, JSON.stringify({ ...emptyAppData(), profiles: [broken] }));
+
+    expect(loadAppData(localStorage)).toEqual({
+      status: 'ok',
+      data: { ...emptyAppData(), profiles: [profile] },
+      canOverwrite: true,
+    });
+    expect(readBrokenCopies()).toEqual([]);
   });
 
   it.each([

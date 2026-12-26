@@ -6,8 +6,10 @@ import { useAppData, useStore } from '../data/store-context';
 import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
 import { ProfilePicker } from '../screens/ProfilePicker';
+import { StorageWarning } from '../screens/StorageWarning';
 import { requestFullscreen } from './device';
 import { createRouter, type Route, type Router } from './router';
+import '../screens/screens.css';
 
 function DevStylePreview() {
   const [Preview, setPreview] = useState<ComponentType | null>(null);
@@ -64,7 +66,14 @@ function Screens() {
   }
 
   const profile = profiles.find((candidate) => candidate.id === profileId);
-  if (profile) return <BoxScreen key={profile.id} profile={profile} onLeave={() => router.back()} />;
+  if (profile) {
+    return (
+      <div class="child-view" data-box-style={profile.boxStyle}>
+        <StorageWarning problem={store.problem() === 'not-saved' ? 'not-saved' : 'none'} />
+        <BoxScreen key={profile.id} profile={profile} onLeave={() => router.back()} />
+      </div>
+    );
+  }
 
   return (
     <ProfilePicker

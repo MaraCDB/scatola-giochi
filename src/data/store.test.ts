@@ -5,6 +5,7 @@ import { createStore } from './store';
 
 const BROKEN_KEY_PREFIX = 'la-scatola-dei-giochi:broken-';
 const NEWER_DOCUMENT = '{"version":2}';
+const EXPORT_DATE = '2026-12-26T10:00:00.000Z';
 
 const mute = (data: AppData): AppData => ({ ...data, settings: { ...data.settings, muted: true } });
 const lowerVolume = (data: AppData): AppData => ({ ...data, settings: { ...data.settings, volume: 0.1 } });
@@ -202,6 +203,78 @@ describe('writes from another tab', () => {
 
     expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(mute(emptyAppData())));
     expect(store.problem()).toBe('unreadable');
+  });
+});
+
+describe('writes of another tab found by an update', () => {
+  it('keeps a change made by another tab', () => {
+    const store = createStore(localStorage);
+    store.update(lowerVolume);
+    localStorage.setItem(DATA_KEY, JSON.stringify(mute(emptyAppData())));
+
+    store.update((data) => ({ ...data, lastExportAt: EXPORT_DATE }));
+
+    const expected = { ...mute(emptyAppData()), lastExportAt: EXPORT_DATE };
+    expect(store.get()).toEqual(expected);
+    expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(expected));
+  });
+
+  it('notifies it even when the update changes nothing, without writing', () => {
+    const store = createStore(localStorage);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    localStorage.setItem(DATA_KEY, JSON.stringify(mute(emptyAppData())));
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+
+    store.update((data) => data);
+
+    expect(store.get().settings.muted).toBe(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it('does not write over a document it cannot use', () => {
+    const store = createStore(localStorage);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    localStorage.setItem(DATA_KEY, NEWER_DOCUMENT);
+
+    store.update((data) => data);
+    expect(store.problem()).toBe('unreadable');
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    store.update(mute);
+    expect(localStorage.getItem(DATA_KEY)).toBe(NEWER_DOCUMENT);
+    expect(store.problem()).toBe('not-saved');
+  });
+
+  it('keeps the unsaved data after a failed save', () => {
+    const store = createStore(localStorage);
+    const write = failWritesTo(DATA_KEY);
+
+    store.update(mute);
+    store.update(lowerVolume);
+
+    expect(store.get()).toEqual(lowerVolume(mute(emptyAppData())));
+
+    write.mockRestore();
+    store.update((data) => ({ ...data, lastExportAt: EXPORT_DATE }));
+
+    expect(localStorage.getItem(DATA_KEY)).toBe(
+      JSON.stringify({ ...lowerVolume(mute(emptyAppData())), lastExportAt: EXPORT_DATE }),
+    );
+    expect(store.problem()).toBe('none');
+  });
+
+  it('does not throw when the storage cannot be read during an update', () => {
+    const store = createStore(localStorage);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied');
+    });
+
+    expect(() => store.update(mute)).not.toThrow();
+    expect(store.get().settings.muted).toBe(true);
+    expect(store.problem()).toBe('none');
   });
 });
 

@@ -46,19 +46,27 @@ export function openStorage(): Storage | null {
 }
 
 /**
+ * Returns the saved document as text, `null` when there is none, or `undefined` when the storage cannot be read.
+ */
+export function readDocumentText(storage: Storage | null): string | null | undefined {
+  try {
+    return storage?.getItem(DATA_KEY);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Loads the saved data. A document that cannot be used is copied aside and reported as `unreadable`, with empty data.
+ * A saved game that cannot be used is dropped, so that it does not hide the rest of the document.
  * `canOverwrite` is false when the saved document could not be read or copied, so writing over it would lose it.
  */
 export function loadAppData(storage: Storage | null): LoadResult {
   if (storage === null) return startEmpty('empty', true);
-  let text: string | null;
-  try {
-    text = storage.getItem(DATA_KEY);
-  } catch {
-    return startEmpty('unreadable', false);
-  }
+  const text = readDocumentText(storage);
+  if (text === undefined) return startEmpty('unreadable', false);
   if (text === null) return startEmpty('empty', true);
-  const result = upgradeAndValidate(parseJson(text));
+  const result = upgradeAndValidate(parseJson(text), { canDropBrokenGames: true });
   if (result.status === 'ok') return { status: 'ok', data: result.data, canOverwrite: true };
   return startEmpty('unreadable', keepBrokenCopy(storage, text));
 }

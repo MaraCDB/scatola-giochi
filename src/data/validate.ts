@@ -151,6 +151,25 @@ function isProfile(value: unknown): value is Profile {
   );
 }
 
+function dropBrokenGames(profile: unknown): unknown {
+  if (!isRecord(profile)) return profile;
+  const savedGames = isRecord(profile.savedGames) ? profile.savedGames : {};
+  const { snakes, memory } = savedGames;
+  return {
+    ...profile,
+    savedGames: {
+      ...savedGames,
+      snakes: isSnakesState(snakes) ? snakes : null,
+      memory: isMemoryState(memory) ? memory : null,
+    },
+  };
+}
+
+function dropBrokenGamesOfProfiles(document: RawRecord): RawRecord {
+  const { profiles } = document;
+  return Array.isArray(profiles) ? { ...document, profiles: profiles.map(dropBrokenGames) } : document;
+}
+
 function isSettings(value: unknown): value is AppData['settings'] {
   return (
     isRecord(value) &&
@@ -175,12 +194,14 @@ function isAppData(value: RawRecord): value is RawRecord & AppData {
 
 /**
  * Brings a parsed document to the current version and checks its content, without ever throwing on parsed JSON.
+ * With `canDropBrokenGames` a saved game that cannot be used becomes `null` instead of making the document invalid.
  */
-export function upgradeAndValidate(raw: unknown): ValidationResult {
+export function upgradeAndValidate(raw: unknown, { canDropBrokenGames = false } = {}): ValidationResult {
   if (!isRecord(raw)) return { status: 'invalid' };
   const { version } = raw;
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) return { status: 'invalid' };
   if (version > CURRENT_VERSION) return { status: 'newer' };
-  const document = VERSION_STEPS.slice(version - 1).reduce((current, upgrade) => upgrade(current), raw);
+  const upgraded = VERSION_STEPS.slice(version - 1).reduce((current, upgrade) => upgrade(current), raw);
+  const document = canDropBrokenGames ? dropBrokenGamesOfProfiles(upgraded) : upgraded;
   return isAppData(document) ? { status: 'ok', data: document } : { status: 'invalid' };
 }
