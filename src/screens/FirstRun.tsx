@@ -7,6 +7,7 @@ import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
 import { ChildButton } from '../ui/ChildButton';
 import { Icon } from '../ui/Icon';
+import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
 import { StorageWarning } from './StorageWarning';
 import './screens.css';
@@ -23,7 +24,6 @@ type FirstRunProps = {
 };
 
 const STARTING_AVATARS: readonly NewProfile['avatar'][] = ['cat', 'cow'];
-const TAP_SETTLE_MS = 400;
 
 function MiniBox({ boxStyle }: { boxStyle: BoxStyle }) {
   return (
@@ -48,30 +48,22 @@ export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRun
   const [name, setName] = useState('');
   const [isNameMissing, setNameMissing] = useState(false);
   const [avatar, setAvatar] = useState<NewProfile['avatar']>('cat');
-  const choicesReadyAt = useRef(0);
   const isCompleted = useRef(false);
   const focusTarget = useViewFocus(step, isAppStart);
+  const isLeftoverTap = useTapSettle(step, isAppStart);
   const isNameFocused = onCancel !== undefined;
-
-  function showChoices(next: Exclude<Step, 'name'>) {
-    choicesReadyAt.current = Date.now() + TAP_SETTLE_MS;
-    setStep(next);
-  }
-
-  function isLeftoverTap(): boolean {
-    return Date.now() < choicesReadyAt.current;
-  }
 
   function submitName(event: Event) {
     event.preventDefault();
+    if (isLeftoverTap()) return;
     if (name.trim() === '') setNameMissing(true);
-    else showChoices('avatar');
+    else setStep('avatar');
   }
 
   function chooseAvatar(chosen: NewProfile['avatar']) {
     if (isLeftoverTap()) return;
     setAvatar(chosen);
-    showChoices('style');
+    setStep('style');
   }
 
   function chooseStyle(startStyle: BoxStyle) {
@@ -80,16 +72,20 @@ export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRun
     onComplete({ name, avatar, startStyle });
   }
 
-  const goBack = {
+  const previousView = {
     name: onCancel,
     avatar: () => setStep('name'),
-    style: () => showChoices('avatar'),
+    style: () => setStep('avatar'),
   }[step];
+
+  function goBack() {
+    if (!isLeftoverTap()) previousView?.();
+  }
 
   return (
     <main class="screen first-run" data-box-style="tin">
       <header class="first-run-header">
-        {goBack && (
+        {previousView && (
           <ChildButton label={TEXT.back} onPress={goBack}>
             <Icon name="back" />
           </ChildButton>

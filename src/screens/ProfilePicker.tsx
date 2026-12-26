@@ -4,6 +4,7 @@ import type { StoreProblem } from '../data/store';
 import { Artwork } from '../ui/Artwork';
 import { ChildButton } from '../ui/ChildButton';
 import { Icon } from '../ui/Icon';
+import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
 import { StorageWarning } from './StorageWarning';
 import './screens.css';
@@ -22,6 +23,15 @@ type ProfilePickerProps = {
  */
 export function ProfilePicker({ profiles, problem, isAppStart, onSelect, onAdd }: ProfilePickerProps) {
   const focusTarget = useViewFocus('picker', isAppStart);
+  const isLeftoverTap = useTapSettle('picker', isAppStart);
+
+  function select(profileId: string) {
+    if (!isLeftoverTap()) onSelect(profileId);
+  }
+
+  function add() {
+    if (!isLeftoverTap()) onAdd();
+  }
 
   return (
     <main class="screen profile-picker" data-box-style="tin">
@@ -32,7 +42,7 @@ export function ProfilePicker({ profiles, problem, isAppStart, onSelect, onAdd }
       <ul class="profile-list">
         {profiles.map((profile) => (
           <li key={profile.id} data-box-style={profile.boxStyle}>
-            <ChildButton label={profile.name} onPress={() => onSelect(profile.id)}>
+            <ChildButton label={profile.name} onPress={() => select(profile.id)}>
               <span class="avatar">
                 <Artwork kind="avatar" id={profile.avatar} />
               </span>
@@ -42,7 +52,7 @@ export function ProfilePicker({ profiles, problem, isAppStart, onSelect, onAdd }
         ))}
         {profiles.length < MAX_PROFILES && (
           <li class="profile-add">
-            <ChildButton label={TEXT.addProfile} onPress={onAdd}>
+            <ChildButton label={TEXT.addProfile} onPress={add}>
               <Icon name="plus" />
             </ChildButton>
           </li>

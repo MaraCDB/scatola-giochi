@@ -4,6 +4,7 @@ import type { ItemId, Profile } from '../data/model';
 import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
 import { Icon } from '../ui/Icon';
+import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
 import './screens.css';
 import './box-screen.css';
@@ -30,10 +31,11 @@ function FilledSlot({ itemId }: { itemId: ItemId }) {
  */
 export function BoxScreen({ profile, onLeave }: { profile: Profile; onLeave(): void }) {
   const focusTarget = useViewFocus(profile.id);
+  const isLeftoverTap = useTapSettle(profile.id);
   const hasLeft = useRef(false);
 
   function leave() {
-    if (hasLeft.current) return;
+    if (hasLeft.current || isLeftoverTap()) return;
     hasLeft.current = true;
     onLeave();
   }

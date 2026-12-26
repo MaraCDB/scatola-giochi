@@ -7,7 +7,10 @@ import { BoxScreen } from './BoxScreen';
 const [profile] = makeProfiles('Anna');
 
 describe('BoxScreen', () => {
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   it('shows six slots with the die first', () => {
     const { container } = render(<BoxScreen profile={profile} onLeave={vi.fn()} />);
@@ -33,9 +36,11 @@ describe('BoxScreen', () => {
   });
 
   it('goes back to the picker from the avatar', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
     saveData({ profiles: [profile] });
     renderApp();
     await fireEvent.click(screen.getByRole('button', { name: profile.name }));
+    now.mockReturnValue(1000);
 
     const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
     await fireEvent.click(screen.getByRole('button', { name: TEXT.leaveBox }));
@@ -46,8 +51,10 @@ describe('BoxScreen', () => {
   });
 
   it('leaves only once on a double tap of the avatar', () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
     const onLeave = vi.fn();
     render(<BoxScreen profile={profile} onLeave={onLeave} />);
+    now.mockReturnValue(1000);
     const avatar = screen.getByRole('button', { name: TEXT.leaveBox });
 
     avatar.click();
