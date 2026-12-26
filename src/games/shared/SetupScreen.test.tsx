@@ -13,7 +13,7 @@ function renderFamily([owner, ...siblings]: Profile[]) {
   const onStart = vi.fn();
   const onBack = vi.fn();
   const tap = createTapper();
-  renderWithStore(<SetupScreen owner={owner} siblings={siblings} onStart={onStart} onBack={onBack} />);
+  renderWithStore(<SetupScreen game="snakes" owner={owner} siblings={siblings} onStart={onStart} onBack={onBack} />);
   return { tap, onStart, onBack };
 }
 

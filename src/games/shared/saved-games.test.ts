@@ -2,10 +2,11 @@ import { screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEXT } from '../../content/text.it';
 import { emptyAppData, type MemoryState, type Profile } from '../../data/model';
+import { createStore } from '../../data/store';
 import { DATA_KEY } from '../../data/storage';
 import { createTapper, makeProfiles, renderApp, saveData } from '../../test/render-app';
 import { createSnakes } from '../snakes/rules';
-import { saveGame } from './saved-games';
+import { saveGame, saveRematch, saveTurn } from './saved-games';
 import { buildSeats } from './seats';
 
 const [anna, bruno] = makeProfiles('Anna', 'Bruno');
@@ -52,6 +53,67 @@ describe('saveGame', () => {
 
   it('gives back the same data for an unknown owner', () => {
     expect(saveGame(data, 'nobody', 'snakes', oldGame)).toBe(data);
+  });
+});
+
+describe('guarded writes of a saved game', () => {
+  const nextTurn = { ...oldGame, positions: [5, 1], turn: 1 };
+  const otherGame = createSnakes('small', oldGame.seats);
+
+  function storeHolding(savedGame: typeof oldGame | null) {
+    saveData({ profiles: [{ ...anna, savedGames: { snakes: savedGame, memory: null } }, bruno] });
+    return createStore(localStorage);
+  }
+
+  afterEach(() => localStorage.clear());
+
+  it('writes a turn over the state being played, compared by value', () => {
+    const store = storeHolding(oldGame);
+    const { winner, turn, positions, seats, size } = oldGame;
+
+    expect(saveTurn(store, anna.id, 'snakes', { winner, turn, positions, seats, size }, nextTurn, false)).toBeNull();
+    expect(readSavedSnakes(0)).toEqual(nextTurn);
+  });
+
+  it('removes the saved game with the last turn', () => {
+    const store = storeHolding(oldGame);
+
+    expect(saveTurn(store, anna.id, 'snakes', oldGame, nextTurn, true)).toBeNull();
+    expect(readSavedSnakes(0)).toBeNull();
+  });
+
+  it.each([
+    ['another game', otherGame],
+    ['no game', null],
+  ])('refuses a turn over %s and gives back what is saved', (_, saved) => {
+    const store = storeHolding(saved);
+
+    expect(saveTurn(store, anna.id, 'snakes', oldGame, nextTurn, false)).toEqual({ saved });
+    expect(readSavedSnakes(0)).toEqual(saved);
+  });
+
+  it('refuses a turn of an owner who is gone', () => {
+    const store = storeHolding(oldGame);
+
+    expect(saveTurn(store, 'nobody', 'snakes', oldGame, nextTurn, false)).toEqual({ saved: null });
+    expect(readSavedSnakes(0)).toEqual(oldGame);
+  });
+
+  it.each([
+    ['no saved game', null],
+    ['the finished game still saved', oldGame],
+  ])('starts a rematch over %s', (_, saved) => {
+    const store = storeHolding(saved);
+
+    expect(saveRematch(store, anna.id, 'snakes', oldGame, otherGame)).toBeNull();
+    expect(readSavedSnakes(0)).toEqual(otherGame);
+  });
+
+  it('does not start a rematch over another game', () => {
+    const store = storeHolding(nextTurn);
+
+    expect(saveRematch(store, anna.id, 'snakes', oldGame, otherGame)).toEqual({ saved: nextTurn });
+    expect(readSavedSnakes(0)).toEqual(nextTurn);
   });
 });
 

@@ -6,13 +6,14 @@ import { ChildButton } from '../../ui/ChildButton';
 import { Icon } from '../../ui/Icon';
 import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
-import { SnakesBoard } from '../snakes/SnakesBoard';
+import { GAMES, type PlayableGame } from '../registry';
 import { GameHeader } from './GameHeader';
 import { SeatPawn } from './SeatPawn';
-import { buildSeats, findFreeAvatar, seatName } from './seats';
+import { buildSeats, findFreeAvatar, HAS_ROBOT, seatName } from './seats';
 import './setup.css';
 
 type SetupScreenProps = {
+  game: PlayableGame;
   owner: Profile;
   siblings: readonly Profile[];
   onStart(seats: Seat[], size: GameSize): void;
@@ -20,9 +21,9 @@ type SetupScreenProps = {
 };
 
 /**
- * Choice of players and board for a new game of Snakes and Ladders. `onStart` is called at most once.
+ * Choice of players and size for a new game. `onStart` is called at most once.
  */
-export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenProps) {
+export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScreenProps) {
   const focusTarget = useViewFocus('setup');
   const isLeftoverTap = useTapSettle('setup');
   const [chosenIds, setChosenIds] = useState<string[]>([]);
@@ -32,9 +33,10 @@ export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenPro
   const [robotHopCount, setRobotHopCount] = useState(0);
   const hasStarted = useRef(false);
   const addGuestButton = useRef<HTMLButtonElement>(null);
+  const { title, sizeLabels, sizePicture } = GAMES[game];
 
   const chosen = chosenIds.flatMap((id) => siblings.find((sibling) => sibling.id === id) ?? []);
-  const seats = buildSeats('snakes', owner, chosen, guestAvatars, isBotAsked);
+  const seats = buildSeats(game, owner, chosen, guestAvatars, isBotAsked);
   const isOwnerAlone = chosen.length + guestAvatars.length === 0;
   const hasBot = seats.some((seat) => seat.kind === 'bot');
   const isFull = seats.length === MAX_SEATS;
@@ -82,7 +84,7 @@ export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenPro
 
   return (
     <main class="screen setup-screen" data-box-style={owner.boxStyle}>
-      <GameHeader title={TEXT.snakesName} focusTarget={focusTarget} isLeftoverTap={isLeftoverTap} onBack={onBack} />
+      <GameHeader title={title} focusTarget={focusTarget} isLeftoverTap={isLeftoverTap} onBack={onBack} />
       <div class="setup-body">
         <div class="setup-players">
           <ul class="seat-table" aria-label={TEXT.seatTable}>
@@ -140,12 +142,14 @@ export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenPro
               <Icon name="guest" />
               <span class="add-name">{TEXT.guest}</span>
             </ChildButton>
-            <ChildButton label={TEXT.robot} pressed={hasBot} disabled={!hasBot && isFull} onPress={tap(toggleRobot)}>
-              <span key={robotHopCount} class="robot-face" data-hopping={robotHopCount > 0 ? true : undefined}>
-                <Icon name="robot" />
-              </span>
-              <span class="add-name">{TEXT.robot}</span>
-            </ChildButton>
+            {HAS_ROBOT[game] && (
+              <ChildButton label={TEXT.robot} pressed={hasBot} disabled={!hasBot && isFull} onPress={tap(toggleRobot)}>
+                <span key={robotHopCount} class="robot-face" data-hopping={robotHopCount > 0 ? true : undefined}>
+                  <Icon name="robot" />
+                </span>
+                <span class="add-name">{TEXT.robot}</span>
+              </ChildButton>
+            )}
           </div>
         </div>
         <div class="setup-game">
@@ -153,11 +157,11 @@ export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenPro
             {GAME_SIZES.map((option) => (
               <ChildButton
                 key={option}
-                label={TEXT.boardSizes[option]}
+                label={sizeLabels[option]}
                 pressed={option === size}
                 onPress={tap(() => setSize(option))}
               >
-                <SnakesBoard size={option} />
+                {sizePicture(option)}
               </ChildButton>
             ))}
           </div>

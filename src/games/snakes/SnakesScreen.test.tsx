@@ -4,7 +4,9 @@ import { SoundContext } from '../../audio/sound-context';
 import { TEXT } from '../../content/text.it';
 import type { SnakesState } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
-import { makeProfiles, renderWithStore, saveData } from '../../test/render-app';
+import { createStore } from '../../data/store';
+import { makeFullStorage, makeProfiles, renderWithStore, saveData } from '../../test/render-app';
+import { saveGame } from '../shared/saved-games';
 import { createSnakes } from './rules';
 import { SnakesScreen } from './SnakesScreen';
 
@@ -28,6 +30,10 @@ function preferReducedMotion() {
 }
 
 function renderGame(initial: SnakesState, ...rolls: number[]) {
+  return renderGameOn(localStorage, initial, ...rolls);
+}
+
+function renderGameOn(storage: Storage, initial: SnakesState, ...rolls: number[]) {
   saveData({ profiles: [{ ...anna, savedGames: { snakes: initial, memory: null } }] });
   const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
   const onLeave = vi.fn();
@@ -36,9 +42,14 @@ function renderGame(initial: SnakesState, ...rolls: number[]) {
     <SoundContext.Provider value={sound}>
       <SnakesScreen ownerId={anna.id} boxStyle="tin" initial={initial} onLeave={onLeave} random={random} />
     </SoundContext.Provider>,
+    storage,
   );
   const played = () => sound.play.mock.calls.map(([id]) => id);
   return { ...view, onLeave, played };
+}
+
+function writeInAnotherTab(state: SnakesState | null) {
+  createStore(localStorage).update((data) => saveGame(data, anna.id, 'snakes', state));
 }
 
 async function tap(name: string) {
@@ -314,5 +325,95 @@ describe('SnakesScreen', () => {
     expect(saved()).toMatchObject({ turn: 1 });
     await wait(50);
     expect(saved()).toMatchObject({ positions: [5, 4], turn: 0 });
+  });
+
+  it('does not overwrite a newer game with an old roll, and takes it over', async () => {
+    const newer = createSnakes('medium', [owner, { kind: 'guest', avatar: 'dragon' }, { kind: 'bot', avatar: 'cow' }]);
+    const elsewhere = { ...newer, positions: [9, 12, 20], turn: 1 };
+    const { played, onLeave } = renderGame(againstGuest, 4, 2);
+    writeInAnotherTab(elsewhere);
+
+    await tap(TEXT.rollDie);
+    await wait(2000);
+
+    expect(saved()).toEqual(elsewhere);
+    expect(pawnCells()).toEqual([9, 12, 20]);
+    expect(die().getAttribute('data-face')).toBe('6');
+    expect(announcement()).toBe(TEXT.nextPlayer(TEXT.guest));
+    expect(isDieUsable()).toBe(true);
+    expect(played()).toEqual([]);
+    expect(onLeave).not.toHaveBeenCalled();
+
+    await tap(TEXT.rollDie);
+    expect(saved()).toMatchObject({ positions: [9, 14, 20], turn: 2 });
+  });
+
+  it('lets the robot play on from a game taken over on its turn', async () => {
+    renderGame({ ...againstBot, turn: 1 }, 4, 3);
+    writeInAnotherTab({ ...againstBot, positions: [7, 20], turn: 1 });
+
+    await wait(900);
+    expect(saved()).toMatchObject({ positions: [7, 20], turn: 1 });
+    await wait(900);
+
+    expect(saved()).toMatchObject({ positions: [7, 23], turn: 0 });
+  });
+
+  it('goes back to the box, without bringing back a game finished elsewhere', async () => {
+    const { played, onLeave } = renderGame(againstGuest, 4, 4);
+    writeInAnotherTab(null);
+
+    await tap(TEXT.rollDie);
+    await tap(TEXT.rollDie);
+    await wait(2000);
+
+    expect(saved()).toBeNull();
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(played()).toEqual([]);
+  });
+
+  it('takes a game started elsewhere instead of overwriting it on play again', async () => {
+    renderGame({ ...againstGuest, positions: [35, 1] }, 1);
+    await tap(TEXT.rollDie);
+    await wait(1250);
+    const elsewhere = { ...againstBot, positions: [8, 3] };
+    writeInAnotherTab(elsewhere);
+
+    await tap(TEXT.playAgain);
+
+    expect(saved()).toEqual(elsewhere);
+    expect(pawnCells()).toEqual([8, 3]);
+    expect(isDieUsable()).toBe(true);
+  });
+
+  it('starts again from a saved game that already has a winner', async () => {
+    renderGame({ ...againstGuest, positions: [1, 36], turn: 1, winner: 1 });
+
+    await tap(TEXT.playAgain);
+
+    expect(saved()).toEqual(againstGuest);
+    expect(pawnCells()).toEqual([1, 1]);
+  });
+
+  it('goes on after another tab changed something else', async () => {
+    renderGame(againstGuest, 4);
+    createStore(localStorage).update((data) => ({ ...data, settings: { ...data.settings, muted: true } }));
+
+    await tap(TEXT.rollDie);
+
+    expect(saved()).toMatchObject({ positions: [5, 1], turn: 1 });
+  });
+
+  it('goes on when saving fails', async () => {
+    const { onLeave } = renderGameOn(makeFullStorage(), againstGuest, 4, 2);
+
+    await tap(TEXT.rollDie);
+    await wait(2000);
+    await tap(TEXT.rollDie);
+    await wait(2500);
+
+    expect(pawnCells()).toEqual([5, 14]);
+    expect(isDieUsable()).toBe(true);
+    expect(onLeave).not.toHaveBeenCalled();
   });
 });

@@ -14,12 +14,13 @@ export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 export type GameSize = (typeof GAME_SIZES)[number];
 export type SheetId = (typeof SHEET_IDS)[number];
 
-export type GameId = 'snakes' | 'memory';
 export type Seat =
   | { kind: 'profile'; profileId: string; avatar: AvatarId }
   | { kind: 'guest' | 'bot'; avatar: AvatarId };
 export interface SnakesState { size: GameSize; seats: Seat[]; positions: number[]; turn: number; winner: number | null }
 export interface MemoryState { size: GameSize; seats: Seat[]; cards: ItemId[]; matchedBy: (number | null)[]; faceUp: number[]; turn: number }
+export interface GameStates { snakes: SnakesState; memory: MemoryState }
+export type GameId = keyof GameStates;
 export type Slots = readonly (ItemId | null)[];
 
 export interface Profile {
@@ -27,7 +28,7 @@ export interface Profile {
   startStyle: BoxStyle; secondStyle: BoxStyle | null; boxStyle: BoxStyle;
   frame: FrameId; background: BackgroundId; slots: Slots;
   stars: number; celebratedLevel: number; celebratedRewards: string[];
-  savedGames: { snakes: SnakesState | null; memory: MemoryState | null };
+  savedGames: { [Game in GameId]: GameStates[Game] | null };
   createdAt: string;
 }
 export interface AppData { version: 1; profiles: Profile[]; settings: { muted: boolean; volume: number }; lastExportAt: string | null }

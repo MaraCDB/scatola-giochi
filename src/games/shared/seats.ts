@@ -1,6 +1,8 @@
 import { AVATAR_NAMES, TEXT } from '../../content/text.it';
 import { AVATAR_IDS, MAX_SEATS, type AvatarId, type GameId, type Profile, type Seat } from '../../data/model';
 
+export const HAS_ROBOT: Readonly<Record<GameId, boolean>> = { snakes: true, memory: false };
+
 /**
  * First animal that nobody at these seats has, or the first of all when every animal is taken.
  */
@@ -11,7 +13,7 @@ export function findFreeAvatar(taken: readonly Pick<Seat, 'avatar'>[]): AvatarId
 /**
  * Seats of a new game: the owner, then the chosen siblings in order, the guests and the robot, cut at four.
  * `guests` holds the animal of each guest: a guest keeps it unless an owner or sibling has it, and then takes one
- * that no other guest keeps. Snakes and Ladders adds the robot to a player who is alone, memory never has one.
+ * that no other guest keeps. A game with a robot adds it on request, and always to a player who is alone.
  */
 export function buildSeats(
   game: GameId,
@@ -32,7 +34,7 @@ export function buildSeats(
     const isKept = kept.some(({ avatar }) => avatar === wanted);
     seats.push({ kind: 'guest', avatar: isKept ? wanted : findFreeAvatar([...seats, ...kept]) });
   }
-  if (game === 'snakes' && (withBot || isAlone) && seats.length < MAX_SEATS) {
+  if (HAS_ROBOT[game] && (withBot || isAlone) && seats.length < MAX_SEATS) {
     seats.push({ kind: 'bot', avatar: findFreeAvatar(seats) });
   }
   return seats;

@@ -1,14 +1,13 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSound, useSoundUnlock } from '../audio/sound-context';
-import { MAX_PROFILES, type GameSize, type Profile, type Seat, type SnakesState } from '../data/model';
+import { MAX_PROFILES, type GameSize, type GameStates, type Profile, type Seat } from '../data/model';
 import { addProfile, createProfile } from '../data/profiles';
 import { useAppData, useStore } from '../data/store-context';
+import { GAMES, isPlayable, type PlayableGame } from '../games/registry';
 import { ResumeChoice } from '../games/shared/ResumeChoice';
 import { saveGame } from '../games/shared/saved-games';
 import { SetupScreen } from '../games/shared/SetupScreen';
-import { createSnakes } from '../games/snakes/rules';
-import { SnakesScreen } from '../games/snakes/SnakesScreen';
 import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
 import { ProfilePicker } from '../screens/ProfilePicker';
@@ -27,7 +26,8 @@ function DevPreview({ load }: { load(): Promise<ComponentType> }) {
   return Preview && <Preview />;
 }
 
-type SnakesEntryProps = {
+type GameEntryProps<Game extends PlayableGame> = {
+  game: Game;
   owner: Profile;
   siblings: Profile[];
   onStart(seats: Seat[], size: GameSize): void;
@@ -35,13 +35,14 @@ type SnakesEntryProps = {
   onBack(): void;
 };
 
-function SnakesEntry({ owner, siblings, onStart, onResume, onBack }: SnakesEntryProps) {
-  const saved = owner.savedGames.snakes;
+function GameEntry<Game extends PlayableGame>({ game, owner, siblings, onStart, onResume, onBack }: GameEntryProps<Game>) {
+  const saved = owner.savedGames[game];
   const [isChoosing, setIsChoosing] = useState(() => saved !== null);
 
   if (isChoosing && saved) {
     return (
       <ResumeChoice
+        game={game}
         boxStyle={owner.boxStyle}
         saved={saved}
         onResume={onResume}
@@ -50,22 +51,16 @@ function SnakesEntry({ owner, siblings, onStart, onResume, onBack }: SnakesEntry
       />
     );
   }
-  return <SetupScreen owner={owner} siblings={siblings} onStart={onStart} onBack={onBack} />;
+  return <SetupScreen game={game} owner={owner} siblings={siblings} onStart={onStart} onBack={onBack} />;
 }
 
-function PlayEntry({ onLeave, ...entry }: SnakesEntryProps & { onLeave(): void }) {
-  const opened = useRef<SnakesState | null>(null);
-  opened.current ??= entry.owner.savedGames.snakes;
+function PlayEntry<Game extends PlayableGame>({ onLeave, ...entry }: GameEntryProps<Game> & { onLeave(): void }) {
+  const opened = useRef<GameStates[Game] | null>(null);
+  opened.current ??= entry.owner.savedGames[entry.game];
+  const { Screen } = GAMES[entry.game];
 
-  if (!opened.current) return <SnakesEntry {...entry} />;
-  return (
-    <SnakesScreen
-      ownerId={entry.owner.id}
-      boxStyle={entry.owner.boxStyle}
-      initial={opened.current}
-      onLeave={onLeave}
-    />
-  );
+  if (!opened.current) return <GameEntry {...entry} />;
+  return <Screen ownerId={entry.owner.id} boxStyle={entry.owner.boxStyle} initial={opened.current} onLeave={onLeave} />;
 }
 
 function useRoute(router: Router): Route {
@@ -107,13 +102,13 @@ function Screens() {
     router.go({ name: 'box' }, { profileId: id, replace: isReplacing });
   }
 
-  function openSnakesGame() {
-    router.go({ name: 'play', game: 'snakes' }, { replace: true });
+  function openGame(game: PlayableGame) {
+    router.go({ name: 'play', game }, { replace: true });
   }
 
-  function startSnakes(ownerId: string, seats: Seat[], size: GameSize) {
-    store.update((data) => saveGame(data, ownerId, 'snakes', createSnakes(size, seats)));
-    openSnakesGame();
+  function startGame<Game extends PlayableGame>(game: Game, ownerId: string, seats: Seat[], size: GameSize) {
+    store.update((data) => saveGame(data, ownerId, game, GAMES[game].create(size, seats)));
+    openGame(game);
   }
 
   const isFirstRun = profiles.length === 0;
@@ -129,27 +124,30 @@ function Screens() {
   }
 
   function childScreen(profile: Profile) {
-    if (!('game' in screen) || screen.game !== 'snakes') {
+    const game = 'game' in screen && isPlayable(screen.game) ? screen.game : null;
+    if (!game) {
       return (
         <BoxScreen
           key={`${profile.id}-${screen.name}`}
           profile={profile}
           onLeave={() => router.back()}
-          onPlay={(game) => router.go({ name: 'setup', game })}
+          onPlay={(chosen) => router.go({ name: 'setup', game: chosen })}
         />
       );
     }
     const entry = {
+      game,
       owner: profile,
       siblings: profiles.filter((candidate) => candidate !== profile),
-      onStart: (seats: Seat[], size: GameSize) => startSnakes(profile.id, seats, size),
-      onResume: openSnakesGame,
+      onStart: (seats: Seat[], size: GameSize) => startGame(game, profile.id, seats, size),
+      onResume: () => openGame(game),
       onBack: () => router.back(),
     };
+    const entryKey = `${profile.id}-${game}`;
     return screen.name === 'setup' ? (
-      <SnakesEntry key={profile.id} {...entry} />
+      <GameEntry key={entryKey} {...entry} />
     ) : (
-      <PlayEntry key={profile.id} {...entry} onLeave={() => router.back()} />
+      <PlayEntry key={entryKey} {...entry} onLeave={() => router.back()} />
     );
   }
 

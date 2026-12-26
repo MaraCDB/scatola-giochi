@@ -1,22 +1,22 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { useSound } from '../../audio/sound-context';
-import type { SoundId } from '../../audio/synth';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import { TEXT } from '../../content/text.it';
 import type { BoxStyle, SnakesState } from '../../data/model';
-import { useAppData, useStore } from '../../data/store-context';
+import { useStore } from '../../data/store-context';
 import { Hint } from '../../ui/Hint';
+import { prefersReducedMotion } from '../../ui/reduced-motion';
 import { useIdleHint } from '../../ui/use-idle-hint';
+import { useTimeout, useVisibleTimeout } from '../../ui/use-timeout';
 import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
+import { useGameGuards, useShownSound } from '../shared/game-hooks';
 import { GameFrame } from '../shared/GameFrame';
 import { GameOver } from '../shared/GameOver';
-import { saveGame } from '../shared/saved-games';
-import { SeatPawn } from '../shared/SeatPawn';
+import { saveRematch, saveTurn, type TurnConflict } from '../shared/saved-games';
 import { seatName } from '../shared/seats';
+import { TurnRow } from '../shared/TurnRow';
 import { Die } from './Die';
 import { createSnakes, playTurn, rollDie, type Move, type Random } from './rules';
 import { SnakesBoard, type PawnMotion } from './SnakesBoard';
-import '../../screens/screens.css';
 import './snakes-screen.css';
 
 const ROLL_MS = 500;
@@ -59,21 +59,7 @@ function shownPositions(positions: number[], stage: Stage): number[] {
   return positions.map((position, seat) => (seat === stage.move.seat ? cell : position));
 }
 
-const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-
-const isPageShown = () => document.visibilityState === 'visible';
-
-function usePageVisibility(): boolean {
-  const [isVisible, setIsVisible] = useState(isPageShown);
-
-  useLayoutEffect(() => {
-    const update = () => setIsVisible(isPageShown());
-    document.addEventListener('visibilitychange', update);
-    return () => document.removeEventListener('visibilitychange', update);
-  }, []);
-
-  return isVisible;
-}
+const stageOf = (game: SnakesState): Stage => ({ name: game.winner === null ? 'waiting' : 'over' });
 
 type SnakesScreenProps = {
   ownerId: string;
@@ -89,15 +75,12 @@ type SnakesScreenProps = {
  */
 export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Math.random }: SnakesScreenProps) {
   const store = useStore();
-  const { profiles } = useAppData();
-  const sound = useSound();
   const [game, setGame] = useState(initial);
-  const [stage, setStage] = useState<Stage>(() => ({ name: initial.winner === null ? 'waiting' : 'over' }));
+  const [stage, setStage] = useState<Stage>(() => stageOf(initial));
   const [face, setFace] = useState(FIRST_FACE);
   const [message, setMessage] = useState('');
-  const isBusy = useRef(false);
-  const hasLeft = useRef(false);
-  const isPageVisible = usePageVisibility();
+  const { isBusy, hasLeft, leaveOnce } = useGameGuards(onLeave);
+  const playSound = useShownSound();
   const view = stage.name === 'over' ? 'over' : 'play';
   const focusTarget = useViewFocus(view);
   const isLeftoverTap = useTapSettle(view);
@@ -105,10 +88,23 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   const isPersonTurn = stage.name === 'waiting' && !isBotTurn;
   const isHintShown = useIdleHint(isPersonTurn);
   const activeSeat = 'move' in stage ? stage.move.seat : game.turn;
-  const nameOf = (seat: number) => seatName(game.seats, seat, profiles);
+  const nameOf = (seat: number, state = game) => seatName(state.seats, seat, store.get().profiles);
 
-  function playSound(id: SoundId) {
-    if (isPageShown()) sound.play(id);
+  function stateNews(state: SnakesState): string {
+    return state.winner === null
+      ? TEXT.nextPlayer(nameOf(state.turn, state))
+      : TEXT.winnerNews(nameOf(state.winner, state));
+  }
+
+  function show(state: SnakesState) {
+    setGame(state);
+    setMessage(stateNews(state));
+    setStage(stageOf(state));
+  }
+
+  function takeOver({ saved }: TurnConflict<'snakes'>) {
+    if (saved) show(saved);
+    else leaveOnce();
   }
 
   function walk({ move, from }: Moving, index: number) {
@@ -124,7 +120,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
     const landing = move.path.at(-1) ?? from;
     const news = [TEXT.turnResult(nameOf(move.seat), move.roll, landing)];
     if (move.jump) news.push(TEXT[move.jump.kind === 'ladder' ? 'ladderJump' : 'snakeJump'](move.jump.to));
-    news.push(game.winner === null ? TEXT.nextPlayer(nameOf(game.turn)) : TEXT.winnerNews(nameOf(game.winner)));
+    news.push(stateNews(game));
     return news.join(' ');
   }
 
@@ -155,10 +151,14 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
 
   function roll() {
     if (isBusy.current || hasLeft.current || stage.name !== 'waiting') return;
-    isBusy.current = true;
     const value = rollDie(random);
     const { state: next, move } = playTurn(game, value);
-    store.update((data) => saveGame(data, ownerId, 'snakes', next.winner === null ? next : null));
+    const conflict = saveTurn(store, ownerId, 'snakes', game, next, next.winner !== null);
+    if (conflict) {
+      takeOver(conflict);
+      return;
+    }
+    isBusy.current = true;
     setGame(next);
     setFace(value);
     playSound('die');
@@ -178,81 +178,64 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   function replay() {
     if (hasLeft.current || isLeftoverTap()) return;
     const next = createSnakes(game.size, game.seats);
-    store.update((data) => saveGame(data, ownerId, 'snakes', next));
-    setGame(next);
+    const conflict = saveRematch(store, ownerId, 'snakes', game, next);
+    if (conflict) {
+      takeOver(conflict);
+      return;
+    }
     setFace(FIRST_FACE);
-    setMessage(TEXT.nextPlayer(nameOf(next.turn)));
-    setStage({ name: 'waiting' });
+    show(next);
   }
 
   function leave() {
-    if (hasLeft.current || isLeftoverTap()) return;
-    hasLeft.current = true;
-    onLeave();
+    if (!isLeftoverTap()) leaveOnce();
   }
 
   useLayoutEffect(() => {
-    setMessage(game.winner === null ? TEXT.nextPlayer(nameOf(game.turn)) : TEXT.winnerNews(nameOf(game.winner)));
+    setMessage(stateNews(game));
   }, []);
 
-  useLayoutEffect(() => {
-    if (stage.name === 'waiting' || stage.name === 'over') return;
-    const timer = setTimeout(advance, stageDuration(stage));
-    return () => clearTimeout(timer);
-  }, [stage]);
-
-  useLayoutEffect(() => {
-    if (!isBotTurn || !isPageVisible) return;
-    const timer = setTimeout(roll, BOT_WAIT_MS);
-    return () => clearTimeout(timer);
-  }, [stage, isPageVisible]);
+  useTimeout(advance, stage.name === 'waiting' || stage.name === 'over' ? null : stageDuration(stage), stage);
+  useVisibleTimeout(roll, isBotTurn ? BOT_WAIT_MS : null, stage);
 
   return (
-    <main class="screen game-screen" data-box-style={boxStyle}>
-      <h1 ref={focusTarget} class="visually-hidden" tabIndex={-1}>
-        {TEXT.snakesName}
-      </h1>
-      <p class="visually-hidden" aria-live="polite">
-        {message}
-      </p>
-      <GameFrame boxStyle={boxStyle} onLeave={leave} isLeftoverTap={isLeftoverTap} hasHome={view === 'play'}>
-        {stage.name === 'over' ? (
-          <GameOver
-            seats={game.seats}
-            winners={game.winner === null ? [] : [game.winner]}
-            onReplay={replay}
-            onLeave={leave}
-          />
-        ) : (
-          <>
-            <div class="game-board-area">
-              <SnakesBoard
-                size={game.size}
-                seats={game.seats}
-                positions={shownPositions(game.positions, stage)}
-                motion={pawnMotion(stage)}
-                arrivedSeat={stage.name === 'landed' ? stage.move.seat : undefined}
-                numbered
-              />
+    <GameFrame
+      boxStyle={boxStyle}
+      title={TEXT.snakesName}
+      focusTarget={focusTarget}
+      message={message}
+      onLeave={leave}
+      isLeftoverTap={isLeftoverTap}
+      hasHome={view === 'play'}
+    >
+      {stage.name === 'over' ? (
+        <GameOver
+          seats={game.seats}
+          winners={game.winner === null ? [] : [game.winner]}
+          onReplay={replay}
+          onLeave={leave}
+        />
+      ) : (
+        <>
+          <div class="game-board-area">
+            <SnakesBoard
+              size={game.size}
+              seats={game.seats}
+              positions={shownPositions(game.positions, stage)}
+              motion={pawnMotion(stage)}
+              arrivedSeat={stage.name === 'landed' ? stage.move.seat : undefined}
+              numbered
+            />
+          </div>
+          <div class="game-side">
+            <TurnRow seats={game.seats} activeSeat={activeSeat} />
+            <div class="die-place">
+              <Die face={face} isUsable={isPersonTurn} isRolling={stage.name === 'rolling'} onRoll={tapDie} />
+              {isHintShown && <Hint />}
             </div>
-            <div class="game-side">
-              <ul class="turn-row">
-                {game.seats.map((seat, index) => (
-                  <li key={index} aria-current={index === activeSeat ? 'true' : undefined}>
-                    <span role="img" aria-label={nameOf(index)}>
-                      <SeatPawn seat={seat} index={index} active={index === activeSeat} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div class="die-place">
-                <Die face={face} isUsable={isPersonTurn} isRolling={stage.name === 'rolling'} onRoll={tapDie} />
-                {isHintShown && <Hint />}
-              </div>
-            </div>
-          </>
-        )}
-      </GameFrame>
-    </main>
+          </div>
+        </>
+      )}
+    </GameFrame>
   );
 }
