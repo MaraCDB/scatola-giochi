@@ -17,12 +17,6 @@ async function enterName(name: string) {
   await press(TEXT.next);
 }
 
-function mockFullscreen() {
-  const requestFullscreen = vi.fn(() => Promise.resolve());
-  Object.assign(document.documentElement, { requestFullscreen });
-  return requestFullscreen;
-}
-
 async function createChild(name: string) {
   await enterName(name);
   await press(AVATAR_NAMES.cat);
@@ -37,7 +31,6 @@ describe('FirstRun', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
-    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
   });
 
   it('creates a profile in three steps', async () => {
@@ -146,21 +139,18 @@ describe('FirstRun', () => {
     expect(screen.queryByLabelText(TEXT.nameLabel)).toBeNull();
   });
 
-  it('opens the first box in fullscreen, one history entry after the picker', async () => {
-    const requestFullscreen = mockFullscreen();
+  it('opens the first box, one history entry after the picker', async () => {
     window.history.pushState(null, '');
     renderApp();
     const pickerDepth = window.history.length;
 
     await createChild('Anna');
 
-    expect(requestFullscreen).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('heading', { name: 'Anna' })).toBeDefined();
     expect(window.history.length).toBe(pickerDepth + 1);
   });
 
-  it('replaces the form with the box of an added child, in fullscreen', async () => {
-    const requestFullscreen = mockFullscreen();
+  it('replaces the form with the box of an added child', async () => {
     saveData({ profiles: makeProfiles('Anna') });
     window.history.pushState(null, '');
     renderApp();
@@ -169,13 +159,11 @@ describe('FirstRun', () => {
     await press(TEXT.addProfile);
     await createChild('Bruno');
 
-    expect(requestFullscreen).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('heading', { name: 'Bruno' })).toBeDefined();
     expect(window.history.length).toBe(pickerDepth + 1);
   });
 
   it('stays on the picker with the warning when the first child cannot be saved', async () => {
-    const requestFullscreen = mockFullscreen();
     renderApp(makeFullStorage());
 
     await createChild('Anna');
@@ -183,7 +171,6 @@ describe('FirstRun', () => {
     expect(screen.getByRole('alert').textContent).toBe(TEXT.storageProblems['not-saved']);
     expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
     expect(window.history.state).toMatchObject({ screen: { name: 'picker' } });
-    expect(requestFullscreen).not.toHaveBeenCalled();
 
     await press('Anna');
 
@@ -191,7 +178,6 @@ describe('FirstRun', () => {
   });
 
   it('goes back to the picker with the warning when an added child cannot be saved', async () => {
-    const requestFullscreen = mockFullscreen();
     saveData({ profiles: makeProfiles('Anna') });
     renderApp(makeFullStorage());
     await press(TEXT.addProfile);
@@ -204,6 +190,5 @@ describe('FirstRun', () => {
     expect(screen.getByRole('alert').textContent).toBe(TEXT.storageProblems['not-saved']);
     expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
     expect(window.history.state).toMatchObject({ screen: { name: 'picker' } });
-    expect(requestFullscreen).not.toHaveBeenCalled();
   });
 });

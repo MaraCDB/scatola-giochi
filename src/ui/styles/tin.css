@@ -1,4 +1,5 @@
-[data-box-style='tin'] {
+[data-box-style='tin'],
+.stage[data-framed] > .stage-content:has(> [data-box-style='tin']) {
   --font: 'Grandstander', system-ui, sans-serif;
   --table: #23465c;
   --text: #2a1a14;

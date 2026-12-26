@@ -1,6 +1,5 @@
 .game-screen {
-  height: 100vh;
-  height: 100dvh;
+  height: 100cqh;
   min-height: 0;
   justify-content: stretch;
   overflow: clip;
@@ -82,7 +81,7 @@
   height: 64px;
 }
 
-@media (min-width: 700px) and (min-height: 700px) {
+@container stage (min-width: 700px) and (min-height: 700px) {
   .game-screen {
     padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
       max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
@@ -97,7 +96,7 @@
   }
 }
 
-@media (orientation: portrait) and (max-height: 740px) {
+@container stage (orientation: portrait) and (max-height: 740px) {
   .game-screen {
     padding-top: max(16px, env(safe-area-inset-top));
     padding-bottom: max(16px, env(safe-area-inset-bottom));
@@ -130,7 +129,7 @@
   }
 }
 
-@media (orientation: landscape) {
+@container stage (orientation: landscape) {
   .game-screen .box-inside {
     grid-template:
       'home board side mute' minmax(0, 1fr)
@@ -148,7 +147,7 @@
   }
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@container stage (orientation: landscape) and (max-height: 600px) {
   .game-screen {
     padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
       max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));

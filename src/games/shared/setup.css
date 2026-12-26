@@ -1,6 +1,5 @@
 .setup-screen {
-  height: 100vh;
-  height: 100dvh;
+  height: 100cqh;
   min-height: 0;
   justify-content: safe center;
   gap: 12px;
@@ -216,18 +215,11 @@
 }
 
 .resume-screen {
-  --viewport-height: 100vh;
   justify-content: safe center;
 }
 
-@supports (height: 100dvh) {
-  .resume-screen {
-    --viewport-height: 100dvh;
-  }
-}
-
 .resume-choices {
-  --picture-size: max(140px, min(260px, 100vw - 112px, (var(--viewport-height) - 260px) / 2));
+  --picture-size: max(140px, min(260px, 100cqw - 112px, (100cqh - 260px) / 2));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -262,7 +254,7 @@
   color: #141414;
 }
 
-@media (orientation: portrait) and (max-height: 740px) {
+@container stage (orientation: portrait) and (max-height: 740px) {
   .setup-screen {
     gap: 8px;
     padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
@@ -328,7 +320,7 @@
   }
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@container stage (orientation: landscape) and (max-height: 600px) {
   .setup-screen {
     gap: 8px;
     padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
@@ -405,7 +397,7 @@
   }
 
   .resume-choices {
-    --picture-size: max(140px, min(300px, 50vw - 100px, var(--viewport-height) - 180px));
+    --picture-size: max(140px, min(300px, 50cqw - 100px, 100cqh - 180px));
     flex-direction: row;
     gap: 24px;
   }

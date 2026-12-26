@@ -1,4 +1,5 @@
-[data-box-style='print'] {
+[data-box-style='print'],
+.stage[data-framed] > .stage-content:has(> [data-box-style='print']) {
   --font: 'Londrina Solid', system-ui, sans-serif;
   --table: #f04e30;
   --text: #141414;

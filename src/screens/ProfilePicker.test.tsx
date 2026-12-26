@@ -1,12 +1,11 @@
 import { act, fireEvent, screen } from '@testing-library/preact';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { TEXT } from '../content/text.it';
 import { makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
 
 describe('ProfilePicker', () => {
   afterEach(() => {
     localStorage.clear();
-    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
   });
 
   it('opens the picker when a profile exists', () => {
@@ -29,15 +28,12 @@ describe('ProfilePicker', () => {
     expect(screen.queryByRole('button', { name: TEXT.addProfile })).toBeNull();
   });
 
-  it('opens the box of the touched profile in fullscreen', async () => {
-    const requestFullscreen = vi.fn(() => Promise.resolve());
-    Object.assign(document.documentElement, { requestFullscreen });
+  it('opens the box of the touched profile', async () => {
     saveData({ profiles: makeProfiles('Anna', 'Bruno') });
     renderApp();
 
     await fireEvent.click(screen.getByRole('button', { name: 'Bruno' }));
 
-    expect(requestFullscreen).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('heading', { name: 'Bruno' })).toBeDefined();
   });
 

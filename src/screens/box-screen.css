@@ -1,5 +1,6 @@
 .box-screen {
-  --viewport-height: 100vh;
+  --viewport-width: 100cqw;
+  --viewport-height: 100cqh;
   --frame-padding: 22px;
   --inside-padding: 14px;
   --slot-gap: 10px;
@@ -10,8 +11,8 @@
   --slot-size: clamp(
     64px,
     min(
-      (100vw - 48px - 2 * var(--frame-padding) - 2 * var(--inside-padding) - 2 * var(--slot-gap) - var(--header-width) -
-        var(--actions-width)) / 3,
+      (var(--viewport-width) - 48px - 2 * var(--frame-padding) - 2 * var(--inside-padding) - 2 * var(--slot-gap) -
+        var(--header-width) - var(--actions-width)) / 3,
       (var(--viewport-height) - 48px - 2 * var(--frame-padding) - 2 * var(--inside-padding) - var(--slot-gap) -
         var(--header-height) - var(--actions-height)) / 2
     ),
@@ -21,18 +22,12 @@
   --star-room: calc(3 * var(--slot-size) + 2 * var(--slot-gap) - 188px);
 }
 
-@supports (height: 100dvh) {
-  .box-screen {
-    --viewport-height: 100dvh;
-  }
-}
-
 .child-view:has(> .storage-warning) {
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
 }
 
 .child-view > .storage-warning ~ .box-screen {
+  --viewport-width: calc(100cqw + 48px);
   --viewport-height: calc(100cqh + 48px);
   container-type: size;
   flex: 1 1 0;
@@ -178,7 +173,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@container stage (max-width: 480px) {
   .box-screen {
     --frame-padding: 16px;
     --inside-padding: 10px;
@@ -193,7 +188,7 @@
   }
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@container stage (orientation: landscape) and (max-height: 600px) {
   .box-screen {
     --header-height: 0px;
     --header-width: 152px;

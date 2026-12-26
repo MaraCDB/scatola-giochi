@@ -1,21 +1,11 @@
-import { useLayoutEffect, useState } from 'preact/hooks';
-
-const PORTRAIT_QUERY = '(orientation: portrait)';
+import { PORTRAIT_QUERY, TABLET_FRAME_QUERY, useMediaQuery } from './media';
 
 /**
- * Tells whether the screen is taller than wide, rendering again each time it changes.
+ * Tells whether the app has a screen taller than wide, rendering again each time it changes. Inside the tablet frame of
+ * a computer it never does.
  */
 export function usePortrait(): boolean {
-  const [isPortrait, setIsPortrait] = useState(() => window.matchMedia?.(PORTRAIT_QUERY).matches === true);
-
-  useLayoutEffect(() => {
-    const query = window.matchMedia?.(PORTRAIT_QUERY);
-    if (!query) return;
-    const update = () => setIsPortrait(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
-  return isPortrait;
+  const isPortrait = useMediaQuery(PORTRAIT_QUERY);
+  const isFramed = useMediaQuery(TABLET_FRAME_QUERY);
+  return isPortrait && !isFramed;
 }

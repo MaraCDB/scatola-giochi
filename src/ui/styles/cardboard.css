@@ -1,4 +1,5 @@
-[data-box-style='cardboard'] {
+[data-box-style='cardboard'],
+.stage[data-framed] > .stage-content:has(> [data-box-style='cardboard']) {
   --font: 'Patrick Hand', system-ui, sans-serif;
   --table: #3f7d5b;
   --text: #3b2614;

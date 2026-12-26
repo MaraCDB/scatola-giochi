@@ -14,8 +14,8 @@ import { ProfilePicker } from '../screens/ProfilePicker';
 import { StorageWarning } from '../screens/StorageWarning';
 import { finishGame } from '../progress/finish-game';
 import { withDevStars } from './dev-stars';
-import { requestFullscreen } from './device';
 import { createRouter, type Route, type Router } from './router';
+import { Stage } from './Stage';
 import '../screens/screens.css';
 
 function DevPreview({ load }: { load(): Promise<ComponentType> }) {
@@ -109,7 +109,6 @@ function Screens() {
       return opened;
     });
     sound.play('open');
-    void requestFullscreen(document);
     router.go({ name: 'box' }, { profileId: id, replace: isReplacing });
   }
 
@@ -200,5 +199,9 @@ export function App() {
       return <DevPreview load={() => import('../screens/SoundPreview').then((module) => module.SoundPreview)} />;
     }
   }
-  return <Screens />;
+  return (
+    <Stage>
+      <Screens />
+    </Stage>
+  );
 }

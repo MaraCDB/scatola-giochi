@@ -44,7 +44,7 @@
   background: var(--slot);
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@container stage (orientation: landscape) and (max-height: 600px) {
   .profile-list {
     gap: 14px;
     max-width: none;

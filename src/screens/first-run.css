@@ -126,7 +126,7 @@
   height: calc(100% - 6px);
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@container stage (orientation: landscape) and (max-height: 600px) {
   .first-run {
     gap: 8px;
     padding-top: max(12px, env(safe-area-inset-top));

@@ -82,20 +82,20 @@
   height: 64px;
 }
 
-@media (orientation: landscape) {
+@container stage (orientation: landscape) {
   .game-over {
     grid-column: 2 / 4;
     grid-row: 1 / -1;
   }
 }
 
-@media (orientation: portrait) and (max-height: 740px) {
+@container stage (orientation: portrait) and (max-height: 740px) {
   .game-over {
     gap: 16px;
   }
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@container stage (orientation: landscape) and (max-height: 600px) {
   .game-over {
     gap: 8px;
   }

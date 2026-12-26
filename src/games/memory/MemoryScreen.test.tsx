@@ -5,8 +5,10 @@ import { ITEM_NAMES, TEXT } from '../../content/text.it';
 import { MEMORY_CARD_COUNTS, type MemoryState, type Seat } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
 import { createStore } from '../../data/store';
+import { stubMedia } from '../../test/media';
 import { makeFullStorage, makeProfiles, renderApp, renderWithStore, saveData } from '../../test/render-app';
 import { createSequence } from '../../test/random-sequence';
+import { PORTRAIT_QUERY } from '../../ui/media';
 import { saveGame } from '../shared/saved-games';
 import { MemoryScreen } from './MemoryScreen';
 import { createMemory } from './rules';
@@ -39,18 +41,8 @@ function setVisibility(state: DocumentVisibilityState) {
 }
 
 function stubOrientation(isPortraitAtStart: boolean) {
-  const listeners = new Set<() => void>();
-  const portrait = {
-    matches: isPortraitAtStart,
-    addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
-    removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
-  };
-  vi.stubGlobal('matchMedia', (query: string) => (query === '(orientation: portrait)' ? portrait : { matches: false }));
-  return (isPortrait: boolean) =>
-    act(() => {
-      portrait.matches = isPortrait;
-      listeners.forEach((listener) => listener());
-    });
+  const media = stubMedia(...(isPortraitAtStart ? [PORTRAIT_QUERY] : []));
+  return (isPortrait: boolean) => media.set(PORTRAIT_QUERY, isPortrait);
 }
 
 function renderGame(initial: MemoryState, storage: Storage = localStorage) {

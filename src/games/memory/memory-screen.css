@@ -11,13 +11,13 @@
   gap: var(--card-gap);
 }
 
-@media (max-width: 480px), (max-height: 600px) {
+@container stage (max-width: 480px) or (max-height: 600px) {
   .memory-grid {
     --card-gap: 6px;
   }
 }
 
-@media (orientation: portrait) and (max-height: 740px) {
+@container stage (orientation: portrait) and (max-height: 740px) {
   .game-screen .box-inside:has(.memory-grid) {
     grid-template:
       'home side mute' 64px

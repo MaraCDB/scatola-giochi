@@ -47,13 +47,13 @@
   }
 }
 
-@media (orientation: portrait) and (max-height: 740px) {
+@container stage (orientation: portrait) and (max-height: 740px) {
   .game-screen {
     --die-size: 96px;
   }
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@container stage (orientation: landscape) and (max-height: 600px) {
   .game-screen {
     --die-size: 96px;
   }
