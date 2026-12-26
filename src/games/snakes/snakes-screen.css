@@ -143,6 +143,40 @@
   }
 }
 
+@media (orientation: portrait) and (max-height: 740px) {
+  .game-screen {
+    --die-size: 96px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .game-screen > .box {
+    padding: 10px;
+  }
+
+  .game-screen .box-inside {
+    gap: 8px;
+    padding: 4px;
+  }
+
+  .game-side {
+    flex-direction: row;
+  }
+
+  .turn-row {
+    --pawn-size: 44px;
+    display: grid;
+    grid-template-columns: repeat(2, 48px);
+    gap: 12px;
+    padding: 4px 0;
+  }
+
+  .turn-row > li {
+    width: 48px;
+    height: 48px;
+  }
+}
+
 @media (orientation: landscape) {
   .game-screen .box-inside {
     grid-template:

@@ -24,6 +24,13 @@
   background: var(--table);
 }
 
+.child-view,
+.profile-picker {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .child-view > .screen {
   flex: 1 0 auto;
   min-height: 0;

@@ -9,7 +9,7 @@ import { saveGame } from './saved-games';
 import { buildSeats } from './seats';
 
 const [anna, bruno] = makeProfiles('Anna', 'Bruno');
-const oldGame = createSnakes('large', buildSeats('snakes', anna, [], 0, false));
+const oldGame = createSnakes('large', buildSeats('snakes', anna, [], [], false));
 const annaWithGame: Profile = { ...anna, savedGames: { snakes: oldGame, memory: null } };
 const data = { ...emptyAppData(), profiles: [anna, bruno] };
 
@@ -29,7 +29,7 @@ describe('saveGame', () => {
   it('keeps one saved game per game and owner', () => {
     const memory: MemoryState = {
       size: 'small',
-      seats: buildSeats('memory', anna, [], 0, false),
+      seats: buildSeats('memory', anna, [], [], false),
       cards: ['cat', 'cat', 'cow', 'cow', 'fish', 'fish'],
       matchedBy: [null, null, null, null, null, null],
       faceUp: [],

@@ -1,11 +1,15 @@
 import { fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEXT } from '../../content/text.it';
+import type { Profile, Seat } from '../../data/model';
 import { createTapper, makeProfiles, renderWithStore } from '../../test/render-app';
 import { SetupScreen } from './SetupScreen';
 
 function renderSetup(...siblingNames: string[]) {
-  const [owner, ...siblings] = makeProfiles('Anna', ...siblingNames);
+  return renderFamily(makeProfiles('Anna', ...siblingNames));
+}
+
+function renderFamily([owner, ...siblings]: Profile[]) {
   const onStart = vi.fn();
   const onBack = vi.fn();
   const tap = createTapper();
@@ -17,6 +21,11 @@ const seatedNames = () =>
   [...screen.getByRole('list', { name: TEXT.seatTable }).querySelectorAll('[aria-label]')].map((seat) =>
     seat.getAttribute('aria-label'),
   );
+const seatedAnimals = () =>
+  [...screen.getByRole('list', { name: TEXT.seatTable }).querySelectorAll('.artwork')].map(
+    (animal) => animal.outerHTML,
+  );
+const guestRemover = (number: number) => `${TEXT.removeSeat} ${TEXT.guest} ${number}`;
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
 
 describe('SetupScreen', () => {
@@ -78,6 +87,39 @@ describe('SetupScreen', () => {
 
     await tap(`${TEXT.removeSeat} ${TEXT.guest} 1`);
     expect(seatedNames()).toEqual(['Anna', `${TEXT.removeSeat} ${TEXT.guest}`]);
+  });
+
+  it.each([
+    { tapped: 1, staying: 2 },
+    { tapped: 2, staying: 1 },
+  ])('removes the animal of guest $tapped and keeps the other one', async ({ tapped, staying }) => {
+    const { tap } = renderSetup();
+    await tap(TEXT.addGuest);
+    await tap(TEXT.addGuest);
+    const animals = seatedAnimals();
+    expect(new Set(animals).size).toBe(3);
+
+    await tap(guestRemover(tapped));
+
+    expect(seatedAnimals()).toEqual([animals[0], animals[staying]]);
+  });
+
+  it('moves only the guest whose animal a sibling brings, and keeps the new animal after a removal', async () => {
+    const [owner, bruno] = makeProfiles('Anna', 'Bruno');
+    const { tap, onStart } = renderFamily([owner, { ...bruno, avatar: 'cow' }]);
+    await tap(TEXT.addGuest);
+    await tap(TEXT.addGuest);
+    const [, , secondGuest] = seatedAnimals();
+
+    await tap('Bruno');
+    const afterJoin = seatedAnimals();
+    expect(new Set(afterJoin).size).toBe(4);
+    expect(afterJoin[3]).toBe(secondGuest);
+
+    await tap(guestRemover(2));
+    await tap(TEXT.startGame);
+
+    expect(onStart.mock.calls[0][0].map((seat: Seat) => seat.avatar)).toEqual(['cat', 'cow', 'rabbit']);
   });
 
   it('disables only what would add a fifth player', async () => {

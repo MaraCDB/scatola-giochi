@@ -1,28 +1,40 @@
 import { AVATAR_NAMES, TEXT } from '../../content/text.it';
 import { AVATAR_IDS, MAX_SEATS, type AvatarId, type GameId, type Profile, type Seat } from '../../data/model';
 
-function findFreeAvatar(seats: readonly Seat[]): AvatarId {
-  return AVATAR_IDS.find((avatar) => seats.every((seat) => seat.avatar !== avatar)) ?? AVATAR_IDS[0];
+/**
+ * First animal that nobody at these seats has, or the first of all when every animal is taken.
+ */
+export function findFreeAvatar(taken: readonly Pick<Seat, 'avatar'>[]): AvatarId {
+  return AVATAR_IDS.find((avatar) => taken.every((seat) => seat.avatar !== avatar)) ?? AVATAR_IDS[0];
 }
 
 /**
  * Seats of a new game: the owner, then the chosen siblings in order, the guests and the robot, cut at four.
- * Snakes and Ladders adds the robot to a player who is alone, memory never has one.
+ * `guests` holds the animal of each guest: a guest keeps it unless an owner or sibling has it, and then takes one
+ * that no other guest keeps. Snakes and Ladders adds the robot to a player who is alone, memory never has one.
  */
 export function buildSeats(
   game: GameId,
   owner: Profile,
   siblings: Profile[],
-  guests: number,
+  guests: readonly AvatarId[],
   withBot: boolean,
 ): Seat[] {
   const seats: Seat[] = [owner, ...siblings]
     .slice(0, MAX_SEATS)
     .map((profile) => ({ kind: 'profile', profileId: profile.id, avatar: profile.avatar }));
-  const isAlone = seats.length + guests === 1;
-  const others: ('guest' | 'bot')[] = Array.from({ length: guests }, () => 'guest');
-  if (game === 'snakes' && (withBot || isAlone)) others.push('bot');
-  for (const kind of others.slice(0, MAX_SEATS - seats.length)) seats.push({ kind, avatar: findFreeAvatar(seats) });
+  const isAlone = seats.length + guests.length === 1;
+  const seatedGuests = guests.slice(0, MAX_SEATS - seats.length);
+  const kept = seatedGuests
+    .filter((wanted) => seats.every((seat) => seat.avatar !== wanted))
+    .map((avatar) => ({ avatar }));
+  for (const wanted of seatedGuests) {
+    const isKept = kept.some(({ avatar }) => avatar === wanted);
+    seats.push({ kind: 'guest', avatar: isKept ? wanted : findFreeAvatar([...seats, ...kept]) });
+  }
+  if (game === 'snakes' && (withBot || isAlone) && seats.length < MAX_SEATS) {
+    seats.push({ kind: 'bot', avatar: findFreeAvatar(seats) });
+  }
   return seats;
 }
 

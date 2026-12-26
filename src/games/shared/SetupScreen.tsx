@@ -1,6 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { TEXT } from '../../content/text.it';
-import { GAME_SIZES, MAX_SEATS, type GameSize, type Profile, type Seat } from '../../data/model';
+import { GAME_SIZES, MAX_SEATS, type AvatarId, type GameSize, type Profile, type Seat } from '../../data/model';
 import { Artwork } from '../../ui/Artwork';
 import { ChildButton } from '../../ui/ChildButton';
 import { Icon } from '../../ui/Icon';
@@ -9,7 +9,7 @@ import { useViewFocus } from '../../ui/useViewFocus';
 import { SnakesBoard } from '../snakes/SnakesBoard';
 import { GameHeader } from './GameHeader';
 import { SeatPawn } from './SeatPawn';
-import { buildSeats, seatName } from './seats';
+import { buildSeats, findFreeAvatar, seatName } from './seats';
 import './setup.css';
 
 type SetupScreenProps = {
@@ -26,7 +26,7 @@ export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenPro
   const focusTarget = useViewFocus('setup');
   const isLeftoverTap = useTapSettle('setup');
   const [chosenIds, setChosenIds] = useState<string[]>([]);
-  const [guestCount, setGuestCount] = useState(0);
+  const [guestAvatars, setGuestAvatars] = useState<AvatarId[]>([]);
   const [isBotAsked, setIsBotAsked] = useState(false);
   const [size, setSize] = useState<GameSize>('small');
   const [robotHopCount, setRobotHopCount] = useState(0);
@@ -34,8 +34,8 @@ export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenPro
   const addGuestButton = useRef<HTMLButtonElement>(null);
 
   const chosen = chosenIds.flatMap((id) => siblings.find((sibling) => sibling.id === id) ?? []);
-  const seats = buildSeats('snakes', owner, chosen, guestCount, isBotAsked);
-  const isOwnerAlone = chosen.length + guestCount === 0;
+  const seats = buildSeats('snakes', owner, chosen, guestAvatars, isBotAsked);
+  const isOwnerAlone = chosen.length + guestAvatars.length === 0;
   const hasBot = seats.some((seat) => seat.kind === 'bot');
   const isFull = seats.length === MAX_SEATS;
   const profiles = [owner, ...siblings];
@@ -61,11 +61,11 @@ export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenPro
 
   function addGuest() {
     forgetRobotOfLonelyOwner();
-    setGuestCount(guestCount + 1);
+    setGuestAvatars([...guestAvatars, findFreeAvatar(seats.filter((seat) => seat.kind !== 'bot'))]);
   }
 
-  function removeGuest() {
-    setGuestCount(guestCount - 1);
+  function removeGuest(removed: AvatarId) {
+    setGuestAvatars(seats.flatMap((seat) => (seat.kind === 'guest' && seat.avatar !== removed ? [seat.avatar] : [])));
     addGuestButton.current?.focus();
   }
 
@@ -97,7 +97,7 @@ export function SetupScreen({ owner, siblings, onStart, onBack }: SetupScreenPro
                       type="button"
                       class="seat-remove"
                       aria-label={`${TEXT.removeSeat} ${name}`}
-                      onClick={tap(removeGuest)}
+                      onClick={tap(() => removeGuest(seat.avatar))}
                     >
                       <SeatPawn seat={seat} index={index} />
                       <span class="seat-remove-badge">
