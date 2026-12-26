@@ -4,6 +4,7 @@ import type { StoreProblem } from '../data/store';
 import { Artwork } from '../ui/Artwork';
 import { ChildButton } from '../ui/ChildButton';
 import { Icon } from '../ui/Icon';
+import { MuteButton } from '../ui/MuteButton';
 import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
 import { StorageWarning } from './StorageWarning';
@@ -35,9 +36,12 @@ export function ProfilePicker({ profiles, problem, isAppStart, onSelect, onAdd }
 
   return (
     <main class="screen profile-picker" data-box-style="tin">
-      <h1 ref={focusTarget} class="screen-title" tabIndex={-1}>
-        {TEXT.appName}
-      </h1>
+      <header class="screen-header">
+        <h1 ref={focusTarget} class="screen-title" tabIndex={-1}>
+          {TEXT.appName}
+        </h1>
+        <MuteButton isLeftoverTap={isLeftoverTap} />
+      </header>
       <StorageWarning problem={problem} />
       <ul class="profile-list">
         {profiles.map((profile) => (

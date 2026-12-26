@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/preact';
+import { fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ITEM_NAMES, TEXT } from '../content/text.it';
-import { makeProfiles, renderApp, saveData } from '../test/render-app';
+import { makeProfiles, renderApp, renderWithStore, saveData } from '../test/render-app';
 import { BoxScreen } from './BoxScreen';
 
 const [profile] = makeProfiles('Anna');
@@ -13,7 +13,7 @@ describe('BoxScreen', () => {
   });
 
   it('shows six slots with the die first', () => {
-    const { container } = render(<BoxScreen profile={profile} onLeave={vi.fn()} />);
+    const { container } = renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} />);
     const slots = [...container.querySelectorAll('.slot')];
 
     expect(slots).toHaveLength(6);
@@ -23,7 +23,7 @@ describe('BoxScreen', () => {
   });
 
   it('applies the box style to the whole screen, with frame and background on the box', () => {
-    const { container } = render(
+    const { container } = renderWithStore(
       <BoxScreen profile={{ ...profile, frame: 'rope', background: 'night' }} onLeave={vi.fn()} />,
     );
 
@@ -53,7 +53,7 @@ describe('BoxScreen', () => {
   it('leaves only once on a double tap of the avatar', () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     const onLeave = vi.fn();
-    render(<BoxScreen profile={profile} onLeave={onLeave} />);
+    renderWithStore(<BoxScreen profile={profile} onLeave={onLeave} />);
     now.mockReturnValue(1000);
     const avatar = screen.getByRole('button', { name: TEXT.leaveBox });
 
@@ -64,7 +64,9 @@ describe('BoxScreen', () => {
   });
 
   it('plays the animation of a touched item again at every touch', async () => {
-    render(<BoxScreen profile={profile} onLeave={vi.fn()} />);
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} />);
+    now.mockReturnValue(1000);
     const die = screen.getByRole('button', { name: ITEM_NAMES.die });
     const artwork = () => die.querySelector('.artwork');
     const before = artwork();
@@ -76,5 +78,16 @@ describe('BoxScreen', () => {
     expect(die.hasAttribute('data-playing')).toBe(true);
     expect(first).not.toBe(before);
     expect(artwork()).not.toBe(first);
+  });
+
+  it('ignores the second tap of a double tap made on the previous screen', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} />);
+    const die = screen.getByRole('button', { name: ITEM_NAMES.die });
+
+    now.mockReturnValue(120);
+    await fireEvent.click(die);
+
+    expect(die.hasAttribute('data-playing')).toBe(false);
   });
 });

@@ -34,6 +34,7 @@
   background: var(--slot);
   font-size: 20px;
   line-height: 1.15;
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 
@@ -52,6 +53,12 @@
   .profile-list .child-button {
     width: 112px;
     min-height: 160px;
+    padding-inline: 2px;
+  }
+
+  .profile-list .profile-name {
+    padding-inline: 2px;
+    font-size: 16px;
   }
 
   .profile-list .avatar {

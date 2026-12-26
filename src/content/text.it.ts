@@ -1,3 +1,4 @@
+import type { SoundId } from '../audio/synth';
 import type { AvatarId, BoxStyle, ItemId } from '../data/model';
 
 export const ITEM_NAMES: Readonly<Record<ItemId, string>> = {
@@ -40,11 +41,26 @@ export const TEXT = {
   leaveBox: 'Torna alla scelta del giocatore',
   addProfile: 'Aggiungi un bambino',
   emptySlot: 'Posto libero',
+  muteSound: 'Togli il suono',
+  unmuteSound: 'Rimetti il suono',
   storageProblems: {
     'not-saved': 'Attenzione: su questo dispositivo non si riesce a salvare. Chiudendo l’app le novità andranno perse.',
     unreadable: 'Attenzione: i dati salvati non si leggono. Ne è stata tenuta una copia e si riparte da capo.',
   },
 } as const;
+
+export const SOUND_PREVIEW_TEXT: Readonly<{ title: string; sounds: Record<SoundId, string> }> = {
+  title: 'Prova dei suoni',
+  sounds: {
+    die: 'Dado',
+    step: 'Passo',
+    flip: 'Carta',
+    pop: 'Coppia',
+    applause: 'Applausi',
+    tada: 'Ta-da',
+    open: 'Scatola che si apre',
+  },
+};
 
 export const PREVIEW_TEXT = {
   title: 'Prova dei tre stili',

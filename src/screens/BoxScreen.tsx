@@ -4,13 +4,18 @@ import type { ItemId, Profile } from '../data/model';
 import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
 import { Icon } from '../ui/Icon';
+import { MuteButton } from '../ui/MuteButton';
 import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
 import './screens.css';
 import './box-screen.css';
 
-function FilledSlot({ itemId }: { itemId: ItemId }) {
+function FilledSlot({ itemId, isLeftoverTap }: { itemId: ItemId; isLeftoverTap(): boolean }) {
   const [playCount, setPlayCount] = useState(0);
+
+  function play() {
+    if (!isLeftoverTap()) setPlayCount((count) => count + 1);
+  }
 
   return (
     <button
@@ -18,7 +23,7 @@ function FilledSlot({ itemId }: { itemId: ItemId }) {
       class="slot slot-button"
       aria-label={ITEM_NAMES[itemId]}
       data-playing={playCount > 0 ? true : undefined}
-      onClick={() => setPlayCount((count) => count + 1)}
+      onClick={play}
     >
       <Artwork key={playCount} kind="item" id={itemId} />
     </button>
@@ -55,11 +60,12 @@ export function BoxScreen({ profile, onLeave }: { profile: Profile; onLeave(): v
           <h1 ref={focusTarget} class="box-title" tabIndex={-1}>
             {profile.name}
           </h1>
+          <MuteButton isLeftoverTap={isLeftoverTap} />
         </header>
         <div class="box-slots">
           {profile.slots.map((itemId, index) =>
             itemId ? (
-              <FilledSlot key={itemId} itemId={itemId} />
+              <FilledSlot key={itemId} itemId={itemId} isLeftoverTap={isLeftoverTap} />
             ) : (
               <div key={index} class="slot" role="img" aria-label={TEXT.emptySlot}>
                 <Icon name="plus" />

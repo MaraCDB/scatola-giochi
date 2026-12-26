@@ -7,6 +7,7 @@ import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
 import { ChildButton } from '../ui/ChildButton';
 import { Icon } from '../ui/Icon';
+import { MuteButton } from '../ui/MuteButton';
 import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
 import { StorageWarning } from './StorageWarning';
@@ -88,13 +89,14 @@ export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRun
 
   return (
     <main class="screen first-run" data-box-style="tin">
-      <header class="first-run-header">
+      <header class="screen-header">
         {previousView && (
           <ChildButton label={TEXT.back} onPress={goBack}>
             <Icon name="back" />
           </ChildButton>
         )}
         <h1 class="screen-title">{TEXT.appName}</h1>
+        <MuteButton isLeftoverTap={isLeftoverTap} />
       </header>
       <StorageWarning problem={problem} />
 

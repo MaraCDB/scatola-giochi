@@ -30,6 +30,31 @@
   margin: 0;
 }
 
+.screen-header {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 640px);
+}
+
+.screen-header > * {
+  grid-row: 1;
+}
+
+.screen-header > .screen-title {
+  grid-column: 2;
+}
+
+.screen-header > .child-button {
+  grid-column: 1;
+  padding: 0;
+}
+
+.screen-header > .mute-button {
+  grid-column: 3;
+}
+
 .child-view > .storage-warning {
   align-self: center;
   margin: max(12px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 0

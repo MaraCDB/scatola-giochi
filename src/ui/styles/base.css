@@ -172,6 +172,13 @@ button {
   cursor: default;
 }
 
+.mute-button {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+}
+
 .icon {
   flex: none;
   width: 32px;

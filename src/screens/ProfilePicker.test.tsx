@@ -25,7 +25,7 @@ describe('ProfilePicker', () => {
 
     renderApp();
 
-    expect(screen.getAllByRole('button')).toHaveLength(6);
+    expect(screen.getByRole('list').querySelectorAll('button')).toHaveLength(6);
     expect(screen.queryByRole('button', { name: TEXT.addProfile })).toBeNull();
   });
 

@@ -10,6 +10,10 @@ Sono inclusi nell'app tramite i pacchetti [Fontsource](https://fontsource.org), 
 | Londrina Solid | `@fontsource/londrina-solid` | Copyright 2011 The Londrina Solid Authors, nome riservato "Londrina Solid" |
 | Patrick Hand | `@fontsource/patrick-hand` | Copyright (c) 2010-2012 Patrick Wagesreiter |
 
+## Suoni
+
+Tutti i suoni sono generati in questo progetto dal codice di `src/audio/synth.ts`, senza registrazioni. Il "pop" e il colpo di legno (il "clack") sono ripresi e adattati da KoKiWord, un altro progetto della stessa autrice.
+
 ## Configurazione
 
 La configurazione di Vite, TypeScript ed ESLint, il file `publish.json` e il calcolo della versione (`tools/build/`) sono ripresi e adattati da KoKiWord, un altro progetto della stessa autrice.

@@ -1,5 +1,6 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useSound, useSoundUnlock } from '../audio/sound-context';
 import { MAX_PROFILES } from '../data/model';
 import { addProfile, createProfile } from '../data/profiles';
 import { useAppData, useStore } from '../data/store-context';
@@ -11,11 +12,11 @@ import { requestFullscreen } from './device';
 import { createRouter, type Route, type Router } from './router';
 import '../screens/screens.css';
 
-function DevStylePreview() {
+function DevPreview({ load }: { load(): Promise<ComponentType> }) {
   const [Preview, setPreview] = useState<ComponentType | null>(null);
 
   useEffect(() => {
-    void import('../screens/StylePreview').then((module) => setPreview(() => module.StylePreview));
+    void load().then((component) => setPreview(() => component));
   }, []);
 
   return Preview && <Preview />;
@@ -31,7 +32,8 @@ function useRoute(router: Router): Route {
 
 function Screens() {
   const store = useStore();
-  const { profiles } = useAppData();
+  const { profiles, settings } = useAppData();
+  const sound = useSound();
   const [router] = useState(() => createRouter(window.history, window));
   const { screen, profileId } = useRoute(router);
   const isAppStart = useRef(true);
@@ -39,6 +41,11 @@ function Screens() {
   useLayoutEffect(() => {
     isAppStart.current = false;
   }, []);
+
+  useLayoutEffect(() => {
+    sound.setMuted(settings.muted);
+    sound.setVolume(settings.volume);
+  }, [sound, settings.muted, settings.volume]);
 
   function createChild(input: Parameters<typeof createProfile>[0]) {
     const profile = createProfile(input, new Date());
@@ -49,6 +56,7 @@ function Screens() {
   }
 
   function openBox(id: string, isReplacing = false) {
+    sound.play('open');
     void requestFullscreen(document);
     router.go({ name: 'box' }, { profileId: id, replace: isReplacing });
   }
@@ -87,12 +95,20 @@ function Screens() {
 }
 
 /**
- * Root component of the application, to be rendered inside a `StoreContext` provider.
- * In development, `?preview=styles` shows the style preview.
+ * Root component of the application, to be rendered inside a `StoreContext` provider. Without a `SoundContext`
+ * provider it is silent. In development, `?preview=styles` and `?preview=sounds` show the previews.
  */
 export function App() {
-  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('preview') === 'styles') {
-    return <DevStylePreview />;
+  useSoundUnlock(useSound());
+
+  if (import.meta.env.DEV) {
+    const preview = new URLSearchParams(window.location.search).get('preview');
+    if (preview === 'styles') {
+      return <DevPreview load={() => import('../screens/StylePreview').then((module) => module.StylePreview)} />;
+    }
+    if (preview === 'sounds') {
+      return <DevPreview load={() => import('../screens/SoundPreview').then((module) => module.SoundPreview)} />;
+    }
   }
   return <Screens />;
 }
