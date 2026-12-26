@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { AVATAR_IDS, BACKGROUND_IDS, ITEM_IDS, SHEET_IDS } from '../../src/data/model.ts';
 import { alphaBounds, estimateBackground, keyMagenta, removeMagentaSpill } from './keying.ts';
 import { fromRgba, readRgba } from './sharp-io.ts';
-import { keyWhite } from './white-keying.ts';
+import { isNearWhite, keyWhite } from './white-keying.ts';
 
 const CUTOUT_SIZE = 512;
 const CUTOUT_MARGIN = Math.ceil(CUTOUT_SIZE * 0.06);
@@ -16,7 +16,9 @@ const BACKGROUND_MIN_QUALITY = 50;
 const A4_WIDTH = 1240;
 const A4_HEIGHT = 1754;
 const LINE_THRESHOLD = 160;
+const MIN_MAGENTA_EXCESS = 100;
 const ORIGINAL_EXTENSIONS = ['.png', '.jpg', '.jpeg'];
+const UNSUPPORTED_IMAGE_EXTENSIONS = ['.webp', '.gif', '.avif', '.bmp', '.tif', '.tiff', '.heic', '.heif', '.jfif', '.svg'];
 const DEFAULT_SOURCE_FOLDER = join('..', '_materiale', 'lab', 'scatola-dei-giochi', 'sorgenti');
 const OUTPUT_FOLDER = join('src', 'assets', 'art');
 
@@ -31,8 +33,13 @@ type Original = { kind: ArtKind; id: string; file: string };
 export async function prepareCutout(input: Buffer, key: 'magenta' | 'white'): Promise<Buffer> {
   const image = await readRgba(input);
   const { rgba, width, height } = image;
+  const backdrop = estimateBackground(rgba, width, height);
+  const [red, green, blue] = backdrop;
+  const isExpectedBackdrop =
+    key === 'magenta' ? Math.min(red, blue) - green >= MIN_MAGENTA_EXCESS : isNearWhite(red, green, blue);
+  if (!isExpectedBackdrop) throw new Error(`Expected a ${key} backdrop, measured rgb(${red}, ${green}, ${blue}).`);
   if (key === 'magenta') {
-    keyMagenta(rgba, estimateBackground(rgba, width, height));
+    keyMagenta(rgba, backdrop);
     removeMagentaSpill(rgba, width, height);
   } else {
     keyWhite(rgba, width, height);
@@ -93,7 +100,13 @@ async function findOriginals(sourceFolder: string): Promise<Original[]> {
     const foundIds = new Set<string>();
     for (const fileName of await readdir(join(sourceFolder, kind))) {
       const { name: id, ext } = parse(fileName);
-      if (!ORIGINAL_EXTENSIONS.includes(ext.toLowerCase())) continue;
+      const extension = ext.toLowerCase();
+      if (!ORIGINAL_EXTENSIONS.includes(extension)) {
+        if (UNSUPPORTED_IMAGE_EXTENSIONS.includes(extension)) {
+          console.warn(`Skipped ${join(sourceFolder, kind, fileName)}: save it as ${ORIGINAL_EXTENSIONS.join(', ')}.`);
+        }
+        continue;
+      }
       if (!knownIds.includes(id)) throw new Error(`Unknown ${kind} id "${id}" (${fileName}). Expected: ${knownIds.join(', ')}.`);
       if (foundIds.has(id)) throw new Error(`Two originals for ${kind} "${id}": keep only one.`);
       foundIds.add(id);
@@ -111,18 +124,23 @@ function prepareOriginal({ kind, id }: Original, input: Buffer): Promise<Buffer>
 
 /**
  * Prepares every original found in `<sourceFolder>/<kind>/<id>.(png|jpg|jpeg)` and writes it to `<outputFolder>/<kind>/<id>.webp`.
- * Nothing is written when a kind or an id is unknown.
+ * Nothing is written when a kind or an id is unknown, or when any original cannot be prepared.
  */
 export async function prepareFolder(sourceFolder: string, outputFolder: string): Promise<{ file: string; bytes: number }[]> {
-  const written: { file: string; bytes: number }[] = [];
+  const prepared: { file: string; output: Buffer }[] = [];
   for (const original of await findOriginals(sourceFolder)) {
-    const output = await prepareOriginal(original, await readFile(original.file));
-    const file = join(outputFolder, original.kind, `${original.id}.webp`);
+    try {
+      const output = await prepareOriginal(original, await readFile(original.file));
+      prepared.push({ file: join(outputFolder, original.kind, `${original.id}.webp`), output });
+    } catch (cause) {
+      throw new Error(`${original.file}: ${(cause as Error).message}`, { cause });
+    }
+  }
+  for (const { file, output } of prepared) {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, output);
-    written.push({ file, bytes: output.length });
   }
-  return written;
+  return prepared.map(({ file, output }) => ({ file, bytes: output.length }));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { alphaBounds } from './keying.ts';
 import { prepareBackground, prepareCutout, prepareFolder, prepareLineArt } from './prepare-art.ts';
 import { readRgba } from './sharp-io.ts';
@@ -53,6 +53,23 @@ describe('prepareCutout', () => {
     const empty = await sharp(block(64, 64, MAGENTA)).png().toBuffer();
     await expect(prepareCutout(empty, 'magenta')).rejects.toThrow('No subject found');
   });
+
+  it.each([
+    ['magenta', '#ffffff', 'rgb(255, 255, 255)'],
+    ['magenta', '#000000', 'rgb(0, 0, 0)'],
+    ['magenta', '#f0a0b4', 'rgb(240, 160, 180)'],
+    ['white', MAGENTA, 'rgb(255, 0, 255)'],
+  ] as const)('refuses for the %s key a %s backdrop', async (key, backdrop, measured) => {
+    await expect(prepareCutout(await subjectOn(backdrop), key)).rejects.toThrow(
+      `Expected a ${key} backdrop, measured ${measured}.`,
+    );
+  });
+
+  it('accepts a magenta as far from pure as generators produce', async () => {
+    const image = await readRgba(await prepareCutout(await subjectOn('#dd23b4'), 'magenta'));
+    expect(alphaAt(image, 100, 256)).toBe(0);
+    expect(alphaAt(image, 256, 256)).toBe(255);
+  });
 });
 
 describe('prepareBackground', () => {
@@ -89,10 +106,13 @@ describe('prepareFolder', () => {
 
   afterEach(() => rm(root, { recursive: true, force: true }));
 
-  async function addOriginal(kind: string, fileName: string) {
+  async function addOriginal(kind: string, fileName: string, backdrop = MAGENTA) {
     await mkdir(join(source, kind), { recursive: true });
-    await writeFile(join(source, kind, fileName), await subjectOn(MAGENTA));
+    await writeFile(join(source, kind, fileName), await subjectOn(backdrop));
   }
+
+  const readOutput = async (kind: string, id: string) =>
+    readRgba(await readFile(join(output, kind, `${id}.webp`)));
 
   it('prepares only the originals that are present and reports their size', async () => {
     await addOriginal('item', 'cat.jpeg');
@@ -117,5 +137,40 @@ describe('prepareFolder', () => {
     await addOriginal('item', 'cat.png');
     await addOriginal('item', 'cat.jpg');
     await expect(prepareFolder(source, output)).rejects.toThrow('Two originals');
+  });
+
+  it('names the original that cannot be prepared and writes nothing', async () => {
+    await addOriginal('avatar', 'cat.png');
+    await addOriginal('item', 'die.png', '#ffffff');
+    await expect(prepareFolder(source, output)).rejects.toThrow(
+      `${join(source, 'item', 'die.png')}: Expected a magenta backdrop, measured rgb(255, 255, 255).`,
+    );
+    await expect(readdir(output)).rejects.toThrow();
+  });
+
+  it('warns about images with an unsupported extension', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await addOriginal('item', 'die.webp');
+    await writeFile(join(source, 'item', 'notes.txt'), 'ignored');
+    expect(await prepareFolder(source, output)).toEqual([]);
+    expect(warn.mock.calls).toEqual([[expect.stringContaining(join(source, 'item', 'die.webp'))]]);
+    warn.mockRestore();
+  });
+
+  it('chooses the preparation from the kind and the id', async () => {
+    await addOriginal('item', 'cat.png');
+    await addOriginal('item', 'rainbow.png', '#ffffff');
+    await addOriginal('avatar', 'cow.png');
+    await addOriginal('background', 'meadow.png');
+    await addOriginal('sheet', 'coloring-1.png', '#ffffff');
+    await prepareFolder(source, output);
+    for (const [kind, id] of [['item', 'cat'], ['item', 'rainbow'], ['avatar', 'cow']]) {
+      const cutout = await readOutput(kind, id);
+      expect([cutout.width, cutout.height, alphaAt(cutout, 0, 0), alphaAt(cutout, 256, 256)]).toEqual([512, 512, 0, 255]);
+    }
+    const scene = await readOutput('background', 'meadow');
+    expect([scene.width, scene.height, alphaAt(scene, 0, 0)]).toEqual([400, 300, 255]);
+    const sheet = await readOutput('sheet', 'coloring-1');
+    expect([sheet.width, sheet.height]).toEqual([1240, 1754]);
   });
 });

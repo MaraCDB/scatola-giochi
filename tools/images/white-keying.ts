@@ -32,19 +32,22 @@ export function whiteEdgeAlpha(r: number, g: number, b: number): number {
 }
 
 /**
+ * Whether a colour is light and unsaturated enough to belong to a white background.
+ */
+export function isNearWhite(red: number, green: number, blue: number): boolean {
+  const lowest = Math.min(red, green, blue);
+  return lowest >= WHITE_MIN_CHANNEL && Math.max(red, green, blue) - lowest <= WHITE_MAX_CHROMA;
+}
+
+/**
  * Makes the white background of an RGBA buffer transparent: floods from the image border through near-white,
  * low-saturation pixels, then gives the pixels within a narrow band of the flood a soft alpha with the white removed.
  * The band stops at the first fully opaque pixel, so white areas enclosed by an outline stay opaque.
  */
 export function keyWhite(rgba: Uint8Array, width: number, height: number): void {
-  const isNearWhite = (pixel: number) => {
-    const red = rgba[pixel * 4];
-    const green = rgba[pixel * 4 + 1];
-    const blue = rgba[pixel * 4 + 2];
-    const lowest = Math.min(red, green, blue);
-    return lowest >= WHITE_MIN_CHANNEL && Math.max(red, green, blue) - lowest <= WHITE_MAX_CHROMA;
-  };
-  const background = floodFromEdges(width, height, isNearWhite);
+  const background = floodFromEdges(width, height, (pixel) =>
+    isNearWhite(rgba[pixel * 4], rgba[pixel * 4 + 1], rgba[pixel * 4 + 2]),
+  );
   const edgeAlpha = new Int16Array(width * height).fill(-1);
   let frontier: number[] = [];
   background.forEach((isBackground, pixel) => {
