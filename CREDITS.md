@@ -13,3 +13,15 @@ Sono inclusi nell'app tramite i pacchetti [Fontsource](https://fontsource.org), 
 ## Configurazione
 
 La configurazione di Vite, TypeScript ed ESLint, il file `publish.json` e il calcolo della versione (`tools/build/`) sono ripresi e adattati da KoKiWord, un altro progetto della stessa autrice.
+
+## Immagini
+
+Generate con l'intelligenza artificiale (Google Gemini) da Mara il 2026-12-25, poi ritagliate con `tools/images/prepare-art.ts`.
+
+| Immagine | File |
+| --- | --- |
+| Gatto | `src/assets/art/item/cat.webp` |
+| Mucca | `src/assets/art/item/cow.webp` |
+| Gomitolo | `src/assets/art/item/yarn.webp` |
+
+Il codice di ritaglio in `tools/images/` è ripreso e adattato da KoKiWord.

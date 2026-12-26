@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "images:prepare": "tsx tools/images/prepare-art.ts"
   },
   "dependencies": {
     "@fontsource/grandstander": "6.0.0",

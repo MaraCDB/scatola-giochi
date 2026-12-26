@@ -1,0 +1,133 @@
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, parse, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import { AVATAR_IDS, BACKGROUND_IDS, ITEM_IDS, SHEET_IDS } from '../../src/data/model.ts';
+import { alphaBounds, estimateBackground, keyMagenta, removeMagentaSpill } from './keying.ts';
+import { fromRgba, readRgba } from './sharp-io.ts';
+import { keyWhite } from './white-keying.ts';
+
+const CUTOUT_SIZE = 512;
+const CUTOUT_MARGIN = Math.ceil(CUTOUT_SIZE * 0.06);
+const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
+const BACKGROUND_MAX_BYTES = 150_000;
+const BACKGROUND_MAX_SIDE = 1600;
+const BACKGROUND_MIN_QUALITY = 50;
+const A4_WIDTH = 1240;
+const A4_HEIGHT = 1754;
+const LINE_THRESHOLD = 160;
+const ORIGINAL_EXTENSIONS = ['.png', '.jpg', '.jpeg'];
+const DEFAULT_SOURCE_FOLDER = join('..', '_materiale', 'lab', 'scatola-dei-giochi', 'sorgenti');
+const OUTPUT_FOLDER = join('src', 'assets', 'art');
+
+const ART_IDS = { item: ITEM_IDS, avatar: AVATAR_IDS, background: BACKGROUND_IDS, sheet: SHEET_IDS };
+
+type ArtKind = keyof typeof ART_IDS;
+type Original = { kind: ArtKind; id: string; file: string };
+
+/**
+ * Cuts the subject out of a plain magenta or white background and centres it in a transparent 512x512 webp with a 6% margin.
+ */
+export async function prepareCutout(input: Buffer, key: 'magenta' | 'white'): Promise<Buffer> {
+  const image = await readRgba(input);
+  const { rgba, width, height } = image;
+  if (key === 'magenta') {
+    keyMagenta(rgba, estimateBackground(rgba, width, height));
+    removeMagentaSpill(rgba, width, height);
+  } else {
+    keyWhite(rgba, width, height);
+  }
+  const bounds = alphaBounds(rgba, width, height);
+  if (!bounds) throw new Error('No subject found: the whole image is background.');
+  const innerSize = CUTOUT_SIZE - 2 * CUTOUT_MARGIN;
+  return fromRgba(image)
+    .extract(bounds)
+    .resize(innerSize, innerSize, { fit: 'contain', background: TRANSPARENT })
+    .extend({ top: CUTOUT_MARGIN, bottom: CUTOUT_MARGIN, left: CUTOUT_MARGIN, right: CUTOUT_MARGIN, background: TRANSPARENT })
+    .webp({ quality: 90, smartSubsample: true })
+    .toBuffer();
+}
+
+/**
+ * Converts a scene to a webp of at most 150 KB, lowering the quality first and then the size.
+ */
+export async function prepareBackground(input: Buffer): Promise<Buffer> {
+  let side = BACKGROUND_MAX_SIDE;
+  let quality = 80;
+  for (;;) {
+    const output = await sharp(input)
+      .resize(side, side, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality })
+      .toBuffer();
+    if (output.length <= BACKGROUND_MAX_BYTES) return output;
+    if (quality > BACKGROUND_MIN_QUALITY) quality -= 10;
+    else side = Math.round(side * 0.8);
+  }
+}
+
+/**
+ * Converts a drawing to pure black lines on a white A4 portrait page.
+ */
+export async function prepareLineArt(input: Buffer): Promise<Buffer> {
+  return sharp(input)
+    .flatten({ background: '#ffffff' })
+    .resize(A4_WIDTH, A4_HEIGHT, { fit: 'contain', background: '#ffffff' })
+    .threshold(LINE_THRESHOLD)
+    .webp({ lossless: true })
+    .toBuffer();
+}
+
+function isArtKind(name: string): name is ArtKind {
+  return Object.hasOwn(ART_IDS, name);
+}
+
+async function findOriginals(sourceFolder: string): Promise<Original[]> {
+  const originals: Original[] = [];
+  for (const entry of await readdir(sourceFolder, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const kind = entry.name;
+    if (!isArtKind(kind)) {
+      throw new Error(`Unknown kind "${kind}" in ${sourceFolder}. Expected: ${Object.keys(ART_IDS).join(', ')}.`);
+    }
+    const knownIds: readonly string[] = ART_IDS[kind];
+    const foundIds = new Set<string>();
+    for (const fileName of await readdir(join(sourceFolder, kind))) {
+      const { name: id, ext } = parse(fileName);
+      if (!ORIGINAL_EXTENSIONS.includes(ext.toLowerCase())) continue;
+      if (!knownIds.includes(id)) throw new Error(`Unknown ${kind} id "${id}" (${fileName}). Expected: ${knownIds.join(', ')}.`);
+      if (foundIds.has(id)) throw new Error(`Two originals for ${kind} "${id}": keep only one.`);
+      foundIds.add(id);
+      originals.push({ kind, id, file: join(sourceFolder, kind, fileName) });
+    }
+  }
+  return originals;
+}
+
+function prepareOriginal({ kind, id }: Original, input: Buffer): Promise<Buffer> {
+  if (kind === 'background') return prepareBackground(input);
+  if (kind === 'sheet') return prepareLineArt(input);
+  return prepareCutout(input, id === 'rainbow' ? 'white' : 'magenta');
+}
+
+/**
+ * Prepares every original found in `<sourceFolder>/<kind>/<id>.(png|jpg|jpeg)` and writes it to `<outputFolder>/<kind>/<id>.webp`.
+ * Nothing is written when a kind or an id is unknown.
+ */
+export async function prepareFolder(sourceFolder: string, outputFolder: string): Promise<{ file: string; bytes: number }[]> {
+  const written: { file: string; bytes: number }[] = [];
+  for (const original of await findOriginals(sourceFolder)) {
+    const output = await prepareOriginal(original, await readFile(original.file));
+    const file = join(outputFolder, original.kind, `${original.id}.webp`);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, output);
+    written.push({ file, bytes: output.length });
+  }
+  return written;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const sourceFolder = resolve(process.argv[2] ?? DEFAULT_SOURCE_FOLDER);
+  const written = await prepareFolder(sourceFolder, resolve(OUTPUT_FOLDER));
+  for (const { file, bytes } of written) console.log(`Wrote ${file} (${(bytes / 1024).toFixed(1)} KB)`);
+  if (!written.length) console.log(`No originals found in ${sourceFolder}`);
+}
