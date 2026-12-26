@@ -1,0 +1,39 @@
+.memory-grid {
+  --card-gap: 8px;
+  --card-size: min(
+    180px,
+    (100cqw - (var(--columns) - 1) * var(--card-gap)) / var(--columns),
+    (100cqh - (var(--rows) - 1) * var(--card-gap) - 4px) / var(--rows)
+  );
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--card-size));
+  grid-auto-rows: var(--card-size);
+  gap: var(--card-gap);
+}
+
+@media (max-width: 480px), (max-height: 600px) {
+  .memory-grid {
+    --card-gap: 6px;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 740px) {
+  .game-screen .box-inside:has(.memory-grid) {
+    grid-template:
+      'home side mute' 64px
+      'board board board' minmax(0, 1fr)
+      / 64px minmax(0, 1fr) 64px;
+  }
+
+  .game-screen .box-inside:has(.memory-grid) .turn-row {
+    --pawn-size: 34px;
+    display: flex;
+    gap: 7px;
+    padding: 0;
+  }
+
+  .game-screen .box-inside:has(.memory-grid) .turn-row > li {
+    width: 34px;
+    height: 34px;
+  }
+}

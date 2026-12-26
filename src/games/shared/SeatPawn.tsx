@@ -11,16 +11,25 @@ const BASES = [
 ];
 
 /**
- * Pawn of a seat: its avatar on a base whose colour and shape follow the seat index. Decorative.
+ * Coloured shape that stands for a seat, chosen by its index. Decorative.
  */
-export function SeatPawn({ seat, index, active }: { seat: Seat; index: number; active?: boolean }) {
+export function SeatBase({ index }: { index: number }) {
   const base = BASES[index % BASES.length];
 
   return (
+    <svg class="seat-base" viewBox="0 0 40 40" aria-hidden="true">
+      <path d={base.path} fill={base.color} stroke="#141414" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * Pawn of a seat: its avatar on a base whose colour and shape follow the seat index. Decorative.
+ */
+export function SeatPawn({ seat, index, active }: { seat: Seat; index: number; active?: boolean }) {
+  return (
     <span class="seat-pawn" data-seat={index} data-active={active ? true : undefined} aria-hidden="true">
-      <svg class="seat-base" viewBox="0 0 40 40">
-        <path d={base.path} fill={base.color} stroke="#141414" stroke-width="2.5" stroke-linejoin="round" />
-      </svg>
+      <SeatBase index={index} />
       <Artwork kind="avatar" id={seat.avatar} />
       {seat.kind === 'bot' && (
         <span class="seat-robot">

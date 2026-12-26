@@ -1,14 +1,14 @@
 import { TEXT } from '../../content/text.it';
-import type { BoxStyle, GameStates } from '../../data/model';
+import type { BoxStyle, GameId, GameStates } from '../../data/model';
 import { ChildButton } from '../../ui/ChildButton';
 import { Icon } from '../../ui/Icon';
 import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
-import { GAMES, type PlayableGame } from '../registry';
+import { GAMES } from '../registry';
 import { GameHeader } from './GameHeader';
 import './setup.css';
 
-type ResumeChoiceProps<Game extends PlayableGame> = {
+type ResumeChoiceProps<Game extends GameId> = {
   game: Game;
   boxStyle: BoxStyle;
   saved: GameStates[Game];
@@ -20,7 +20,7 @@ type ResumeChoiceProps<Game extends PlayableGame> = {
 /**
  * Choice between the game left half way and a new one.
  */
-export function ResumeChoice<Game extends PlayableGame>(props: ResumeChoiceProps<Game>) {
+export function ResumeChoice<Game extends GameId>(props: ResumeChoiceProps<Game>) {
   const { game, boxStyle, saved, onResume, onNew, onBack } = props;
   const focusTarget = useViewFocus('resume');
   const isLeftoverTap = useTapSettle('resume');

@@ -1,10 +1,10 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSound, useSoundUnlock } from '../audio/sound-context';
-import { MAX_PROFILES, type GameSize, type GameStates, type Profile, type Seat } from '../data/model';
+import { MAX_PROFILES, type GameId, type GameSize, type GameStates, type Profile, type Seat } from '../data/model';
 import { addProfile, createProfile } from '../data/profiles';
 import { useAppData, useStore } from '../data/store-context';
-import { GAMES, isPlayable, type PlayableGame } from '../games/registry';
+import { GAMES } from '../games/registry';
 import { ResumeChoice } from '../games/shared/ResumeChoice';
 import { saveGame } from '../games/shared/saved-games';
 import { SetupScreen } from '../games/shared/SetupScreen';
@@ -26,7 +26,7 @@ function DevPreview({ load }: { load(): Promise<ComponentType> }) {
   return Preview && <Preview />;
 }
 
-type GameEntryProps<Game extends PlayableGame> = {
+type GameEntryProps<Game extends GameId> = {
   game: Game;
   owner: Profile;
   siblings: Profile[];
@@ -35,7 +35,7 @@ type GameEntryProps<Game extends PlayableGame> = {
   onBack(): void;
 };
 
-function GameEntry<Game extends PlayableGame>({ game, owner, siblings, onStart, onResume, onBack }: GameEntryProps<Game>) {
+function GameEntry<Game extends GameId>({ game, owner, siblings, onStart, onResume, onBack }: GameEntryProps<Game>) {
   const saved = owner.savedGames[game];
   const [isChoosing, setIsChoosing] = useState(() => saved !== null);
 
@@ -54,7 +54,7 @@ function GameEntry<Game extends PlayableGame>({ game, owner, siblings, onStart, 
   return <SetupScreen game={game} owner={owner} siblings={siblings} onStart={onStart} onBack={onBack} />;
 }
 
-function PlayEntry<Game extends PlayableGame>({ onLeave, ...entry }: GameEntryProps<Game> & { onLeave(): void }) {
+function PlayEntry<Game extends GameId>({ onLeave, ...entry }: GameEntryProps<Game> & { onLeave(): void }) {
   const opened = useRef<GameStates[Game] | null>(null);
   opened.current ??= entry.owner.savedGames[entry.game];
   const { Screen } = GAMES[entry.game];
@@ -102,11 +102,11 @@ function Screens() {
     router.go({ name: 'box' }, { profileId: id, replace: isReplacing });
   }
 
-  function openGame(game: PlayableGame) {
+  function openGame(game: GameId) {
     router.go({ name: 'play', game }, { replace: true });
   }
 
-  function startGame<Game extends PlayableGame>(game: Game, ownerId: string, seats: Seat[], size: GameSize) {
+  function startGame<Game extends GameId>(game: Game, ownerId: string, seats: Seat[], size: GameSize) {
     store.update((data) => saveGame(data, ownerId, game, GAMES[game].create(size, seats)));
     openGame(game);
   }
@@ -124,7 +124,7 @@ function Screens() {
   }
 
   function childScreen(profile: Profile) {
-    const game = 'game' in screen && isPlayable(screen.game) ? screen.game : null;
+    const game = 'game' in screen ? screen.game : null;
     if (!game) {
       return (
         <BoxScreen

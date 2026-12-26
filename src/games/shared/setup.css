@@ -207,6 +207,10 @@
   width: calc(var(--picture-size) - 22px);
 }
 
+.resume-picture > .memory-picture {
+  --side: calc(var(--picture-size) - 22px);
+}
+
 .resume-badge {
   display: grid;
   flex: none;
@@ -218,6 +222,71 @@
   border-radius: 50%;
   background: #ffd23f;
   color: #141414;
+}
+
+@media (orientation: portrait) and (max-height: 740px) {
+  .setup-screen {
+    gap: 8px;
+    padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
+  }
+
+  .add-list {
+    flex: none;
+    flex-wrap: nowrap;
+    align-self: stretch;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-padding-inline: 6px;
+  }
+
+  .add-list > .child-button {
+    flex: none;
+    width: 86px;
+  }
+
+  .add-list > :first-child {
+    margin-left: auto;
+  }
+
+  .add-list > :last-child {
+    margin-right: auto;
+  }
+
+  .add-list .avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .add-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 14px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .setup-body,
+  .setup-game {
+    gap: 8px;
+  }
+
+  .setup-players {
+    gap: 6px;
+  }
+
+  .seat-place,
+  .seat-remove {
+    width: 64px;
+    height: 64px;
+  }
+
+  .seat-place {
+    --pawn-size: 54px;
+  }
+
+  .start-button {
+    height: 64px;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 600px) {
@@ -275,6 +344,10 @@
   .board-choice > .child-button {
     width: 80px;
     height: 80px;
+  }
+
+  .board-choice .memory-picture {
+    --side: 62px;
   }
 
   .resume-screen {

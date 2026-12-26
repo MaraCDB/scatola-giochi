@@ -1,6 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { ITEM_NAMES, TEXT } from '../content/text.it';
 import type { GameId, ItemId, Profile } from '../data/model';
+import { MemoryPicture } from '../games/memory/MemoryPicture';
 import { SnakesBoard } from '../games/snakes/SnakesBoard';
 import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
@@ -11,6 +12,8 @@ import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
 import './screens.css';
 import './box-screen.css';
+
+const MEMORY_BUTTON_CARDS: (ItemId | null)[] = [null, 'cat', null, null, null, null];
 
 function FilledSlot({ itemId, isLeftoverTap }: { itemId: ItemId; isLeftoverTap(): boolean }) {
   const [playCount, setPlayCount] = useState(0);
@@ -84,6 +87,9 @@ export function BoxScreen({ profile, onLeave, onPlay }: BoxScreenProps) {
         <div class="box-games">
           <ChildButton class="game-button" label={TEXT.snakesName} onPress={() => play('snakes')}>
             <SnakesBoard size="small" />
+          </ChildButton>
+          <ChildButton class="game-button" label={TEXT.memoryName} onPress={() => play('memory')}>
+            <MemoryPicture size="small" cards={MEMORY_BUTTON_CARDS} />
           </ChildButton>
         </div>
       </BoxFrame>

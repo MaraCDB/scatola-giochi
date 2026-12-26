@@ -1,19 +1,27 @@
 import { useRef, useState } from 'preact/hooks';
 import { TEXT } from '../../content/text.it';
-import { GAME_SIZES, MAX_SEATS, type AvatarId, type GameSize, type Profile, type Seat } from '../../data/model';
+import {
+  GAME_SIZES,
+  MAX_SEATS,
+  type AvatarId,
+  type GameId,
+  type GameSize,
+  type Profile,
+  type Seat,
+} from '../../data/model';
 import { Artwork } from '../../ui/Artwork';
 import { ChildButton } from '../../ui/ChildButton';
 import { Icon } from '../../ui/Icon';
 import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
-import { GAMES, type PlayableGame } from '../registry';
+import { GAMES } from '../registry';
 import { GameHeader } from './GameHeader';
 import { SeatPawn } from './SeatPawn';
 import { buildSeats, findFreeAvatar, HAS_ROBOT, seatName } from './seats';
 import './setup.css';
 
 type SetupScreenProps = {
-  game: PlayableGame;
+  game: GameId;
   owner: Profile;
   siblings: readonly Profile[];
   onStart(seats: Seat[], size: GameSize): void;

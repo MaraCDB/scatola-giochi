@@ -109,6 +109,8 @@
 .box-games {
   display: flex;
   justify-content: center;
+  gap: 8px;
+  width: calc(3 * var(--slot-size) + 2 * var(--slot-gap));
   margin-top: 12px;
 }
 
@@ -120,6 +122,10 @@
 
 .game-button > .snakes-board {
   width: 52px;
+}
+
+.game-button > .memory-picture {
+  --side: 50px;
 }
 
 .slot-button {
@@ -168,16 +174,23 @@
   }
 
   .box-screen .box-games {
+    flex-direction: column;
+    width: auto;
     margin: 0;
   }
 
   .box-screen .game-button {
+    flex: none;
     width: 80px;
     height: 80px;
   }
 
   .box-screen .game-button > .snakes-board {
     width: 68px;
+  }
+
+  .box-screen .game-button > .memory-picture {
+    --side: 68px;
   }
 
   .box-screen .box-inside {
