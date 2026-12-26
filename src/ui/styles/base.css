@@ -68,7 +68,8 @@
   border: var(--slot-border);
   border-radius: var(--slot-radius);
   background: var(--slot);
-  box-shadow: var(--slot-shadow);
+  --rest-shadow: var(--slot-shadow);
+  box-shadow: var(--rest-shadow);
 }
 
 .slot > .artwork {
@@ -146,9 +147,16 @@
   transition: transform 0.1s;
 }
 
-.child-button:focus-visible {
-  outline: 4px solid #0b63ce;
-  outline-offset: 2px;
+:root :is(button, input):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px #141414,
+    var(--rest-shadow, 0 0 #0000);
+}
+
+[data-box-style] [tabindex='-1']:focus {
+  outline: none;
 }
 
 .child-button:active:not(:disabled) {

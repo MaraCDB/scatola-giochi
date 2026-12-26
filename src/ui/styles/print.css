@@ -12,7 +12,7 @@
   --slot: #fff;
   --slot-border: 3px solid #141414;
   --slot-radius: 0px;
-  --slot-shadow: none;
+  --slot-shadow: 0 0 #0000;
   --line: #141414;
   --sky: #bcd6ff;
   --grass: #ffc61a;
