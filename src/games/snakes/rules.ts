@@ -1,7 +1,6 @@
 import { BOARDS } from '../../content/boards';
 import { SNAKES_CELL_COUNTS, type GameSize, type Seat, type SnakesState } from '../../data/model';
-
-export type Random = () => number;
+import type { Random } from '../shared/random';
 
 export interface Jump {
   from: number;

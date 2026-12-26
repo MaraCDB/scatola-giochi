@@ -11,11 +11,12 @@ import { useViewFocus } from '../../ui/useViewFocus';
 import { useGameGuards, useShownSound } from '../shared/game-hooks';
 import { GameFrame } from '../shared/GameFrame';
 import { GameOver } from '../shared/GameOver';
+import type { Random } from '../shared/random';
 import { saveRematch, saveTurn, type TurnConflict } from '../shared/saved-games';
 import { seatName } from '../shared/seats';
 import { TurnRow } from '../shared/TurnRow';
 import { Die } from './Die';
-import { createSnakes, playTurn, rollDie, type Move, type Random } from './rules';
+import { createSnakes, playTurn, rollDie, type Move } from './rules';
 import { SnakesBoard, type PawnMotion } from './SnakesBoard';
 import './snakes-screen.css';
 

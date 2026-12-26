@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { emptyAppData, GAME_SIZES, type Seat, type SnakesState } from '../../data/model';
 import { createProfile } from '../../data/profiles';
 import { upgradeAndValidate } from '../../data/validate';
-import { createSnakes, playTurn, rollDie, type Random } from './rules';
+import { createSequence } from '../../test/random-sequence';
+import { createSnakes, playTurn, rollDie } from './rules';
 
 const seats: Seat[] = [
   { kind: 'guest', avatar: 'cat' },
@@ -11,14 +12,6 @@ const seats: Seat[] = [
 
 function createGameAt(position: number): SnakesState {
   return { ...createSnakes('small', seats), positions: [position, 1] };
-}
-
-function createSequence(seed: number): Random {
-  let current = seed;
-  return () => {
-    current = (current * 48271) % 2147483647;
-    return current / 2147483647;
-  };
 }
 
 function isValidSavedGame(game: SnakesState): boolean {
