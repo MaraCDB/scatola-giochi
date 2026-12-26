@@ -81,7 +81,7 @@
 
 [data-background='meadow'] .slot,
 .scene[data-scene='meadow'] {
-  background: linear-gradient(var(--sky, #8fd0ea) 58%, var(--grass, #5fa845) 58%);
+  background: linear-gradient(var(--sky, #8fd0ea) 58%, var(--grass, #5fa845) 58%) border-box;
 }
 
 [data-background='night'] .slot,
