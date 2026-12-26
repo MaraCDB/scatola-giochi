@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { BOARDS } from '../../content/boards';
 import { SNAKES_CELL_COUNTS, type GameSize, type Seat } from '../../data/model';
 import { SeatPawn } from '../shared/SeatPawn';
@@ -11,12 +12,23 @@ const SNAKE_SEGMENTS = 24;
 const LADDER_HALF_WIDTH = 0.22 * CELL;
 const RUNG_SPACING = 0.45 * CELL;
 const MIN_RUNGS = 3;
-const SHARED_CELL_OFFSETS = [
-  [-0.2, -0.2],
-  [0.2, -0.2],
-  [-0.2, 0.2],
-  [0.2, 0.2],
+const HEAD_SHIFT = 0.09 * CELL;
+const LONE_PAWN_SIZE = 1.15;
+const SHARED_PAWN_SIZE = 0.7;
+const SHARED_CELL_OFFSET = 0.25;
+const LONE_OFFSETS = [[0, 0]];
+const PAIR_OFFSETS = [
+  [-SHARED_CELL_OFFSET, 0],
+  [SHARED_CELL_OFFSET, 0],
 ];
+const GRID_OFFSETS = [
+  [-SHARED_CELL_OFFSET, -SHARED_CELL_OFFSET],
+  [SHARED_CELL_OFFSET, -SHARED_CELL_OFFSET],
+  [-SHARED_CELL_OFFSET, SHARED_CELL_OFFSET],
+  [SHARED_CELL_OFFSET, SHARED_CELL_OFFSET],
+];
+const SLIDE_KEYFRAMES = 16;
+const SLIDE_SETTLE_MS = 50;
 
 function Ladder({ from, to }: { from: Point; to: Point }) {
   const dx = to.x - from.x;
@@ -33,15 +45,21 @@ function Ladder({ from, to }: { from: Point; to: Point }) {
   return <path class="ladder" d={[...rails, ...rungs].join('')} />;
 }
 
-function Snake({ points, color }: { points: Point[]; color: string }) {
-  const [head] = points;
+function SnakeBody({ points, color }: { points: Point[]; color: string }) {
   const body = `M${points.map((point) => `${point.x} ${point.y}`).join('L')}`;
 
   return (
-    <g class="snake">
+    <g class="snake snake-body">
       <path d={body} stroke="#1f2b1f" stroke-width="3.8" />
       <path d={body} stroke={color} stroke-width="2.6" />
-      <circle cx={head.x} cy={head.y} r="3" fill={color} stroke="#1f2b1f" stroke-width="0.6" />
+    </g>
+  );
+}
+
+function SnakeHead({ head, color }: { head: Point; color: string }) {
+  return (
+    <g class="snake snake-head">
+      <circle cx={head.x} cy={head.y} r="2.6" fill={color} stroke="#1f2b1f" stroke-width="0.6" />
       <circle cx={head.x - 1.1} cy={head.y - 0.8} r="0.9" fill="#fff" />
       <circle cx={head.x + 1.1} cy={head.y - 0.8} r="0.9" fill="#fff" />
       <circle cx={head.x - 1.1} cy={head.y - 0.7} r="0.45" fill="#141414" />
@@ -51,66 +69,161 @@ function Snake({ points, color }: { points: Point[]; color: string }) {
   );
 }
 
-type SnakesBoardProps = { size: GameSize; seats?: Seat[]; positions?: number[] };
+type PawnPlacement = { left: number; top: number; size: number };
+
+const keepOnBoard = (center: number, reach: number) => Math.min(Math.max(center, reach), 1 - reach);
 
 /**
- * Drawing of a board with its ladders and snakes and, when given, the pawns on their cells. Decorative.
+ * Square of a pawn in fractions of the board, given its place among the pawns that share its cell. Two stand side by
+ * side, three or four on a grid, and the group is moved just enough to stay on the board.
  */
-export function SnakesBoard({ size, seats = [], positions = [] }: SnakesBoardProps) {
+function placePawn(cell: number, columns: number, place: number, groupSize: number): PawnPlacement {
+  const center = cellCenter(cell, columns);
+  const isAlone = groupSize === 1;
+  const size = (isAlone ? LONE_PAWN_SIZE : SHARED_PAWN_SIZE) / columns;
+  const offsets = isAlone ? LONE_OFFSETS : groupSize === 2 ? PAIR_OFFSETS : GRID_OFFSETS;
+  const [offsetX, offsetY] = offsets[place].map((offset) => offset / columns);
+  return {
+    left: keepOnBoard(center.x, Math.abs(offsetX) + size / 2) + offsetX - size / 2,
+    top: keepOnBoard(center.y, Math.abs(offsetY) + size / 2) + offsetY - size / 2,
+    size,
+  };
+}
+
+const toPercent = (fraction: number) => `${fraction * 100}%`;
+
+export type PawnMotion = { seat: number; durationMs: number; snake?: { head: number; tail: number } };
+
+type BoardPawnProps = {
+  seat: Seat;
+  index: number;
+  cell: number;
+  columns: number;
+  placement: PawnPlacement;
+  motion?: PawnMotion;
+  hasArrived: boolean;
+};
+
+function BoardPawn({ seat, index, cell, columns, placement, motion, hasArrived }: BoardPawnProps) {
+  const element = useRef<HTMLSpanElement>(null);
+  const head = motion?.snake?.head;
+  const tail = motion?.snake?.tail;
+  const durationMs = motion?.durationMs;
+
+  useLayoutEffect(() => {
+    if (head === undefined || tail === undefined || durationMs === undefined) return;
+    const { size } = placement;
+    const keyframes = Array.from({ length: SLIDE_KEYFRAMES + 1 }, (_, step) => {
+      const point = snakePoint(head, tail, columns, step / SLIDE_KEYFRAMES);
+      return {
+        left: toPercent(keepOnBoard(point.x, size / 2) - size / 2),
+        top: toPercent(keepOnBoard(point.y, size / 2) - size / 2),
+      };
+    });
+    const slide = element.current?.animate?.(keyframes, { duration: durationMs - SLIDE_SETTLE_MS, easing: 'ease-in' });
+    return () => slide?.cancel();
+  }, [head, tail]);
+
+  return (
+    <span
+      ref={element}
+      class="board-pawn"
+      data-cell={cell}
+      data-moving={motion ? true : undefined}
+      data-sliding={motion?.snake ? true : undefined}
+      data-arrived={hasArrived ? true : undefined}
+      style={{
+        left: toPercent(placement.left),
+        top: toPercent(placement.top),
+        width: toPercent(placement.size),
+        height: toPercent(placement.size),
+        transitionDuration: motion ? `${motion.durationMs}ms` : undefined,
+      }}
+    >
+      <SeatPawn seat={seat} index={index} />
+    </span>
+  );
+}
+
+type SnakesBoardProps = {
+  size: GameSize;
+  seats?: Seat[];
+  positions?: number[];
+  numbered?: boolean;
+  motion?: PawnMotion;
+  arrivedSeat?: number;
+};
+
+/**
+ * Drawing of a board with its ladders and snakes and, when given, the cell numbers and the pawns on their cells.
+ * The pawn of `motion` is drawn alone, above the others. Decorative.
+ */
+export function SnakesBoard({ size, seats = [], positions = [], numbered, motion, arrivedSeat }: SnakesBoardProps) {
   const { columns, jumps } = BOARDS[size];
   const side = columns * CELL;
   const toDrawing = (point: Point) => ({ x: point.x * side, y: point.y * side });
   const links = Object.entries(jumps).map(([from, to]) => ({ from: Number(from), to }));
   const ladders = links.filter(({ from, to }) => to > from);
-  const snakes = links.filter(({ from, to }) => to < from);
+  const snakes = links
+    .filter(({ from, to }) => to < from)
+    .map(({ from, to }, index) => {
+      const [start, ...rest] = Array.from({ length: SNAKE_SEGMENTS + 1 }, (_, step) =>
+        toDrawing(snakePoint(from, to, columns, step / SNAKE_SEGMENTS)),
+      );
+      const head = { x: start.x + HEAD_SHIFT, y: start.y + HEAD_SHIFT };
+      return { from, head, points: [head, ...rest], color: SNAKE_COLORS[index % SNAKE_COLORS.length] };
+    });
+  const cells = Array.from({ length: SNAKES_CELL_COUNTS[size] }, (_, index) => {
+    const { row, column } = cellPosition(index + 1, columns);
+    return { number: index + 1, x: column * CELL, y: (columns - 1 - row) * CELL };
+  });
+  const groupOf = (index: number) =>
+    index === motion?.seat
+      ? [index]
+      : positions.flatMap((cell, seat) => (cell === positions[index] && seat !== motion?.seat ? [seat] : []));
 
   return (
     <span class="snakes-board" aria-hidden="true">
       <svg viewBox={`0 0 ${side} ${side}`}>
-        {Array.from({ length: SNAKES_CELL_COUNTS[size] }, (_, index) => {
-          const { row, column } = cellPosition(index + 1, columns);
-          return (
-            <rect
-              key={index}
-              x={column * CELL}
-              y={(columns - 1 - row) * CELL}
-              width={CELL}
-              height={CELL}
-              fill={CELL_FILLS[index % CELL_FILLS.length]}
-            />
-          );
-        })}
+        {cells.map(({ number, x, y }) => (
+          <rect
+            key={number}
+            x={x}
+            y={y}
+            width={CELL}
+            height={CELL}
+            fill={CELL_FILLS[(number - 1) % CELL_FILLS.length]}
+          />
+        ))}
         {ladders.map(({ from, to }) => (
           <Ladder key={from} from={toDrawing(cellCenter(from, columns))} to={toDrawing(cellCenter(to, columns))} />
         ))}
-        {snakes.map(({ from, to }, index) => (
-          <Snake
-            key={from}
-            color={SNAKE_COLORS[index % SNAKE_COLORS.length]}
-            points={Array.from({ length: SNAKE_SEGMENTS + 1 }, (_, step) =>
-              toDrawing(snakePoint(from, to, columns, step / SNAKE_SEGMENTS)),
-            )}
-          />
+        {snakes.map(({ from, points, color }) => (
+          <SnakeBody key={from} points={points} color={color} />
         ))}
+        {snakes.map(({ from, head, color }) => (
+          <SnakeHead key={from} head={head} color={color} />
+        ))}
+        {numbered &&
+          cells.map(({ number, x, y }) => (
+            <text key={number} class="cell-number" x={x + 0.6} y={y + 3.8}>
+              {number}
+            </text>
+          ))}
       </svg>
       {positions.map((cell, index) => {
-        const center = cellCenter(cell, columns);
-        const isShared = positions.filter((other) => other === cell).length > 1;
-        const [offsetX, offsetY] = isShared ? SHARED_CELL_OFFSETS[index] : [0, 0];
-        const width = (isShared ? 0.65 : 1) / columns;
+        const group = groupOf(index);
         return (
-          <span
+          <BoardPawn
             key={index}
-            class="board-pawn"
-            style={{
-              left: `${(center.x + offsetX / columns - width / 2) * 100}%`,
-              top: `${(center.y + offsetY / columns - width / 2) * 100}%`,
-              width: `${width * 100}%`,
-              height: `${width * 100}%`,
-            }}
-          >
-            <SeatPawn seat={seats[index]} index={index} />
-          </span>
+            seat={seats[index]}
+            index={index}
+            cell={cell}
+            columns={columns}
+            placement={placePawn(cell, columns, group.indexOf(index), group.length)}
+            motion={index === motion?.seat ? motion : undefined}
+            hasArrived={index === arrivedSeat}
+          />
         );
       })}
     </span>

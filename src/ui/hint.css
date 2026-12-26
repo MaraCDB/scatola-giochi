@@ -1,0 +1,22 @@
+.hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: 72px;
+  transform: translate(-48.3%, -25%);
+  pointer-events: none;
+  animation: hint-press 1s ease-in-out infinite;
+}
+
+@keyframes hint-press {
+  50% {
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    animation: none;
+  }
+}

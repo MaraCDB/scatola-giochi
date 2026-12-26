@@ -1,0 +1,87 @@
+.game-screen .box[data-box-style='cardboard']::before,
+.game-screen .box[data-box-style='cardboard']::after {
+  width: 72px;
+  height: 20px;
+}
+
+.game-screen .box[data-box-style='cardboard']::before {
+  top: 0;
+  left: -26px;
+}
+
+.game-screen .box[data-box-style='cardboard']::after {
+  right: -26px;
+  bottom: 0;
+}
+
+.game-over {
+  display: flex;
+  grid-column: 1 / -1;
+  grid-row: 2 / -1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 0;
+}
+
+.final-row {
+  --pawn-size: 64px;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #fff;
+  list-style: none;
+}
+
+.final-row > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.crown-place {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+.crown-place > .artwork {
+  width: 100%;
+  height: 100%;
+}
+
+.final-choices {
+  display: flex;
+  gap: 16px;
+}
+
+.final-choices > .child-button {
+  width: 120px;
+  height: 120px;
+}
+
+.final-choices .icon {
+  width: 64px;
+  height: 64px;
+}
+
+@media (orientation: landscape) {
+  .game-over {
+    grid-column: 2 / 4;
+    grid-row: 1 / -1;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .game-over {
+    gap: 16px;
+  }
+
+  .final-choices > .child-button {
+    width: 96px;
+    height: 96px;
+  }
+}

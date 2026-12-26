@@ -14,6 +14,10 @@ Sono inclusi nell'app tramite i pacchetti [Fontsource](https://fontsource.org), 
 
 Tutti i suoni sono generati in questo progetto dal codice di `src/audio/synth.ts`, senza registrazioni. Il "pop" e il colpo di legno (il "clack") sono ripresi e adattati da KoKiWord, un altro progetto della stessa autrice.
 
+## Ditino
+
+Il ditino (`src/assets/hint/ditino.webp`) è ripreso da KoKiWord, un altro progetto della stessa autrice.
+
 ## Configurazione
 
 La configurazione di Vite, TypeScript ed ESLint, il file `publish.json` e il calcolo della versione (`tools/build/`) sono ripresi e adattati da KoKiWord, un altro progetto della stessa autrice.

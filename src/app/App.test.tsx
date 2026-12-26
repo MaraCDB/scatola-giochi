@@ -207,7 +207,7 @@ describe('the way into a game', () => {
     await tap(TEXT.snakesName);
     await tap(TEXT.startGame);
 
-    await tap(TEXT.leaveBox);
+    await tap(TEXT.backToBox);
     await vi.waitFor(() => expect(screenName()).toBe('box'));
     await tap(TEXT.leaveBox);
 
@@ -228,6 +228,29 @@ describe('the way into a game', () => {
     expect(screenName()).toBe('play');
     expect(JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0].savedGames.snakes).toEqual(saved);
     expect(screen.queryByRole('button', { name: TEXT.startGame })).toBeNull();
+  });
+
+  it('keeps the game over on screen after the saved game is cleared', async () => {
+    const [player] = makeProfiles('Anna');
+    const saved = createSnakes('small', [
+      { kind: 'profile', profileId: player.id, avatar: 'cat' },
+      { kind: 'bot', avatar: 'cow' },
+    ]);
+    const { tap } = await openBox({ ...saved, positions: [35, 1] });
+    await tap(TEXT.snakesName);
+    await tap(TEXT.resumeGame);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    await tap(TEXT.rollDie);
+    for (let elapsed = 0; elapsed < 3000; elapsed += 50) await act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    vi.useRealTimers();
+
+    expect(JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0].savedGames.snakes).toBeNull();
+    expect(screen.getByRole('button', { name: TEXT.playAgain })).toBeDefined();
+    expect(screen.queryByRole('button', { name: TEXT.startGame })).toBeNull();
+    expect(screenName()).toBe('play');
   });
 
   it('shows the setup on a play route without a saved game', async () => {

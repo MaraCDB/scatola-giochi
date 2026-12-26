@@ -1,0 +1,318 @@
+import { act, fireEvent, screen } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { SoundContext } from '../../audio/sound-context';
+import { TEXT } from '../../content/text.it';
+import type { SnakesState } from '../../data/model';
+import { DATA_KEY } from '../../data/storage';
+import { makeProfiles, renderWithStore, saveData } from '../../test/render-app';
+import { createSnakes } from './rules';
+import { SnakesScreen } from './SnakesScreen';
+
+const TICK_MS = 50;
+const [anna] = makeProfiles('Anna');
+const owner = { kind: 'profile', profileId: anna.id, avatar: 'cat' } as const;
+const againstBot = createSnakes('small', [owner, { kind: 'bot', avatar: 'cow' }]);
+const againstGuest = createSnakes('small', [owner, { kind: 'guest', avatar: 'cow' }]);
+
+let time = 0;
+
+function setVisibility(state: DocumentVisibilityState) {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+  return act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
+
+function preferReducedMotion() {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+}
+
+function renderGame(initial: SnakesState, ...rolls: number[]) {
+  saveData({ profiles: [{ ...anna, savedGames: { snakes: initial, memory: null } }] });
+  const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
+  const onLeave = vi.fn();
+  const random = () => ((rolls.shift() ?? 1) - 0.5) / 6;
+  const view = renderWithStore(
+    <SoundContext.Provider value={sound}>
+      <SnakesScreen ownerId={anna.id} boxStyle="tin" initial={initial} onLeave={onLeave} random={random} />
+    </SoundContext.Provider>,
+  );
+  const played = () => sound.play.mock.calls.map(([id]) => id);
+  return { ...view, onLeave, played };
+}
+
+async function tap(name: string) {
+  time += 1000;
+  await fireEvent.click(screen.getByRole('button', { name }));
+}
+
+async function wait(milliseconds: number) {
+  for (let elapsed = 0; elapsed < milliseconds; elapsed += TICK_MS) await act(() => {
+    vi.advanceTimersByTime(TICK_MS);
+  });
+}
+
+const saved = (): SnakesState | null => JSON.parse(localStorage.getItem(DATA_KEY)!).profiles[0].savedGames.snakes;
+const pawnCells = () => [...document.querySelectorAll('.board-pawn')].map((pawn) => Number(pawn.getAttribute('data-cell')));
+const die = () => screen.getByRole('button', { name: TEXT.rollDie });
+const isDieUsable = () => die().getAttribute('aria-disabled') !== 'true';
+const announcement = () => document.querySelector('[aria-live="polite"]')!.textContent;
+const finger = () => document.querySelector('.hint');
+
+describe('SnakesScreen', () => {
+  beforeEach(() => {
+    time = 0;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.spyOn(performance, 'now').mockImplementation(() => time);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it('saves the turn before the pawn moves', async () => {
+    renderGame(againstGuest, 4);
+
+    await tap(TEXT.rollDie);
+
+    expect(saved()).toMatchObject({ positions: [5, 1], turn: 1 });
+    expect(pawnCells()).toEqual([1, 1]);
+    expect(die().getAttribute('data-face')).toBe('4');
+    await wait(500);
+    expect(pawnCells()).toEqual([2, 1]);
+    await wait(750);
+    expect(pawnCells()).toEqual([5, 1]);
+    await wait(250 + 500);
+    expect(announcement()).toBe(`${TEXT.turnResult('Anna', 4, 5)} ${TEXT.nextPlayer(TEXT.guest)}`);
+    expect(isDieUsable()).toBe(true);
+  });
+
+  it('ignores taps while the pawn moves', async () => {
+    renderGame(againstGuest, 4, 4);
+    await tap(TEXT.rollDie);
+    await wait(600);
+
+    expect(isDieUsable()).toBe(false);
+    await tap(TEXT.rollDie);
+
+    expect(saved()).toMatchObject({ positions: [5, 1], turn: 1 });
+  });
+
+  it('plays one turn on a double tap of the die', async () => {
+    const { played } = renderGame(againstGuest, 4, 4);
+    time += 1000;
+
+    await act(() => {
+      die().click();
+      die().click();
+    });
+
+    expect(saved()).toMatchObject({ positions: [5, 1], turn: 1 });
+    expect(played()).toEqual(['die']);
+  });
+
+  it('lets the bot play by itself', async () => {
+    const { played } = renderGame(againstBot, 4, 3);
+    await tap(TEXT.rollDie);
+    await wait(2000);
+    expect(isDieUsable()).toBe(false);
+    await tap(TEXT.rollDie);
+    expect(saved()).toMatchObject({ positions: [5, 1], turn: 1 });
+
+    await wait(900);
+
+    expect(saved()).toMatchObject({ positions: [5, 4], turn: 0 });
+    expect(played()).toEqual(['die', 'step', 'step', 'step', 'step', 'die']);
+  });
+
+  it('resumes on the bot turn', async () => {
+    renderGame({ ...againstBot, turn: 1 }, 4);
+
+    await wait(850);
+    expect(saved()).toMatchObject({ turn: 1 });
+    await wait(50);
+
+    expect(saved()).toMatchObject({ positions: [1, 5], turn: 0 });
+  });
+
+  it('waits for the page to be visible before the bot plays', async () => {
+    await setVisibility('hidden');
+    const { played } = renderGame({ ...againstBot, turn: 1 }, 4);
+
+    await wait(3000);
+    expect(saved()).toMatchObject({ turn: 1 });
+    await setVisibility('visible');
+    await wait(900);
+
+    expect(saved()).toMatchObject({ positions: [1, 5], turn: 0 });
+    expect(played()).toEqual(['die']);
+  });
+
+  it('keeps quiet while a move goes on in a hidden page', async () => {
+    const { played } = renderGame(againstGuest, 4);
+    await tap(TEXT.rollDie);
+
+    await setVisibility('hidden');
+    await wait(2000);
+
+    expect(pawnCells()).toEqual([5, 1]);
+    expect(played()).toEqual(['die']);
+  });
+
+  it('climbs a ladder without a sound of its own', async () => {
+    const { played } = renderGame(againstGuest, 2);
+    await tap(TEXT.rollDie);
+    await wait(1000);
+    expect(pawnCells()).toEqual([14, 1]);
+
+    await wait(700 + 500);
+
+    expect(announcement()).toContain(`${TEXT.turnResult('Anna', 2, 3)} ${TEXT.ladderJump(14)}`);
+    expect(played()).toEqual(['die', 'step', 'step']);
+  });
+
+  it('slides down a snake along its curve', async () => {
+    const animate = vi.fn(() => ({ cancel: vi.fn() }));
+    Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
+    onTestFinished(() => {
+      delete (HTMLElement.prototype as { animate?: unknown }).animate;
+    });
+    renderGame({ ...againstGuest, positions: [15, 1] }, 2);
+    await tap(TEXT.rollDie);
+
+    await wait(1000);
+
+    expect(document.querySelector('[data-sliding]')!.getAttribute('data-cell')).toBe('6');
+    expect(animate).toHaveBeenCalledWith(expect.any(Array), { duration: 850, easing: 'ease-in' });
+    await wait(900 + 500);
+    expect(document.querySelector('[data-sliding]')).toBeNull();
+    expect(announcement()).toContain(TEXT.snakeJump(6));
+  });
+
+  it('shows the hint after five seconds and hides it on touch', async () => {
+    renderGame(againstGuest);
+
+    await wait(4950);
+    expect(finger()).toBeNull();
+    await wait(50);
+    expect(finger()!.getAttribute('aria-hidden')).toBe('true');
+
+    await act(() => {
+      fireEvent.pointerDown(document.body);
+    });
+    expect(finger()).toBeNull();
+  });
+
+  it('shows no hint while the robot is to play', async () => {
+    await setVisibility('hidden');
+    renderGame({ ...againstBot, turn: 1 });
+
+    await wait(6000);
+
+    expect(finger()).toBeNull();
+  });
+
+  it('crowns the winner and clears the saved game', async () => {
+    const { played } = renderGame({ ...againstGuest, positions: [35, 1] }, 1);
+
+    await tap(TEXT.rollDie);
+    expect(saved()).toBeNull();
+    await wait(500 + 250 + 500);
+
+    const crowned = [...document.querySelectorAll('.final-row > li')].map((seat) => seat.hasAttribute('data-winner'));
+    expect(crowned).toEqual([true, false]);
+    expect(announcement()).toContain(TEXT.winnerNews('Anna'));
+    expect(played()).toEqual(['die', 'step', 'applause']);
+    expect(screen.getAllByRole('button', { name: TEXT.backToBox })).toHaveLength(1);
+  });
+
+  it('ends the game of a pawn saved on the last cell without winner', async () => {
+    renderGame({ ...againstGuest, positions: [36, 1] }, 3);
+
+    await tap(TEXT.rollDie);
+    await wait(1000);
+
+    expect(saved()).toBeNull();
+    expect(screen.getByRole('button', { name: TEXT.playAgain })).toBeDefined();
+  });
+
+  it('shows the end of a saved game that already has a winner, in silence', async () => {
+    const { played } = renderGame({ ...againstGuest, positions: [1, 36], turn: 1, winner: 1 });
+
+    await wait(1000);
+
+    expect(screen.getByRole('button', { name: TEXT.playAgain })).toBeDefined();
+    expect(announcement()).toBe(TEXT.winnerNews(TEXT.guest));
+    expect(played()).toEqual([]);
+  });
+
+  it('saves a new game on play again', async () => {
+    renderGame({ ...againstGuest, positions: [35, 1] }, 1);
+    await tap(TEXT.rollDie);
+    await wait(1250);
+
+    await tap(TEXT.playAgain);
+
+    expect(saved()).toEqual(againstGuest);
+    expect(pawnCells()).toEqual([1, 1]);
+    expect(die().getAttribute('data-face')).toBe('6');
+    expect(isDieUsable()).toBe(true);
+  });
+
+  it('ignores the taps left over from the last turn when the game ends', async () => {
+    const { onLeave } = renderGame({ ...againstGuest, positions: [35, 1] }, 1);
+    await tap(TEXT.rollDie);
+    await wait(1250);
+
+    await fireEvent.click(screen.getByRole('button', { name: TEXT.playAgain }));
+    await fireEvent.click(screen.getByRole('button', { name: TEXT.backToBox }));
+
+    expect(saved()).toBeNull();
+    expect(onLeave).not.toHaveBeenCalled();
+  });
+
+  it('leaves without error in the middle of a move', async () => {
+    const { onLeave, unmount, played } = renderGame(againstBot, 4);
+    await tap(TEXT.rollDie);
+    await wait(600);
+
+    await tap(TEXT.backToBox);
+    await tap(TEXT.backToBox);
+    const writes = vi.spyOn(Storage.prototype, 'setItem');
+    const soundsBefore = played().length;
+    unmount();
+    await wait(5000);
+
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(writes).not.toHaveBeenCalled();
+    expect(played()).toHaveLength(soundsBefore);
+  });
+
+  it('does not let the robot roll once the child has left', async () => {
+    renderGame({ ...againstBot, turn: 1 });
+
+    await tap(TEXT.backToBox);
+    await wait(2000);
+
+    expect(saved()).toMatchObject({ positions: [1, 1], turn: 1 });
+  });
+
+  it('moves at once with reduced motion', async () => {
+    preferReducedMotion();
+    const { played } = renderGame(againstBot, 4, 3);
+
+    await tap(TEXT.rollDie);
+
+    expect(pawnCells()).toEqual([5, 1]);
+    expect(die().getAttribute('data-face')).toBe('4');
+    expect(document.querySelector('[data-arrived]')).not.toBeNull();
+    expect(played()).toEqual(['die', 'step']);
+    await wait(500 + 850);
+    expect(saved()).toMatchObject({ turn: 1 });
+    await wait(50);
+    expect(saved()).toMatchObject({ positions: [5, 4], turn: 0 });
+  });
+});

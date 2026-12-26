@@ -26,6 +26,42 @@
   stroke-linejoin: round;
 }
 
+.snakes-board .cell-number {
+  fill: #141414;
+  stroke: #fff6dc;
+  stroke-width: 0.9;
+  paint-order: stroke;
+  font: 700 4px system-ui, sans-serif;
+}
+
 .board-pawn {
   position: absolute;
+  transition-property: left, top, width, height;
+  transition-duration: 200ms;
+  transition-timing-function: linear;
+}
+
+.board-pawn[data-moving],
+.board-pawn[data-arrived] {
+  z-index: 1;
+}
+
+.board-pawn[data-sliding] {
+  transition-property: none;
+}
+
+@keyframes pawn-arrive {
+  from {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-pawn {
+    transition-property: none;
+  }
+
+  .board-pawn[data-arrived] {
+    animation: pawn-arrive 0.3s ease-out;
+  }
 }
