@@ -19,5 +19,6 @@ Node 22.24.0 (indicata in `.nvmrc`).
 | `npm run typecheck` | controlla i tipi |
 | `npm run build` | crea la versione da pubblicare in `dist/` |
 | `npm run preview` | serve in locale la versione creata |
+| `npm run images:prepare` | ritaglia e alleggerisce le immagini originali e le mette in `src/assets/art/` |
 
 La variabile `PUBLISH_BASE_PATH` imposta il percorso sotto cui viene pubblicata l'app (predefinito `/`).

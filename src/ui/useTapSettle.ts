@@ -11,9 +11,9 @@ export function useTapSettle(view: string, isAppStart = false) {
   const isSkipped = useRef(isAppStart);
 
   useLayoutEffect(() => {
-    if (!isSkipped.current) readyAt.current = Date.now() + TAP_SETTLE_MS;
+    if (!isSkipped.current) readyAt.current = performance.now() + TAP_SETTLE_MS;
     isSkipped.current = false;
   }, [view]);
 
-  return useCallback(() => Date.now() < readyAt.current, []);
+  return useCallback(() => performance.now() < readyAt.current, []);
 }

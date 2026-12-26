@@ -26,6 +26,10 @@
     drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 3px #0006);
 }
 
+[data-box-style='cardboard'] .box-title {
+  font-size: 24px;
+}
+
 .box[data-box-style='cardboard']::before,
 .box[data-box-style='cardboard']::after {
   content: '';

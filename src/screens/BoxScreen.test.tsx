@@ -36,7 +36,7 @@ describe('BoxScreen', () => {
   });
 
   it('goes back to the picker from the avatar', async () => {
-    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     saveData({ profiles: [profile] });
     renderApp();
     await fireEvent.click(screen.getByRole('button', { name: profile.name }));
@@ -51,7 +51,7 @@ describe('BoxScreen', () => {
   });
 
   it('leaves only once on a double tap of the avatar', () => {
-    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     const onLeave = vi.fn();
     render(<BoxScreen profile={profile} onLeave={onLeave} />);
     now.mockReturnValue(1000);

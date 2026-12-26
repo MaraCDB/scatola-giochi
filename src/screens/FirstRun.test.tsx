@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AVATAR_NAMES, STYLE_NAMES, TEXT } from '../content/text.it';
 import { MAX_NAME_LENGTH } from '../data/model';
 import { DATA_KEY } from '../data/storage';
-import { makeProfiles, renderApp, saveData } from '../test/render-app';
+import { makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
 
 let clock = 0;
 
@@ -17,14 +17,27 @@ async function enterName(name: string) {
   await press(TEXT.next);
 }
 
+function mockFullscreen() {
+  const requestFullscreen = vi.fn(() => Promise.resolve());
+  Object.assign(document.documentElement, { requestFullscreen });
+  return requestFullscreen;
+}
+
+async function createChild(name: string) {
+  await enterName(name);
+  await press(AVATAR_NAMES.cat);
+  await press(STYLE_NAMES.tin);
+}
+
 describe('FirstRun', () => {
   beforeEach(() => {
-    vi.spyOn(Date, 'now').mockImplementation(() => clock);
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
   });
 
   it('creates a profile in three steps', async () => {
@@ -47,6 +60,24 @@ describe('FirstRun', () => {
 
     expect(screen.getByRole('alert').textContent).toBe(TEXT.emptyName);
     expect(screen.queryByRole('button', { name: AVATAR_NAMES.cat })).toBeNull();
+  });
+
+  it('focuses the empty name field and describes it with the message', async () => {
+    renderApp();
+    const input = screen.getByLabelText(TEXT.nameLabel);
+    expect(input.getAttribute('aria-invalid')).toBe('false');
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+
+    await press(TEXT.next);
+
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
+
+    await fireEvent.input(input, { target: { value: 'Anna' } });
+
+    expect(input.getAttribute('aria-invalid')).toBe('false');
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('creates one profile from a double tap on a box', async () => {
@@ -113,5 +144,66 @@ describe('FirstRun', () => {
     expect(store.get().profiles).toHaveLength(2);
     await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Bruno' })).toBeDefined());
     expect(screen.queryByLabelText(TEXT.nameLabel)).toBeNull();
+  });
+
+  it('opens the first box in fullscreen, one history entry after the picker', async () => {
+    const requestFullscreen = mockFullscreen();
+    window.history.pushState(null, '');
+    renderApp();
+    const pickerDepth = window.history.length;
+
+    await createChild('Anna');
+
+    expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { name: 'Anna' })).toBeDefined();
+    expect(window.history.length).toBe(pickerDepth + 1);
+  });
+
+  it('replaces the form with the box of an added child, in fullscreen', async () => {
+    const requestFullscreen = mockFullscreen();
+    saveData({ profiles: makeProfiles('Anna') });
+    window.history.pushState(null, '');
+    renderApp();
+    const pickerDepth = window.history.length;
+
+    await press(TEXT.addProfile);
+    await createChild('Bruno');
+
+    expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { name: 'Bruno' })).toBeDefined();
+    expect(window.history.length).toBe(pickerDepth + 1);
+  });
+
+  it('stays on the picker with the warning when the first child cannot be saved', async () => {
+    const requestFullscreen = mockFullscreen();
+    renderApp(makeFullStorage());
+
+    await createChild('Anna');
+
+    expect(screen.getByRole('alert').textContent).toBe(TEXT.storageProblems['not-saved']);
+    expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
+    expect(window.history.state).toMatchObject({ screen: { name: 'picker' } });
+    expect(requestFullscreen).not.toHaveBeenCalled();
+
+    await press('Anna');
+
+    expect(screen.getByRole('heading', { name: 'Anna' })).toBeDefined();
+  });
+
+  it('goes back to the picker with the warning when an added child cannot be saved', async () => {
+    const requestFullscreen = mockFullscreen();
+    saveData({ profiles: makeProfiles('Anna') });
+    renderApp(makeFullStorage());
+    await press(TEXT.addProfile);
+    const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+
+    await createChild('Bruno');
+    await popped;
+
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Bruno' })).toBeDefined());
+    expect(screen.getByRole('alert').textContent).toBe(TEXT.storageProblems['not-saved']);
+    expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
+    expect(window.history.state).toMatchObject({ screen: { name: 'picker' } });
+    expect(requestFullscreen).not.toHaveBeenCalled();
   });
 });

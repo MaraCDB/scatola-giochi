@@ -22,7 +22,7 @@ function heading(name: string) {
 
 describe('focus', () => {
   beforeEach(() => {
-    vi.spyOn(Date, 'now').mockImplementation(() => clock);
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
   });
 
   afterEach(() => {

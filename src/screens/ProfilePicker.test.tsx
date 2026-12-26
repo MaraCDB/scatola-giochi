@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEXT } from '../content/text.it';
-import { makeProfiles, renderApp, saveData } from '../test/render-app';
+import { makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
 
 describe('ProfilePicker', () => {
   afterEach(() => {
@@ -55,13 +55,7 @@ describe('ProfilePicker', () => {
 
   it('warns the adult on the picker too', () => {
     saveData({ profiles: makeProfiles('Anna') });
-    const storage = {
-      getItem: (key: string) => localStorage.getItem(key),
-      setItem: () => {
-        throw new Error('full');
-      },
-    } as unknown as Storage;
-    const { store } = renderApp(storage);
+    const { store } = renderApp(makeFullStorage());
 
     void act(() => store.update((data) => ({ ...data, settings: { ...data.settings, muted: true } })));
 

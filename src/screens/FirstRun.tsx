@@ -56,8 +56,12 @@ export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRun
   function submitName(event: Event) {
     event.preventDefault();
     if (isLeftoverTap()) return;
-    if (name.trim() === '') setNameMissing(true);
-    else setStep('avatar');
+    if (name.trim() !== '') {
+      setStep('avatar');
+      return;
+    }
+    setNameMissing(true);
+    (event.currentTarget as HTMLFormElement).querySelector('input')?.focus();
   }
 
   function chooseAvatar(chosen: NewProfile['avatar']) {
@@ -107,6 +111,8 @@ export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRun
             autocomplete="off"
             enterkeyhint="next"
             maxLength={MAX_NAME_LENGTH}
+            aria-invalid={isNameMissing}
+            aria-describedby={isNameMissing ? 'child-name-error' : undefined}
             value={name}
             onInput={(event) => {
               setName(event.currentTarget.value);
@@ -114,7 +120,7 @@ export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRun
             }}
           />
           {isNameMissing && (
-            <p class="name-error" role="alert">
+            <p id="child-name-error" class="name-error" role="alert">
               {TEXT.emptyName}
             </p>
           )}

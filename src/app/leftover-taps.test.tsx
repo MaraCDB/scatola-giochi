@@ -28,12 +28,20 @@ async function leaveBox() {
 
 describe('leftover taps', () => {
   beforeEach(() => {
-    vi.spyOn(Date, 'now').mockImplementation(() => clock);
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+  });
+
+  it('reacts at once on the name step when it is the first view of the app', async () => {
+    renderApp();
+
+    await tap(TEXT.next);
+
+    expect(screen.getByRole('alert').textContent).toBe(TEXT.emptyName);
   });
 
   it('does not leave the box with a second tap right after choosing it', async () => {

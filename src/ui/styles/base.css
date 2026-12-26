@@ -147,6 +147,10 @@
   transition: transform 0.1s;
 }
 
+button {
+  touch-action: manipulation;
+}
+
 :root :is(button, input):focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;

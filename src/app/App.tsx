@@ -41,13 +41,14 @@ function Screens() {
   function createChild(input: Parameters<typeof createProfile>[0]) {
     const profile = createProfile(input, new Date());
     store.update((data) => addProfile(data, profile));
-    router.go({ name: 'picker' }, { replace: true });
-    router.go({ name: 'box' }, { profileId: profile.id });
+    const isFormEntry = router.current().screen.name === 'new-profile';
+    if (store.problem() !== 'not-saved') openBox(profile.id, isFormEntry);
+    else if (isFormEntry) router.back();
   }
 
-  function openBox(id: string) {
+  function openBox(id: string, isReplacing = false) {
     void requestFullscreen(document);
-    router.go({ name: 'box' }, { profileId: id });
+    router.go({ name: 'box' }, { profileId: id, replace: isReplacing });
   }
 
   const isFirstRun = profiles.length === 0;

@@ -14,6 +14,15 @@ export function saveData(changes: Partial<AppData>) {
   localStorage.setItem(DATA_KEY, JSON.stringify({ ...emptyAppData(), ...changes }));
 }
 
+export function makeFullStorage() {
+  return {
+    getItem: (key: string) => localStorage.getItem(key),
+    setItem: () => {
+      throw new Error('full');
+    },
+  } as unknown as Storage;
+}
+
 export function renderApp(storage: Storage | null = localStorage) {
   const store = createStore(storage);
   const view = render(
