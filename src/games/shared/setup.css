@@ -1,0 +1,296 @@
+.setup-screen {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  justify-content: safe center;
+  gap: 12px;
+  padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+}
+
+.child-view > .storage-warning ~ .setup-screen {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+.setup-screen > .screen-header {
+  flex: none;
+}
+
+.setup-body,
+.setup-players {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+}
+
+.setup-body {
+  width: min(100%, 640px);
+}
+
+.setup-players {
+  width: 100%;
+}
+
+.seat-table {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seat-place {
+  --pawn-size: 60px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px dashed #fff9;
+  border-radius: 50%;
+}
+
+.seat-place[data-taken] {
+  border-style: solid;
+  border-color: transparent;
+  background: #fff3;
+}
+
+.seat-remove {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.seat-remove-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #141414;
+  border-radius: 50%;
+  background: #fff;
+  color: #141414;
+}
+
+.seat-remove-badge > .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.add-list {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 8px;
+  min-height: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.add-list > .child-button {
+  flex-direction: column;
+  gap: 2px;
+  width: 100px;
+  min-height: 88px;
+  padding: 4px;
+}
+
+.add-list .avatar {
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+}
+
+.add-name {
+  max-width: 100%;
+  font-size: 16px;
+  line-height: 1.15;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.robot-face[data-hopping] {
+  animation: robot-hop 0.5s ease-in-out;
+}
+
+@keyframes robot-hop {
+  40% {
+    transform: translateY(-10px) rotate(-10deg);
+  }
+
+  70% {
+    transform: rotate(8deg);
+  }
+}
+
+.setup-screen [aria-pressed='true'] {
+  background: #ffe27a;
+  box-shadow: 0 0 0 4px #fff;
+  color: #141414;
+}
+
+.setup-game {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.board-choice {
+  display: flex;
+  gap: 10px;
+}
+
+.board-choice > .child-button {
+  width: 96px;
+  height: 96px;
+  padding: 6px;
+}
+
+.start-button {
+  width: 176px;
+  height: 72px;
+}
+
+.start-button > .icon {
+  width: 44px;
+  height: 44px;
+  fill: currentcolor;
+}
+
+.resume-screen {
+  --viewport-height: 100vh;
+  justify-content: safe center;
+}
+
+@supports (height: 100dvh) {
+  .resume-screen {
+    --viewport-height: 100dvh;
+  }
+}
+
+.resume-choices {
+  --picture-size: max(140px, min(260px, 100vw - 112px, (var(--viewport-height) - 260px) / 2));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.resume-picture {
+  gap: 8px;
+  height: var(--picture-size);
+  padding: 8px;
+}
+
+.resume-picture > .snakes-board {
+  flex: none;
+  width: calc(var(--picture-size) - 22px);
+}
+
+.resume-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: 3px solid #141414;
+  border-radius: 50%;
+  background: #ffd23f;
+  color: #141414;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .setup-screen {
+    gap: 8px;
+    padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
+  }
+
+  .setup-body {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 16px;
+    width: min(100%, 800px);
+  }
+
+  .setup-players {
+    flex: 1 1 0;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .seat-place,
+  .seat-remove {
+    width: 64px;
+    height: 64px;
+  }
+
+  .seat-place {
+    --pawn-size: 54px;
+  }
+
+  .add-list > .child-button {
+    width: 88px;
+    min-height: 80px;
+  }
+
+  .add-name {
+    font-size: 14px;
+  }
+
+  .add-list .avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .setup-game {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .board-choice {
+    gap: 8px;
+  }
+
+  .board-choice > .child-button {
+    width: 80px;
+    height: 80px;
+  }
+
+  .resume-screen {
+    gap: 8px;
+    padding-block: 8px;
+  }
+
+  .resume-choices {
+    --picture-size: max(140px, min(300px, 50vw - 100px, var(--viewport-height) - 180px));
+    flex-direction: row;
+    gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-face[data-hopping] {
+    animation: none;
+  }
+}

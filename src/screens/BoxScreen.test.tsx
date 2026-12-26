@@ -13,7 +13,7 @@ describe('BoxScreen', () => {
   });
 
   it('shows six slots with the die first', () => {
-    const { container } = renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} />);
+    const { container } = renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} onPlay={vi.fn()} />);
     const slots = [...container.querySelectorAll('.slot')];
 
     expect(slots).toHaveLength(6);
@@ -24,7 +24,7 @@ describe('BoxScreen', () => {
 
   it('applies the box style to the whole screen, with frame and background on the box', () => {
     const { container } = renderWithStore(
-      <BoxScreen profile={{ ...profile, frame: 'rope', background: 'night' }} onLeave={vi.fn()} />,
+      <BoxScreen profile={{ ...profile, frame: 'rope', background: 'night' }} onLeave={vi.fn()} onPlay={vi.fn()} />,
     );
 
     expect(container.querySelector('main')?.dataset.boxStyle).toBe('cardboard');
@@ -53,7 +53,7 @@ describe('BoxScreen', () => {
   it('leaves only once on a double tap of the avatar', () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     const onLeave = vi.fn();
-    renderWithStore(<BoxScreen profile={profile} onLeave={onLeave} />);
+    renderWithStore(<BoxScreen profile={profile} onLeave={onLeave} onPlay={vi.fn()} />);
     now.mockReturnValue(1000);
     const avatar = screen.getByRole('button', { name: TEXT.leaveBox });
 
@@ -63,9 +63,23 @@ describe('BoxScreen', () => {
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
+  it('offers snakes and ladders, but not to a tap left over from the previous screen', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    const onPlay = vi.fn();
+    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} onPlay={onPlay} />);
+    const game = screen.getByRole('button', { name: TEXT.snakesName });
+
+    await fireEvent.click(game);
+    expect(onPlay).not.toHaveBeenCalled();
+    now.mockReturnValue(1000);
+    await fireEvent.click(game);
+
+    expect(onPlay).toHaveBeenCalledWith('snakes');
+  });
+
   it('plays the animation of a touched item again at every touch', async () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
-    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} />);
+    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} onPlay={vi.fn()} />);
     now.mockReturnValue(1000);
     const die = screen.getByRole('button', { name: ITEM_NAMES.die });
     const artwork = () => die.querySelector('.artwork');
@@ -82,7 +96,7 @@ describe('BoxScreen', () => {
 
   it('ignores the second tap of a double tap made on the previous screen', async () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
-    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} />);
+    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} onPlay={vi.fn()} />);
     const die = screen.getByRole('button', { name: ITEM_NAMES.die });
 
     now.mockReturnValue(120);

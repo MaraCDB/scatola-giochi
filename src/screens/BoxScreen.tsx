@@ -1,8 +1,10 @@
 import { useRef, useState } from 'preact/hooks';
 import { ITEM_NAMES, TEXT } from '../content/text.it';
-import type { ItemId, Profile } from '../data/model';
+import type { GameId, ItemId, Profile } from '../data/model';
+import { SnakesBoard } from '../games/snakes/SnakesBoard';
 import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
+import { ChildButton } from '../ui/ChildButton';
 import { Icon } from '../ui/Icon';
 import { MuteButton } from '../ui/MuteButton';
 import { useTapSettle } from '../ui/useTapSettle';
@@ -30,11 +32,13 @@ function FilledSlot({ itemId, isLeftoverTap }: { itemId: ItemId; isLeftoverTap()
   );
 }
 
+type BoxScreenProps = { profile: Profile; onLeave(): void; onPlay(game: GameId): void };
+
 /**
  * The child's box, the home screen of a profile. Its items play a short animation and cannot be moved here.
  * The avatar leaves the box: `onLeave` is called at most once.
  */
-export function BoxScreen({ profile, onLeave }: { profile: Profile; onLeave(): void }) {
+export function BoxScreen({ profile, onLeave, onPlay }: BoxScreenProps) {
   const focusTarget = useViewFocus(profile.id);
   const isLeftoverTap = useTapSettle(profile.id);
   const hasLeft = useRef(false);
@@ -43,6 +47,10 @@ export function BoxScreen({ profile, onLeave }: { profile: Profile; onLeave(): v
     if (hasLeft.current || isLeftoverTap()) return;
     hasLeft.current = true;
     onLeave();
+  }
+
+  function play(game: GameId) {
+    if (!isLeftoverTap()) onPlay(game);
   }
 
   return (
@@ -72,6 +80,11 @@ export function BoxScreen({ profile, onLeave }: { profile: Profile; onLeave(): v
               </div>
             ),
           )}
+        </div>
+        <div class="box-games">
+          <ChildButton class="game-button" label={TEXT.snakesName} onPress={() => play('snakes')}>
+            <SnakesBoard size="small" />
+          </ChildButton>
         </div>
       </BoxFrame>
     </main>

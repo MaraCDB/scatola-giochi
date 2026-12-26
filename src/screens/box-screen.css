@@ -5,13 +5,15 @@
   --slot-gap: 10px;
   --header-height: 80px;
   --header-width: 0px;
+  --actions-height: 76px;
+  --actions-width: 0px;
   --slot-size: clamp(
     64px,
     min(
-      (100vw - 48px - 2 * var(--frame-padding) - 2 * var(--inside-padding) - 2 * var(--slot-gap) - var(--header-width)) /
-        3,
+      (100vw - 48px - 2 * var(--frame-padding) - 2 * var(--inside-padding) - 2 * var(--slot-gap) - var(--header-width) -
+        var(--actions-width)) / 3,
       (var(--viewport-height) - 48px - 2 * var(--frame-padding) - 2 * var(--inside-padding) - var(--slot-gap) -
-        var(--header-height)) / 2
+        var(--header-height) - var(--actions-height)) / 2
     ),
     200px
   );
@@ -104,6 +106,22 @@
   aspect-ratio: auto;
 }
 
+.box-games {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.game-button {
+  width: 144px;
+  height: 64px;
+  padding: 3px;
+}
+
+.game-button > .snakes-board {
+  width: 52px;
+}
+
 .slot-button {
   padding: 0;
   font: inherit;
@@ -145,6 +163,21 @@
   .box-screen {
     --header-height: 0px;
     --header-width: 132px;
+    --actions-height: 0px;
+    --actions-width: 92px;
+  }
+
+  .box-screen .box-games {
+    margin: 0;
+  }
+
+  .box-screen .game-button {
+    width: 80px;
+    height: 80px;
+  }
+
+  .box-screen .game-button > .snakes-board {
+    width: 68px;
   }
 
   .box-screen .box-inside {

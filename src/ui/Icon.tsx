@@ -4,6 +4,10 @@ const PATHS = {
   check: 'M5 13l5 5 9-11',
   soundOn: 'M3 9.5v5h4l5 4.5V5L7 9.5ZM16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
   soundOff: 'M3 9.5v5h4l5 4.5V5L7 9.5ZM16 9.5l5 5M21 9.5l-5 5',
+  play: 'M8 5l11 7-11 7Z',
+  close: 'M6 6l12 12M18 6L6 18',
+  guest: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM3 20c0-4 2.5-6 6-6s6 2 6 6M18 7v6M15 10h6',
+  robot: 'M6 9h12v10H6ZM12 9V5M9.5 13v.5M14.5 13v.5M10 16h4M3 12v4M21 12v4',
 } as const;
 
 export type IconName = keyof typeof PATHS;

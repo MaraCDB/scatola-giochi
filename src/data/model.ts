@@ -34,6 +34,7 @@ export interface AppData { version: 1; profiles: Profile[]; settings: { muted: b
 
 export const CURRENT_VERSION: AppData['version'] = 1;
 export const MAX_PROFILES = 6;
+export const MAX_SEATS = 4;
 export const SLOT_COUNT = 6;
 export const MAX_NAME_LENGTH = 20;
 export const DEFAULT_VOLUME = 0.7;

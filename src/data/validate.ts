@@ -8,6 +8,7 @@ import {
   ITEM_IDS,
   MAX_NAME_LENGTH,
   MAX_PROFILES,
+  MAX_SEATS,
   MEMORY_CARD_COUNTS,
   SLOT_COUNT,
   SNAKES_CELL_COUNTS,
@@ -25,7 +26,6 @@ type RawRecord = Record<string, unknown>;
 
 const VERSION_STEPS: readonly ((document: RawRecord) => RawRecord)[] = [];
 
-const MAX_SEATS = 4;
 const MIN_SNAKES_SEATS = 2;
 const MIN_MEMORY_SEATS = 1;
 const MAX_FACE_UP_CARDS = 2;

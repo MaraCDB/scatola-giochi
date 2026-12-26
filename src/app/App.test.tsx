@@ -6,7 +6,8 @@ import { AVATAR_NAMES, PREVIEW_TEXT, SOUND_PREVIEW_TEXT, STYLE_NAMES, TEXT } fro
 import type { AppData } from '../data/model';
 import { DATA_KEY } from '../data/storage';
 import { makeFakeAudio } from '../test/fake-audio';
-import { makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
+import { createSnakes } from '../games/snakes/rules';
+import { createTapper, makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
 
 const mute = (data: AppData): AppData => ({ ...data, settings: { ...data.settings, muted: true } });
 
@@ -161,5 +162,82 @@ describe('App', () => {
     renderApp();
 
     expect(await screen.findByRole('heading', { name: PREVIEW_TEXT.title }, { timeout: 5000 })).toBeDefined();
+  });
+});
+
+describe('the way into a game', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+    localStorage.clear();
+  });
+
+  async function openBox(savedSnakes: ReturnType<typeof createSnakes> | null = null) {
+    const [anna] = makeProfiles('Anna');
+    saveData({ profiles: [{ ...anna, savedGames: { snakes: savedSnakes, memory: null } }] });
+    const tap = createTapper();
+    renderApp();
+    await tap('Anna');
+    return { tap, anna };
+  }
+
+  const screenName = () => window.history.state.screen.name;
+
+  it('saves and navigates once on a double tap of start', async () => {
+    const { tap } = await openBox();
+    await tap(TEXT.snakesName);
+    const save = vi.spyOn(Storage.prototype, 'setItem');
+    const replace = vi.spyOn(window.history, 'replaceState');
+    await tap(TEXT.addGuest);
+    const start = screen.getByRole('button', { name: TEXT.startGame });
+    save.mockClear();
+
+    await act(() => {
+      start.click();
+      start.click();
+    });
+
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(screenName()).toBe('play');
+  });
+
+  it('goes back to the box from a started game, where the avatar still works', async () => {
+    const { tap } = await openBox();
+    await tap(TEXT.snakesName);
+    await tap(TEXT.startGame);
+
+    await tap(TEXT.leaveBox);
+    await vi.waitFor(() => expect(screenName()).toBe('box'));
+    await tap(TEXT.leaveBox);
+
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Anna' })).toBeDefined());
+  });
+
+  it('resumes the saved game without changing it', async () => {
+    const [player] = makeProfiles('Anna');
+    const saved = createSnakes('medium', [
+      { kind: 'profile', profileId: player.id, avatar: 'cat' },
+      { kind: 'bot', avatar: 'cow' },
+    ]);
+    const { tap } = await openBox(saved);
+    await tap(TEXT.snakesName);
+
+    await tap(TEXT.resumeGame);
+
+    expect(screenName()).toBe('play');
+    expect(JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0].savedGames.snakes).toEqual(saved);
+    expect(screen.queryByRole('button', { name: TEXT.startGame })).toBeNull();
+  });
+
+  it('shows the setup on a play route without a saved game', async () => {
+    const { anna } = await openBox();
+
+    await act(() => {
+      window.history.replaceState({ screen: { name: 'play', game: 'snakes' }, profileId: anna.id }, '');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(screen.getByRole('button', { name: TEXT.startGame })).toBeDefined();
   });
 });

@@ -1,0 +1,64 @@
+.seat-pawn {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--pawn-size, 56px);
+  height: var(--pawn-size, 56px);
+}
+
+.seat-base {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.seat-pawn > .artwork {
+  position: absolute;
+  top: 18%;
+  left: 18%;
+  width: 64%;
+  height: 64%;
+}
+
+.seat-pawn[data-seat='2'] > .artwork {
+  top: 34%;
+  left: 23%;
+  width: 54%;
+  height: 54%;
+}
+
+.seat-robot {
+  position: absolute;
+  right: -8%;
+  bottom: -8%;
+  display: grid;
+  place-items: center;
+  width: 46%;
+  height: 46%;
+  border: 2px solid #141414;
+  border-radius: 50%;
+  background: #fff;
+  color: #141414;
+}
+
+.seat-robot > .icon {
+  width: 80%;
+  height: 80%;
+}
+
+.seat-pawn[data-active] {
+  transform: scale(1.25);
+  animation: pawn-hop 0.9s ease-in-out infinite;
+}
+
+@keyframes pawn-hop {
+  50% {
+    transform: scale(1.25) translateY(-14%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat-pawn[data-active] {
+    animation: none;
+  }
+}
