@@ -65,21 +65,39 @@ describe('guarded writes of a saved game', () => {
     return createStore(localStorage);
   }
 
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   it('writes a turn over the state being played, compared by value', () => {
     const store = storeHolding(oldGame);
     const { winner, turn, positions, seats, size } = oldGame;
 
-    expect(saveTurn(store, anna.id, 'snakes', { winner, turn, positions, seats, size }, nextTurn, false)).toBeNull();
+    expect(saveTurn(store, anna.id, 'snakes', { winner, turn, positions, seats, size }, nextTurn)).toBeNull();
     expect(readSavedSnakes(0)).toEqual(nextTurn);
   });
 
-  it('removes the saved game with the last turn', () => {
+  it('removes the saved game and gives its stars with the last turn, in one write', () => {
     const store = storeHolding(oldGame);
+    const write = vi.spyOn(Storage.prototype, 'setItem');
 
-    expect(saveTurn(store, anna.id, 'snakes', oldGame, nextTurn, true)).toBeNull();
+    expect(saveTurn(store, anna.id, 'snakes', oldGame, { ...nextTurn, winner: 0 })).toBeNull();
+
+    expect(write).toHaveBeenCalledTimes(1);
     expect(readSavedSnakes(0)).toBeNull();
+    expect(store.get().profiles.map((profile) => profile.stars)).toEqual([4, 0]);
+  });
+
+  it('gives no stars twice to a tab still showing the game before its last turn', () => {
+    const store = storeHolding(oldGame);
+    const oldTab = createStore(localStorage);
+    const lastTurn = { ...nextTurn, winner: 0 };
+    saveTurn(store, anna.id, 'snakes', oldGame, lastTurn);
+
+    expect(saveTurn(oldTab, anna.id, 'snakes', oldGame, lastTurn)).toEqual({ saved: null });
+
+    expect(oldTab.get().profiles[0].stars).toBe(4);
   });
 
   it.each([
@@ -88,14 +106,14 @@ describe('guarded writes of a saved game', () => {
   ])('refuses a turn over %s and gives back what is saved', (_, saved) => {
     const store = storeHolding(saved);
 
-    expect(saveTurn(store, anna.id, 'snakes', oldGame, nextTurn, false)).toEqual({ saved });
+    expect(saveTurn(store, anna.id, 'snakes', oldGame, nextTurn)).toEqual({ saved });
     expect(readSavedSnakes(0)).toEqual(saved);
   });
 
   it('refuses a turn of an owner who is gone', () => {
     const store = storeHolding(oldGame);
 
-    expect(saveTurn(store, 'nobody', 'snakes', oldGame, nextTurn, false)).toEqual({ saved: null });
+    expect(saveTurn(store, 'nobody', 'snakes', oldGame, nextTurn)).toEqual({ saved: null });
     expect(readSavedSnakes(0)).toEqual(oldGame);
   });
 

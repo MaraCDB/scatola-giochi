@@ -53,6 +53,20 @@
   height: 100%;
 }
 
+.won-stars {
+  display: flex;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #141414;
+}
+
+.won-stars > .icon {
+  fill: #ffc61a;
+  stroke-width: 2;
+}
+
 .final-choices {
   display: flex;
   gap: 16px;
@@ -75,9 +89,29 @@
   }
 }
 
-@media (orientation: landscape) and (max-height: 600px) {
+@media (orientation: portrait) and (max-height: 740px) {
   .game-over {
     gap: 16px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .game-over {
+    gap: 8px;
+  }
+
+  .final-row {
+    padding-block: 4px;
+  }
+
+  .crown-place {
+    width: 40px;
+    height: 40px;
+  }
+
+  .won-stars > .icon {
+    width: 24px;
+    height: 24px;
   }
 
   .final-choices > .child-button {

@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { makeProfiles } from '../test/render-app';
+import { unlocked } from './unlocks';
+
+const [anna] = makeProfiles('Anna');
+const LEVEL_TOTALS = [0, 2, 6, 12, 20, 30, 40, 50, 60, 70, 80, 90];
+const atLevel = (level: number) => ({ ...anna, stars: LEVEL_TOTALS[level - 1] });
+
+describe('unlocked', () => {
+  it('starts with the first prizes only', () => {
+    expect(unlocked(anna)).toEqual({
+      items: ['die'],
+      avatars: ['cat', 'cow'],
+      frames: ['plain'],
+      backgrounds: ['plain'],
+      boxStyles: ['cardboard'],
+      sheets: [],
+      sizes: { snakes: ['small'], memory: ['small'] },
+    });
+  });
+
+  it('opens the prizes of each level', () => {
+    expect(unlocked({ ...atLevel(2), stars: 5 }).items).toEqual(['die', 'cat']);
+    expect(unlocked(atLevel(3)).sizes).toEqual({ snakes: ['small'], memory: ['small', 'medium'] });
+    expect(unlocked(atLevel(4)).backgrounds).toEqual(['plain', 'meadow']);
+    expect(unlocked(atLevel(5)).sizes.snakes).toEqual(['small', 'medium']);
+    expect(unlocked(atLevel(8)).frames).toEqual(['plain', 'rope', 'dots']);
+    expect(unlocked({ ...atLevel(12), secondStyle: 'tin' })).toEqual({
+      items: ['die', 'cat', 'yarn', 'cow', 'dragon', 'crown', 'rocket', 'fish', 'car', 'hen', 'castle', 'rainbow'],
+      avatars: ['cat', 'cow', 'dragon', 'rabbit'],
+      frames: ['plain', 'rope', 'dots'],
+      backgrounds: ['plain', 'meadow', 'night'],
+      boxStyles: ['cardboard', 'tin', 'print'],
+      sheets: ['coloring-1', 'recipe-1', 'craft-1', 'together-1', 'coloring-2', 'recipe-2', 'craft-2', 'together-2'],
+      sizes: { snakes: ['small', 'medium', 'large'], memory: ['small', 'medium', 'large'] },
+    });
+  });
+
+  it('holds the third box until the second is chosen', () => {
+    expect(unlocked(atLevel(11)).boxStyles).toEqual(['cardboard']);
+    expect(unlocked({ ...atLevel(10), secondStyle: 'print' }).boxStyles).toEqual(['cardboard', 'print']);
+    expect(unlocked({ ...atLevel(11), secondStyle: 'print' }).boxStyles).toEqual(['cardboard', 'print', 'tin']);
+  });
+});

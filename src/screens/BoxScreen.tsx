@@ -7,6 +7,7 @@ import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
 import { ChildButton } from '../ui/ChildButton';
 import { Icon } from '../ui/Icon';
+import { LevelHeader } from '../ui/LevelHeader';
 import { MuteButton } from '../ui/MuteButton';
 import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
@@ -68,9 +69,12 @@ export function BoxScreen({ profile, onLeave, onPlay }: BoxScreenProps) {
               <Icon name="back" />
             </span>
           </button>
-          <h1 ref={focusTarget} class="box-title" tabIndex={-1}>
-            {profile.name}
-          </h1>
+          <div class="box-identity">
+            <h1 ref={focusTarget} class="box-title" tabIndex={-1}>
+              {profile.name}
+            </h1>
+            <LevelHeader stars={profile.stars} />
+          </div>
           <MuteButton isLeftoverTap={isLeftoverTap} />
         </header>
         <div class="box-slots">

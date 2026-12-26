@@ -9,6 +9,11 @@ function renderSetup(...siblingNames: string[]) {
   return renderFamily(makeProfiles('Anna', ...siblingNames));
 }
 
+function renderGrownUp() {
+  const [anna] = makeProfiles('Anna');
+  return renderFamily([{ ...anna, stars: 100 }]);
+}
+
 function renderFamily([owner, ...siblings]: Profile[]) {
   const onStart = vi.fn();
   const onBack = vi.fn();
@@ -35,7 +40,7 @@ describe('SetupScreen', () => {
   });
 
   it('seats the owner with the robot, with the small board chosen', () => {
-    renderSetup();
+    renderGrownUp();
 
     expect(seatedNames()).toEqual(['Anna', TEXT.robot]);
     expect(button(TEXT.robot).getAttribute('aria-pressed')).toBe('true');
@@ -159,8 +164,25 @@ describe('SetupScreen', () => {
     expect(document.activeElement).toBe(button(TEXT.addGuest));
   });
 
+  it('locks the sizes the owner has not reached', async () => {
+    const [owner, bruno] = makeProfiles('Anna', 'Bruno');
+    const { tap, onStart } = renderFamily([owner, { ...bruno, stars: 100 }]);
+    const locked = [TEXT.boardSizes.medium, TEXT.boardSizes.large].map(TEXT.lockedSize);
+    await tap('Bruno');
+
+    for (const name of locked) await tap(name);
+
+    expect(locked.map((name) => button(name).getAttribute('aria-disabled'))).toEqual(['true', 'true']);
+    expect(locked.map((name) => button(name).disabled)).toEqual([false, false]);
+    expect(locked.map((name) => button(name).querySelector('.size-lock'))).not.toContain(null);
+    expect(button(TEXT.boardSizes.small).getAttribute('aria-pressed')).toBe('true');
+    await tap(TEXT.startGame);
+    expect(onStart.mock.calls[0][1]).toBe('small');
+  });
+
   it('starts with the seats and the chosen board', async () => {
-    const { tap, onStart } = renderSetup('Bruno');
+    const [anna, bruno] = makeProfiles('Anna', 'Bruno');
+    const { tap, onStart } = renderFamily([{ ...anna, stars: 20 }, bruno]);
     await tap('Bruno');
     await tap(TEXT.boardSizes.medium);
 
@@ -189,7 +211,7 @@ describe('SetupScreen', () => {
   });
 
   it('ignores the taps left over from the previous screen', async () => {
-    const { onStart, onBack } = renderSetup();
+    const { onStart, onBack } = renderGrownUp();
 
     for (const name of [TEXT.addGuest, TEXT.boardSizes.large, TEXT.startGame, TEXT.back]) await fireEvent.click(button(name));
 

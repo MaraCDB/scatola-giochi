@@ -6,12 +6,13 @@ import { Icon } from '../../ui/Icon';
 import { SeatPawn } from './SeatPawn';
 import './game.css';
 
-type GameOverProps = { seats: Seat[]; winners: number[]; onReplay(): void; onLeave(): void };
+type GameOverProps = { seats: Seat[]; winners: number[]; stars: number; onReplay(): void; onLeave(): void };
 
 /**
- * End of a game: every player at the same size, a crown on the winners, and the pictures to play again or go home.
+ * End of a game: every player at the same size, a crown on the winners, the stars won, the same for everyone, and the
+ * pictures to play again or go home.
  */
-export function GameOver({ seats, winners, onReplay, onLeave }: GameOverProps) {
+export function GameOver({ seats, winners, stars, onReplay, onLeave }: GameOverProps) {
   return (
     <div class="game-over">
       <ul class="final-row" aria-hidden="true">
@@ -22,6 +23,11 @@ export function GameOver({ seats, winners, onReplay, onLeave }: GameOverProps) {
           </li>
         ))}
       </ul>
+      <div class="won-stars" role="img" aria-label={TEXT.starsWon(stars)}>
+        {Array.from({ length: stars }, (_, index) => (
+          <Icon key={index} name="star" />
+        ))}
+      </div>
       <div class="final-choices">
         <ChildButton label={TEXT.playAgain} onPress={onReplay}>
           <Icon name="replay" />

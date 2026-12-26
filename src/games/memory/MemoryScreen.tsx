@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
+import { GAME_STARS } from '../../content/rewards';
 import { ITEM_NAMES, TEXT } from '../../content/text.it';
 import type { BoxStyle, MemoryState } from '../../data/model';
 import { useStore } from '../../data/store-context';
@@ -64,7 +65,7 @@ export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   }
 
   function write(next: MemoryState): boolean {
-    const conflict = saveTurn(store, ownerId, 'memory', game, next, isMemoryFinished(next));
+    const conflict = saveTurn(store, ownerId, 'memory', game, next);
     if (conflict) takeOver(conflict);
     else setGame(next);
     return !conflict;
@@ -92,7 +93,8 @@ export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   function endGame() {
     const winners = memoryWinners(game).map((seat) => nameOf(seat));
     playSound('applause');
-    setMessage(winners.length === 1 ? TEXT.winnerNews(winners[0]) : TEXT.tieNews(winners));
+    const winnerNews = winners.length === 1 ? TEXT.winnerNews(winners[0]) : TEXT.tieNews(winners);
+    setMessage(`${winnerNews} ${TEXT.starsWon(GAME_STARS.memory[game.size])}`);
     setIsOver(true);
   }
 
@@ -133,7 +135,13 @@ export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
       hasHome={view === 'play'}
     >
       {isOver ? (
-        <GameOver seats={game.seats} winners={memoryWinners(game)} onReplay={replay} onLeave={leave} />
+        <GameOver
+          seats={game.seats}
+          winners={memoryWinners(game)}
+          stars={GAME_STARS.memory[game.size]}
+          onReplay={replay}
+          onLeave={leave}
+        />
       ) : (
         <>
           <div class="game-board-area">

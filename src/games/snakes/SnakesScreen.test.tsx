@@ -235,7 +235,9 @@ describe('SnakesScreen', () => {
 
     const crowned = [...document.querySelectorAll('.final-row > li')].map((seat) => seat.hasAttribute('data-winner'));
     expect(crowned).toEqual([true, false]);
-    expect(announcement()).toContain(TEXT.winnerNews('Anna'));
+    expect(announcement()).toContain(`${TEXT.winnerNews('Anna')} ${TEXT.starsWon(2)}`);
+    expect(screen.getByRole('img', { name: TEXT.starsWon(2) }).querySelectorAll('.icon')).toHaveLength(2);
+    expect(JSON.parse(localStorage.getItem(DATA_KEY)!).profiles[0].stars).toBe(2);
     expect(played()).toEqual(['die', 'step', 'applause']);
     expect(screen.getAllByRole('button', { name: TEXT.backToBox })).toHaveLength(1);
   });
@@ -256,7 +258,7 @@ describe('SnakesScreen', () => {
     await wait(1000);
 
     expect(screen.getByRole('button', { name: TEXT.playAgain })).toBeDefined();
-    expect(announcement()).toBe(TEXT.winnerNews(TEXT.guest));
+    expect(announcement()).toBe(`${TEXT.winnerNews(TEXT.guest)} ${TEXT.starsWon(2)}`);
     expect(played()).toEqual([]);
   });
 

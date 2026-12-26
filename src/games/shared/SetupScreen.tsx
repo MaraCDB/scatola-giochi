@@ -9,6 +9,7 @@ import {
   type Profile,
   type Seat,
 } from '../../data/model';
+import { unlocked } from '../../progress/unlocks';
 import { Artwork } from '../../ui/Artwork';
 import { ChildButton } from '../../ui/ChildButton';
 import { Icon } from '../../ui/Icon';
@@ -42,6 +43,7 @@ export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScr
   const hasStarted = useRef(false);
   const addGuestButton = useRef<HTMLButtonElement>(null);
   const { title, sizeLabels, sizePicture } = GAMES[game];
+  const openSizes = unlocked(owner).sizes[game];
 
   const chosen = chosenIds.flatMap((id) => siblings.find((sibling) => sibling.id === id) ?? []);
   const seats = buildSeats(game, owner, chosen, guestAvatars, isBotAsked);
@@ -162,16 +164,25 @@ export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScr
         </div>
         <div class="setup-game">
           <div class="board-choice">
-            {GAME_SIZES.map((option) => (
-              <ChildButton
-                key={option}
-                label={sizeLabels[option]}
-                pressed={option === size}
-                onPress={tap(() => setSize(option))}
-              >
-                {sizePicture(option)}
-              </ChildButton>
-            ))}
+            {GAME_SIZES.map((option) => {
+              const isLocked = !openSizes.includes(option);
+              return (
+                <ChildButton
+                  key={option}
+                  label={isLocked ? TEXT.lockedSize(sizeLabels[option]) : sizeLabels[option]}
+                  pressed={option === size}
+                  unavailable={isLocked}
+                  onPress={tap(() => setSize(option))}
+                >
+                  {sizePicture(option)}
+                  {isLocked && (
+                    <span class="size-lock">
+                      <Icon name="lock" />
+                    </span>
+                  )}
+                </ChildButton>
+              );
+            })}
           </div>
           <ChildButton class="start-button" label={TEXT.startGame} onPress={tap(start)}>
             <Icon name="play" />

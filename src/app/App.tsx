@@ -12,6 +12,8 @@ import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
 import { ProfilePicker } from '../screens/ProfilePicker';
 import { StorageWarning } from '../screens/StorageWarning';
+import { finishGame } from '../progress/finish-game';
+import { withDevStars } from './dev-stars';
 import { requestFullscreen } from './device';
 import { createRouter, type Route, type Router } from './router';
 import '../screens/screens.css';
@@ -78,6 +80,7 @@ function Screens() {
   const [router] = useState(() => createRouter(window.history, window));
   const { screen, profileId } = useRoute(router);
   const isAppStart = useRef(true);
+  const starredIds = useRef(new Set<string>());
 
   useLayoutEffect(() => {
     isAppStart.current = false;
@@ -97,6 +100,14 @@ function Screens() {
   }
 
   function openBox(id: string, isReplacing = false) {
+    store.update((data) => {
+      let opened = finishGame(finishGame(data, id, 'snakes'), id, 'memory');
+      if (import.meta.env.DEV && !starredIds.current.has(id)) {
+        starredIds.current.add(id);
+        opened = withDevStars(opened, id, window.location.search);
+      }
+      return opened;
+    });
     sound.play('open');
     void requestFullscreen(document);
     router.go({ name: 'box' }, { profileId: id, replace: isReplacing });
@@ -174,7 +185,8 @@ function Screens() {
 
 /**
  * Root component of the application, to be rendered inside a `StoreContext` provider. Without a `SoundContext`
- * provider it is silent. In development, `?preview=styles` and `?preview=sounds` show the previews.
+ * provider it is silent. In development, `?preview=styles` and `?preview=sounds` show the previews and `?stars=NN` sets
+ * the stars of a profile.
  */
 export function App() {
   useSoundUnlock(useSound());

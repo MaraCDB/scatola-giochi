@@ -1,0 +1,59 @@
+.level-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.level-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 4px;
+  border: 3px solid #141414;
+  border-radius: 6px 6px 16px 16px;
+  background: #1f5fd0;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.level-stars {
+  --star-size: min(
+    26px,
+    max(var(--star-base, 14px), 32px / var(--rows)),
+    max(13px, (var(--star-room, 100px) - (var(--columns) - 1) * 1px) / var(--columns))
+  );
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--star-size));
+  column-gap: 1px;
+}
+
+.level-star {
+  display: block;
+  width: var(--star-size);
+  height: var(--star-size);
+  color: #141414;
+  fill: #fff;
+}
+
+.level-star[data-filled] {
+  fill: #ffc61a;
+}
+
+.level-star > .icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: inherit;
+  stroke-width: 2.4;
+}
+
+.level-star:not([data-filled]) > .icon {
+  opacity: 0.6;
+  transform: scale(0.7);
+}

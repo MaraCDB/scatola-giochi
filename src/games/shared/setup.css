@@ -161,9 +161,47 @@
 }
 
 .board-choice > .child-button {
+  position: relative;
   width: 96px;
   height: 96px;
   padding: 6px;
+}
+
+.board-choice .memory-picture {
+  --card-side: 18px;
+  width: calc(var(--columns) * (var(--card-side) + 2px) - 2px);
+}
+
+.board-choice > .child-button[aria-disabled='true'] {
+  border-color: color-mix(in srgb, currentcolor 45%, transparent);
+  opacity: 1;
+}
+
+.board-choice > .child-button[aria-disabled='true'] > :not(.size-lock) {
+  opacity: 0.4;
+}
+
+.board-choice > .child-button[aria-disabled='true'] > .size-lock {
+  opacity: 1;
+}
+
+.size-lock {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #141414;
+  color: #ffd23f;
+}
+
+.size-lock > .icon {
+  width: 26px;
+  height: 26px;
 }
 
 .start-button {
@@ -236,6 +274,7 @@
     align-self: stretch;
     justify-content: flex-start;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scroll-padding-inline: 6px;
   }
 
@@ -347,7 +386,17 @@
   }
 
   .board-choice .memory-picture {
-    --side: 62px;
+    --card-side: 14px;
+  }
+
+  .size-lock {
+    width: 34px;
+    height: 34px;
+  }
+
+  .size-lock > .icon {
+    width: 22px;
+    height: 22px;
   }
 
   .resume-screen {

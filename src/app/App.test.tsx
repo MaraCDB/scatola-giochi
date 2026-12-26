@@ -253,6 +253,37 @@ describe('the way into a game', () => {
     expect(screenName()).toBe('play');
   });
 
+  it('closes a finished game found on opening the box and shows its stars', async () => {
+    const [anna] = makeProfiles('Anna');
+    const saved = createSnakes('small', [
+      { kind: 'profile', profileId: anna.id, avatar: 'cat' },
+      { kind: 'bot', avatar: 'cow' },
+    ]);
+    saveData({ profiles: [{ ...anna, savedGames: { snakes: { ...saved, winner: 0 }, memory: null } }] });
+    const tap = createTapper();
+    renderApp();
+
+    await tap('Anna');
+
+    expect(screen.getByRole('img', { name: TEXT.levelStatus(2, 0, 4) })).toBeDefined();
+    expect(JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0].savedGames.snakes).toBeNull();
+  });
+
+  it('sets the stars of the address once, when the box is first opened', async () => {
+    window.history.replaceState(null, '', '/?stars=30');
+    const { tap } = await openBox();
+    expect(screen.getByRole('img', { name: TEXT.levelStatus(6, 0, 10) })).toBeDefined();
+    const stored = JSON.parse(localStorage.getItem(DATA_KEY) as string);
+    stored.profiles[0].stars = 33;
+    localStorage.setItem(DATA_KEY, JSON.stringify(stored));
+
+    await tap(TEXT.leaveBox);
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Anna' })).toBeDefined());
+    await tap('Anna');
+
+    expect(screen.getByRole('img', { name: TEXT.levelStatus(6, 3, 10) })).toBeDefined();
+  });
+
   it('shows the setup on a play route without a saved game', async () => {
     const { anna } = await openBox();
 

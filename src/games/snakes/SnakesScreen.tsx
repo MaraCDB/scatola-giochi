@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
+import { GAME_STARS } from '../../content/rewards';
 import { TEXT } from '../../content/text.it';
 import type { BoxStyle, SnakesState } from '../../data/model';
 import { useStore } from '../../data/store-context';
@@ -94,7 +95,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   function stateNews(state: SnakesState): string {
     return state.winner === null
       ? TEXT.nextPlayer(nameOf(state.turn, state))
-      : TEXT.winnerNews(nameOf(state.winner, state));
+      : `${TEXT.winnerNews(nameOf(state.winner, state))} ${TEXT.starsWon(GAME_STARS.snakes[state.size])}`;
   }
 
   function show(state: SnakesState) {
@@ -154,7 +155,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
     if (isBusy.current || hasLeft.current || stage.name !== 'waiting') return;
     const value = rollDie(random);
     const { state: next, move } = playTurn(game, value);
-    const conflict = saveTurn(store, ownerId, 'snakes', game, next, next.winner !== null);
+    const conflict = saveTurn(store, ownerId, 'snakes', game, next);
     if (conflict) {
       takeOver(conflict);
       return;
@@ -213,6 +214,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
         <GameOver
           seats={game.seats}
           winners={game.winner === null ? [] : [game.winner]}
+          stars={GAME_STARS.snakes[game.size]}
           onReplay={replay}
           onLeave={leave}
         />
