@@ -7,7 +7,7 @@ import type { AppData } from '../data/model';
 import { DATA_KEY } from '../data/storage';
 import { makeFakeAudio } from '../test/fake-audio';
 import { createSnakes } from '../games/snakes/rules';
-import { createTapper, makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
+import { createTapper, makeProfiles, renderApp, saveData } from '../test/render-app';
 
 const mute = (data: AppData): AppData => ({ ...data, settings: { ...data.settings, muted: true } });
 
@@ -47,7 +47,16 @@ describe('App', () => {
   });
 
   it('shows the failed save in the box', async () => {
-    const { store, container } = await openBoxOfAnna(makeFullStorage());
+    let isFull = false;
+    const storage = {
+      getItem: (key: string) => localStorage.getItem(key),
+      setItem: (key: string, value: string) => {
+        if (isFull) throw new Error('full');
+        localStorage.setItem(key, value);
+      },
+    } as unknown as Storage;
+    const { store, container } = await openBoxOfAnna(storage);
+    isFull = true;
     const box = container.querySelector('main');
     const title = screen.getByRole('heading', { name: 'Anna' });
     expect(screen.queryByRole('alert')).toBeNull();
@@ -89,6 +98,8 @@ describe('App', () => {
     const muteButton = () => screen.getByRole('button', { name: TEXT.muteSound });
 
     expect(muteButton()).toBeDefined();
+    await press(TEXT.addProfile);
+    expect(muteButton()).toBeDefined();
     await fireEvent.input(screen.getByLabelText(TEXT.nameLabel), { target: { value: 'Anna' } });
     await press(TEXT.next);
     expect(muteButton()).toBeDefined();
@@ -100,7 +111,7 @@ describe('App', () => {
     expect(audio.played.map((buffer) => buffer.length)).toEqual([openLength]);
   });
 
-  it('obeys the saved mute and volume in the picker and in the box', async () => {
+  it('obeys the saved mute and volume on the lid and in the box', async () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     saveData({ profiles: makeProfiles('Anna'), settings: { muted: true, volume: 0.4 } });
     const { audio } = renderAppWithSound();

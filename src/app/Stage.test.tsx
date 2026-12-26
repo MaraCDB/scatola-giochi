@@ -95,7 +95,7 @@ describe('Stage', () => {
   it('holds every screen of the app', () => {
     const { container } = renderApp();
 
-    expect(container.querySelector('.stage-content > main')).not.toBeNull();
+    expect(container.querySelector('.stage-content > .child-view > main')).not.toBeNull();
   });
 
   it('never asks for fullscreen when a box opens', async () => {

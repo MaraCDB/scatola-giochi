@@ -45,6 +45,14 @@ export function addProfile(data: AppData, profile: Profile): AppData {
 }
 
 /**
+ * Style of the box while it is closed: the one of the last child who opened it, else of the first child, else tin.
+ */
+export function lidStyle({ profiles, lastProfileId }: AppData): BoxStyle {
+  const owner = profiles.find((profile) => profile.id === lastProfileId) ?? profiles.at(0);
+  return owner?.boxStyle ?? 'tin';
+}
+
+/**
  * Returns the data with one profile changed, or the same data when the id is unknown or the change keeps the profile.
  */
 export function updateProfile(data: AppData, id: string, change: (profile: Profile) => Profile): AppData {

@@ -34,6 +34,9 @@ describe('focus', () => {
     renderApp();
     expect(document.activeElement).toBe(document.body);
 
+    await press(TEXT.addProfile);
+    expect(document.activeElement).toBe(screen.getByLabelText(TEXT.nameLabel));
+
     await fireEvent.input(screen.getByLabelText(TEXT.nameLabel), { target: { value: 'Anna' } });
     await press(TEXT.next);
     expect(document.activeElement).toBe(heading(TEXT.chooseAvatar));
@@ -43,7 +46,7 @@ describe('focus', () => {
 
     await press(TEXT.back);
     await press(TEXT.back);
-    expect(document.activeElement).toBe(heading(TEXT.nameQuestion));
+    expect(document.activeElement).toBe(screen.getByLabelText(TEXT.nameLabel));
   });
 
   it('follows the screens, with the name field ready when a child is added', async () => {

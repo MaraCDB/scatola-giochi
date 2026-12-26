@@ -25,6 +25,13 @@
   --sw: 2.5;
   --obj-filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff)
     drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 3px #0006);
+  --lid: linear-gradient(#cda06c, #c1935f);
+  --lid-text: #3b2614;
+  --lid-edge: inset 0 0 0 2px #8d6336, 0 12px 0 #8d6336;
+}
+
+[data-box-style='cardboard'] :is(.lid-title, .lid-name) {
+  font-weight: 400;
 }
 
 [data-box-style='cardboard'] .box-title {

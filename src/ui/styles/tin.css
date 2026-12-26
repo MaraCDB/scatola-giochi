@@ -24,4 +24,15 @@
   --w: #fff;
   --sw: 2.5;
   --obj-filter: drop-shadow(0 3px 2px #0006);
+  --lid: linear-gradient(160deg, #cf3340, #b3202c 45%, #93161f);
+  --lid-text: #ffe9b8;
+  --lid-edge: inset 0 0 0 3px #e2b04a, inset 0 3px 8px #ffffff70, 0 12px 0 #7f141e;
+}
+
+[data-box-style='tin'] :is(.lid-title, .lid-name) {
+  font-weight: 800;
+}
+
+[data-box-style='tin'] .lid-title {
+  text-shadow: 0 3px 0 #6d0f18;
 }

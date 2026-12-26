@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/preact';
+import { act, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AVATAR_NAMES, STYLE_NAMES, TEXT } from '../content/text.it';
 import { MAX_NAME_LENGTH } from '../data/model';
@@ -10,6 +10,13 @@ let clock = 0;
 function press(name: string) {
   clock += 1000;
   return fireEvent.click(screen.getByRole('button', { name }));
+}
+
+function renderForm(storage?: Storage | null) {
+  const view = renderApp(storage);
+  clock += 1000;
+  act(() => screen.getByRole<HTMLButtonElement>('button', { name: TEXT.addProfile }).click());
+  return view;
 }
 
 async function enterName(name: string) {
@@ -34,7 +41,7 @@ describe('FirstRun', () => {
   });
 
   it('creates a profile in three steps', async () => {
-    const { store } = renderApp();
+    const { store } = renderForm();
 
     await enterName('  Anna ');
     await press(AVATAR_NAMES.cow);
@@ -46,7 +53,7 @@ describe('FirstRun', () => {
   });
 
   it('does not continue with an empty name', async () => {
-    renderApp();
+    renderForm();
     expect(screen.getByLabelText<HTMLInputElement>(TEXT.nameLabel).maxLength).toBe(MAX_NAME_LENGTH);
 
     await enterName('   ');
@@ -56,7 +63,7 @@ describe('FirstRun', () => {
   });
 
   it('focuses the empty name field and describes it with the message', async () => {
-    renderApp();
+    renderForm();
     const input = screen.getByLabelText(TEXT.nameLabel);
     expect(input.getAttribute('aria-invalid')).toBe('false');
     expect(input.hasAttribute('aria-describedby')).toBe(false);
@@ -74,7 +81,7 @@ describe('FirstRun', () => {
   });
 
   it('creates one profile from a double tap on a box', async () => {
-    const { store } = renderApp();
+    const { store } = renderForm();
     await enterName('Anna');
     await press(AVATAR_NAMES.cat);
     clock += 1000;
@@ -87,7 +94,7 @@ describe('FirstRun', () => {
   });
 
   it('ignores the second tap of a double tap that lands on the next step', async () => {
-    const { store } = renderApp();
+    const { store } = renderForm();
     await enterName('Anna');
     await press(AVATAR_NAMES.cat);
 
@@ -97,8 +104,7 @@ describe('FirstRun', () => {
   });
 
   it('goes back one step keeping the name', async () => {
-    renderApp();
-    expect(screen.queryByRole('button', { name: TEXT.back })).toBeNull();
+    renderForm();
     await enterName('Anna');
     await press(AVATAR_NAMES.cat);
 
@@ -106,6 +112,17 @@ describe('FirstRun', () => {
     await press(TEXT.back);
 
     expect(screen.getByLabelText<HTMLInputElement>(TEXT.nameLabel).value).toBe('Anna');
+  });
+
+  it('leaves the form from the name step', async () => {
+    renderForm();
+    const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+
+    await press(TEXT.back);
+    await popped;
+
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: TEXT.addProfile })).toBeDefined());
+    expect(screen.queryByLabelText(TEXT.nameLabel)).toBeNull();
   });
 
   it('warns the adult when data cannot be saved', () => {
@@ -122,7 +139,7 @@ describe('FirstRun', () => {
     expect(screen.getByRole('alert').textContent).toBe(TEXT.storageProblems.unreadable);
   });
 
-  it('adds a second child and then goes back to the picker, not to the form', async () => {
+  it('adds a second child and then goes back to the lid, not to the form', async () => {
     saveData({ profiles: makeProfiles('Anna') });
     const { store } = renderApp();
 
@@ -139,35 +156,39 @@ describe('FirstRun', () => {
     expect(screen.queryByLabelText(TEXT.nameLabel)).toBeNull();
   });
 
-  it('opens the first box, one history entry after the picker', async () => {
+  it('opens the first box, one history entry after the lid', async () => {
     window.history.pushState(null, '');
     renderApp();
-    const pickerDepth = window.history.length;
+    const lidDepth = window.history.length;
 
+    await press(TEXT.addProfile);
     await createChild('Anna');
 
     expect(screen.getByRole('heading', { name: 'Anna' })).toBeDefined();
-    expect(window.history.length).toBe(pickerDepth + 1);
+    expect(window.history.length).toBe(lidDepth + 1);
   });
 
   it('replaces the form with the box of an added child', async () => {
     saveData({ profiles: makeProfiles('Anna') });
     window.history.pushState(null, '');
     renderApp();
-    const pickerDepth = window.history.length;
+    const lidDepth = window.history.length;
 
     await press(TEXT.addProfile);
     await createChild('Bruno');
 
     expect(screen.getByRole('heading', { name: 'Bruno' })).toBeDefined();
-    expect(window.history.length).toBe(pickerDepth + 1);
+    expect(window.history.length).toBe(lidDepth + 1);
   });
 
-  it('stays on the picker with the warning when the first child cannot be saved', async () => {
-    renderApp(makeFullStorage());
+  it('goes back to the lid with the warning when the first child cannot be saved', async () => {
+    renderForm(makeFullStorage());
+    const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
 
     await createChild('Anna');
+    await popped;
 
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Anna' })).toBeDefined());
     expect(screen.getByRole('alert').textContent).toBe(TEXT.storageProblems['not-saved']);
     expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
     expect(window.history.state).toMatchObject({ screen: { name: 'picker' } });
@@ -177,7 +198,7 @@ describe('FirstRun', () => {
     expect(screen.getByRole('heading', { name: 'Anna' })).toBeDefined();
   });
 
-  it('goes back to the picker with the warning when an added child cannot be saved', async () => {
+  it('goes back to the lid with the warning when an added child cannot be saved', async () => {
     saveData({ profiles: makeProfiles('Anna') });
     renderApp(makeFullStorage());
     await press(TEXT.addProfile);

@@ -170,6 +170,11 @@ function dropBrokenGamesOfProfiles(document: RawRecord): RawRecord {
   return Array.isArray(profiles) ? { ...document, profiles: profiles.map(dropBrokenGames) } : document;
 }
 
+function dropBrokenLastProfile(document: RawRecord): RawRecord {
+  const { lastProfileId, ...rest } = document;
+  return isFilledText(lastProfileId) ? document : rest;
+}
+
 function isSettings(value: unknown): value is AppData['settings'] {
   return (
     isRecord(value) &&
@@ -202,6 +207,6 @@ export function upgradeAndValidate(raw: unknown, { canDropBrokenGames = false } 
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) return { status: 'invalid' };
   if (version > CURRENT_VERSION) return { status: 'newer' };
   const upgraded = VERSION_STEPS.slice(version - 1).reduce((current, upgrade) => upgrade(current), raw);
-  const document = canDropBrokenGames ? dropBrokenGamesOfProfiles(upgraded) : upgraded;
+  const document = dropBrokenLastProfile(canDropBrokenGames ? dropBrokenGamesOfProfiles(upgraded) : upgraded);
   return isAppData(document) ? { status: 'ok', data: document } : { status: 'invalid' };
 }

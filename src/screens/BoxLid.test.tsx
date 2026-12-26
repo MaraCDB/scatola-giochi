@@ -1,14 +1,15 @@
-import { act, fireEvent, screen } from '@testing-library/preact';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEXT } from '../content/text.it';
-import { makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
+import { createTapper, makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
 
-describe('ProfilePicker', () => {
+describe('BoxLid', () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     localStorage.clear();
   });
 
-  it('opens the picker when a profile exists', () => {
+  it('shows the title, the children and the plus button', () => {
     saveData({ profiles: makeProfiles('Anna') });
 
     renderApp();
@@ -19,7 +20,21 @@ describe('ProfilePicker', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('hides the plus button with six profiles', () => {
+  it('shows only the plus on the very first start, then opens the box of the new child', async () => {
+    renderApp();
+    const lid = screen.getByRole('main');
+
+    expect(within(lid).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      TEXT.muteSound,
+      TEXT.addProfile,
+    ]);
+
+    await createTapper()(TEXT.addProfile);
+
+    expect(screen.getByLabelText(TEXT.nameLabel)).toBeDefined();
+  });
+
+  it('hides the plus button with six children', () => {
     saveData({ profiles: makeProfiles('A', 'B', 'C', 'D', 'E', 'F') });
 
     renderApp();
@@ -28,7 +43,7 @@ describe('ProfilePicker', () => {
     expect(screen.queryByRole('button', { name: TEXT.addProfile })).toBeNull();
   });
 
-  it('opens the box of the touched profile', async () => {
+  it('opens the box of the touched face', async () => {
     saveData({ profiles: makeProfiles('Anna', 'Bruno') });
     renderApp();
 
@@ -37,7 +52,26 @@ describe('ProfilePicker', () => {
     expect(screen.getByRole('heading', { name: 'Bruno' })).toBeDefined();
   });
 
-  it('returns to the picker when the profile no longer exists', async () => {
+  it('wears the box style of the last child who played', () => {
+    const [anna, bruno] = makeProfiles('Anna', 'Bruno');
+    saveData({ profiles: [anna, { ...bruno, boxStyle: 'print' }], lastProfileId: bruno.id });
+
+    const { container } = renderApp();
+
+    expect(container.querySelector<HTMLElement>('.child-view')?.dataset.boxStyle).toBe('print');
+  });
+
+  it('remembers who opened a box', async () => {
+    const [anna, bruno] = makeProfiles('Anna', 'Bruno');
+    saveData({ profiles: [anna, bruno] });
+    const { store } = renderApp();
+
+    await createTapper()('Bruno');
+
+    expect(store.get().lastProfileId).toBe(bruno.id);
+  });
+
+  it('comes back when the profile no longer exists', async () => {
     const profiles = makeProfiles('Anna', 'Bruno');
     saveData({ profiles });
     const { store } = renderApp();
@@ -49,7 +83,7 @@ describe('ProfilePicker', () => {
     expect(screen.getByRole('button', { name: 'Anna' })).toBeDefined();
   });
 
-  it('warns the adult on the picker too', () => {
+  it('warns the adult on the lid too', () => {
     saveData({ profiles: makeProfiles('Anna') });
     const { store } = renderApp(makeFullStorage());
 

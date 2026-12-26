@@ -20,8 +20,7 @@
   background: var(--table);
 }
 
-.child-view,
-.profile-picker {
+.child-view {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;

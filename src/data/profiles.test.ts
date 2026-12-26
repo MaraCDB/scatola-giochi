@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyAppData, type AppData } from './model';
-import { addProfile, createProfile, updateProfile } from './profiles';
+import { addProfile, createProfile, lidStyle, updateProfile } from './profiles';
 import { upgradeAndValidate } from './validate';
 
 const now = new Date('2026-12-25T10:00:00.000Z');
@@ -72,6 +72,23 @@ describe('addProfile', () => {
 
     expect(addProfile(data, create('g'))).toBe(data);
     expect(data.profiles).toHaveLength(6);
+  });
+});
+
+describe('lidStyle', () => {
+  const anna = create('Anna');
+  const bruno = { ...create('Bruno'), boxStyle: 'print' as const };
+
+  it('is the style of the last child who played', () => {
+    expect(lidStyle({ ...emptyAppData(), profiles: [anna, bruno], lastProfileId: bruno.id })).toBe('print');
+  });
+
+  it.each([undefined, 'deleted'])('falls back to the first child when the last one is %s', (lastProfileId) => {
+    expect(lidStyle({ ...emptyAppData(), profiles: [anna, bruno], lastProfileId })).toBe('cardboard');
+  });
+
+  it('is tin without children', () => {
+    expect(lidStyle(emptyAppData())).toBe('tin');
   });
 });
 

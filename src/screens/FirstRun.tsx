@@ -19,9 +19,8 @@ type Step = 'name' | 'avatar' | 'style';
 
 type FirstRunProps = {
   problem: StoreProblem;
-  isAppStart?: boolean;
   onComplete(input: NewProfile): void;
-  onCancel?(): void;
+  onCancel(): void;
 };
 
 const STARTING_AVATARS: readonly NewProfile['avatar'][] = ['cat', 'cow'];
@@ -42,17 +41,16 @@ function MiniBox({ boxStyle }: { boxStyle: BoxStyle }) {
 
 /**
  * Creates a child profile in three steps: the name written by an adult, then avatar and box chosen by the child.
- * `onCancel` adds a back button to the first step and, unless the app has just started, focuses the name field.
+ * The first step focuses the name field, and its back button calls `onCancel`.
  */
-export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRunProps) {
+export function FirstRun({ problem, onComplete, onCancel }: FirstRunProps) {
   const [step, setStep] = useState<Step>('name');
   const [name, setName] = useState('');
   const [isNameMissing, setNameMissing] = useState(false);
   const [avatar, setAvatar] = useState<NewProfile['avatar']>('cat');
   const isCompleted = useRef(false);
-  const focusTarget = useViewFocus(step, isAppStart);
-  const isLeftoverTap = useTapSettle(step, isAppStart);
-  const isNameFocused = onCancel !== undefined;
+  const focusTarget = useViewFocus(step);
+  const isLeftoverTap = useTapSettle(step);
 
   function submitName(event: Event) {
     event.preventDefault();
@@ -84,17 +82,15 @@ export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRun
   }[step];
 
   function goBack() {
-    if (!isLeftoverTap()) previousView?.();
+    if (!isLeftoverTap()) previousView();
   }
 
   return (
     <main class="screen first-run" data-box-style="tin">
       <header class="screen-header">
-        {previousView && (
-          <ChildButton label={TEXT.back} onPress={goBack}>
-            <Icon name="back" />
-          </ChildButton>
-        )}
+        <ChildButton label={TEXT.back} onPress={goBack}>
+          <Icon name="back" />
+        </ChildButton>
         <h1 class="screen-title">{TEXT.appName}</h1>
         <MuteButton isLeftoverTap={isLeftoverTap} />
       </header>
@@ -102,12 +98,10 @@ export function FirstRun({ problem, isAppStart, onComplete, onCancel }: FirstRun
 
       {step === 'name' && (
         <form class="name-form" onSubmit={submitName} noValidate>
-          <h2 ref={isNameFocused ? undefined : focusTarget} tabIndex={-1}>
-            {TEXT.nameQuestion}
-          </h2>
+          <h2>{TEXT.nameQuestion}</h2>
           <label for="child-name">{TEXT.nameLabel}</label>
           <input
-            ref={isNameFocused ? focusTarget : undefined}
+            ref={focusTarget}
             id="child-name"
             type="text"
             autocomplete="off"

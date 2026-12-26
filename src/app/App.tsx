@@ -2,15 +2,15 @@ import type { ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSound, useSoundUnlock } from '../audio/sound-context';
 import { MAX_PROFILES, type GameId, type GameSize, type GameStates, type Profile, type Seat } from '../data/model';
-import { addProfile, createProfile } from '../data/profiles';
+import { addProfile, createProfile, lidStyle } from '../data/profiles';
 import { useAppData, useStore } from '../data/store-context';
 import { GAMES } from '../games/registry';
 import { ResumeChoice } from '../games/shared/ResumeChoice';
 import { saveGame } from '../games/shared/saved-games';
 import { SetupScreen } from '../games/shared/SetupScreen';
+import { BoxLid } from '../screens/BoxLid';
 import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
-import { ProfilePicker } from '../screens/ProfilePicker';
 import { StorageWarning } from '../screens/StorageWarning';
 import { finishGame } from '../progress/finish-game';
 import { withDevStars } from './dev-stars';
@@ -75,7 +75,8 @@ function useRoute(router: Router): Route {
 
 function Screens() {
   const store = useStore();
-  const { profiles, settings } = useAppData();
+  const data = useAppData();
+  const { profiles, settings } = data;
   const sound = useSound();
   const [router] = useState(() => createRouter(window.history, window));
   const { screen, profileId } = useRoute(router);
@@ -94,9 +95,8 @@ function Screens() {
   function createChild(input: Parameters<typeof createProfile>[0]) {
     const profile = createProfile(input, new Date());
     store.update((data) => addProfile(data, profile));
-    const isFormEntry = router.current().screen.name === 'new-profile';
-    if (store.problem() !== 'not-saved') openBox(profile.id, isFormEntry);
-    else if (isFormEntry) router.back();
+    if (store.problem() !== 'not-saved') openBox(profile.id, true);
+    else router.back();
   }
 
   function openBox(id: string, isReplacing = false) {
@@ -106,7 +106,7 @@ function Screens() {
         starredIds.current.add(id);
         opened = withDevStars(opened, id, window.location.search);
       }
-      return opened;
+      return opened.lastProfileId === id ? opened : { ...opened, lastProfileId: id };
     });
     sound.play('open');
     router.go({ name: 'box' }, { profileId: id, replace: isReplacing });
@@ -121,16 +121,8 @@ function Screens() {
     openGame(game);
   }
 
-  const isFirstRun = profiles.length === 0;
-  if (isFirstRun || (screen.name === 'new-profile' && profiles.length < MAX_PROFILES)) {
-    return (
-      <FirstRun
-        problem={store.problem()}
-        isAppStart={isAppStart.current}
-        onComplete={createChild}
-        onCancel={isFirstRun ? undefined : () => router.back()}
-      />
-    );
+  if (screen.name === 'new-profile' && profiles.length < MAX_PROFILES) {
+    return <FirstRun problem={store.problem()} onComplete={createChild} onCancel={() => router.back()} />;
   }
 
   function childScreen(profile: Profile) {
@@ -162,23 +154,22 @@ function Screens() {
   }
 
   const profile = profiles.find((candidate) => candidate.id === profileId);
-  if (profile) {
-    return (
-      <div class="child-view" data-box-style={profile.boxStyle}>
-        <StorageWarning problem={store.problem() === 'not-saved' ? 'not-saved' : 'none'} />
-        {childScreen(profile)}
-      </div>
-    );
-  }
+  const problem = store.problem();
 
   return (
-    <ProfilePicker
-      profiles={profiles}
-      problem={store.problem()}
-      isAppStart={isAppStart.current}
-      onSelect={openBox}
-      onAdd={() => router.go({ name: 'new-profile' })}
-    />
+    <div class="child-view" data-box-style={profile ? profile.boxStyle : lidStyle(data)}>
+      <StorageWarning problem={!profile || problem === 'not-saved' ? problem : 'none'} />
+      {profile ? (
+        childScreen(profile)
+      ) : (
+        <BoxLid
+          profiles={profiles}
+          isAppStart={isAppStart.current}
+          onSelect={openBox}
+          onAdd={() => router.go({ name: 'new-profile' })}
+        />
+      )}
+    </div>
   );
 }
 

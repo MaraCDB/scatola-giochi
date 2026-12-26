@@ -36,16 +36,17 @@ describe('leftover taps', () => {
     localStorage.clear();
   });
 
-  it('reacts at once on the name step when it is the first view of the app', async () => {
+  it('reacts at once on the lid when it is the first view of the app', async () => {
     renderApp();
 
-    await tap(TEXT.next);
+    await tap(TEXT.addProfile);
 
-    expect(screen.getByRole('alert').textContent).toBe(TEXT.emptyName);
+    expect(screen.getByLabelText(TEXT.nameLabel)).toBeDefined();
   });
 
   it('does not leave the box with a second tap right after choosing it', async () => {
     renderApp();
+    await press(TEXT.addProfile);
     await enterName('Anna');
     await press(AVATAR_NAMES.cat);
     await press(STYLE_NAMES.tin);
@@ -60,7 +61,7 @@ describe('leftover taps', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
-  it('does not leave the box with a second tap right after touching a profile card', async () => {
+  it('does not leave the box with a second tap right after touching a face', async () => {
     saveData({ profiles: makeProfiles('Anna') });
     renderApp();
     await tap('Anna');

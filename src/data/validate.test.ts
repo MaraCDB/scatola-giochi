@@ -87,6 +87,18 @@ describe('upgradeAndValidate', () => {
     expect(upgradeAndValidate(createDocumentWith(path, value)).status).toBe('ok');
   });
 
+  it.each([7, '', null, {}])('drops a last child of %j and keeps the profiles', (lastProfileId) => {
+    const document = createDocument();
+
+    expect(upgradeAndValidate({ ...document, lastProfileId })).toEqual({ status: 'ok', data: document });
+  });
+
+  it('keeps the last child who played', () => {
+    const document = { ...createDocument(), lastProfileId: 'first' };
+
+    expect(upgradeAndValidate(document)).toEqual({ status: 'ok', data: document });
+  });
+
   it('reports a newer version', () => {
     expect(upgradeAndValidate(createDocumentWith('version', 2))).toEqual({ status: 'newer' });
   });

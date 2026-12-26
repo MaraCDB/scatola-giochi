@@ -31,7 +31,7 @@ export interface Profile {
   savedGames: { [Game in GameId]: GameStates[Game] | null };
   createdAt: string;
 }
-export interface AppData { version: 1; profiles: Profile[]; settings: { muted: boolean; volume: number }; lastExportAt: string | null }
+export interface AppData { version: 1; profiles: Profile[]; settings: { muted: boolean; volume: number }; lastExportAt: string | null; lastProfileId?: string }
 
 export const CURRENT_VERSION: AppData['version'] = 1;
 export const MAX_PROFILES = 6;
