@@ -41,5 +41,10 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara il 2026-12-25 e 
 | Castello | `src/assets/art/item/castle.webp` |
 | Arcobaleno | `src/assets/art/item/rainbow.webp` |
 | Gatto che saluta (avatar) | `src/assets/art/avatar/cat.webp` |
+| Mucca che saluta (avatar) | `src/assets/art/avatar/cow.webp` |
+| Drago che saluta (avatar) | `src/assets/art/avatar/dragon.webp` |
+| Coniglio che saluta (avatar) | `src/assets/art/avatar/rabbit.webp` |
+| Prato (sfondo) | `src/assets/art/background/meadow.webp` |
+| Notte (sfondo) | `src/assets/art/background/night.webp` |
 
 Il codice di ritaglio in `tools/images/` è ripreso e adattato da KoKiWord.

@@ -92,7 +92,8 @@
 }
 
 [data-scene-image] .slot {
-  background: var(--scene) center / cover;
+  background: var(--scene) center / cover border-box;
+  color: var(--text);
 }
 
 .slot > .icon {
