@@ -1,9 +1,3 @@
-.child-view {
-  --profile-column-width: 212px;
-  --box-left: calc(var(--profile-column-width) + 16px + env(safe-area-inset-left));
-  --box-right: max(16px, env(safe-area-inset-right));
-}
-
 .child-view:has(> .storage-warning, > .box-screen) {
   height: 100%;
 }
@@ -15,7 +9,7 @@
   align-items: stretch;
   gap: 0;
   min-height: 0;
-  padding: max(18px, env(safe-area-inset-top)) var(--box-right) max(28px, env(safe-area-inset-bottom)) var(--box-left);
+  padding: var(--box-top) var(--box-right) var(--box-bottom) var(--box-left);
   overflow: hidden;
 }
 
@@ -47,15 +41,23 @@
   overflow: hidden;
 }
 
-.box-stage > .mute-button {
+.box-stage > .child-button {
   position: absolute;
-  z-index: 9;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  left: max(14px, env(safe-area-inset-left));
+  z-index: 5;
+  left: var(--column-left);
+}
+
+.box-stage > .mute-button {
+  bottom: var(--sound-bottom);
+}
+
+.box-stage > .box-leave {
+  bottom: calc(var(--sound-bottom) + 72px);
+  width: 64px;
+  padding: 0;
 }
 
 .box-screen[data-portrait] .box-stage > .mute-button {
-  z-index: 5;
   top: max(14px, env(safe-area-inset-top));
   right: max(14px, env(safe-area-inset-right));
   bottom: auto;
@@ -84,7 +86,28 @@
   height: 52px;
 }
 
-[data-box-style='print'] :is(.profile-tab, .box-stage > .mute-button) {
+.box-screen:not([data-portrait]) .profile-tab {
+  left: var(--column-left);
+  gap: 2px;
+  width: 64px;
+  height: auto;
+  padding: 3px 0;
+  border-radius: 14px;
+  color: var(--text);
+  font: inherit;
+}
+
+.box-screen:not([data-portrait]) .profile-tab > .artwork {
+  width: 48px;
+  height: 48px;
+}
+
+.profile-tab > .icon {
+  width: 22px;
+  height: 22px;
+}
+
+[data-box-style='print'] :is(.profile-tab, .box-stage > .child-button) {
   border-radius: 0;
 }
 
@@ -108,6 +131,20 @@
     margin-top: max(8px, env(safe-area-inset-top));
     padding: 4px 10px;
     font-size: 14px;
+  }
+}
+
+@container stage (orientation: landscape) and (max-height: 350px) {
+  .storage-warning ~ .box-screen:not([data-portrait]) .profile-tab {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    column-gap: 0;
+  }
+
+  .storage-warning ~ .box-screen:not([data-portrait]) .profile-tab > .artwork {
+    grid-column: 1 / -1;
+    width: 40px;
+    height: 40px;
   }
 }
 

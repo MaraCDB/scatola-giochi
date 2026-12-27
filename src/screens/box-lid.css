@@ -175,22 +175,21 @@
 
 @container stage (orientation: landscape) {
   .lid-screen {
-    --side-room: clamp(92px, 12cqw, 122px);
-    padding: 18px var(--side-room) 30px;
+    padding: var(--box-top) var(--box-right) var(--box-bottom) var(--box-left);
   }
 
   .lid-bar {
     position: sticky;
-    bottom: max(14px, env(safe-area-inset-bottom));
+    bottom: var(--sound-bottom);
     order: 1;
     align-self: flex-start;
-    margin: -62px 0 -16px calc(14px - var(--side-room));
+    margin: calc(var(--box-bottom) - var(--sound-bottom) - 78px) 0 calc(var(--sound-bottom) - var(--box-bottom))
+      calc(var(--column-left) - var(--box-left));
   }
 }
 
 .child-view[data-lid-motion] {
   --lid-clearance: 92px;
-  --lid-slide: 0px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
@@ -201,7 +200,6 @@
 
 .child-view[data-lid-motion]:has(> .box-screen:not([data-portrait])) {
   --lid-clearance: 48px;
-  --lid-slide: calc((var(--box-left) - var(--box-right)) / 2);
 }
 
 .child-view[data-lid-motion] > .storage-warning {
@@ -248,6 +246,6 @@
   100% {
     z-index: -1;
     opacity: 0;
-    transform: perspective(1100px) translate(var(--lid-slide), -6%) rotateX(0) scale(0.6);
+    transform: perspective(1100px) translate(0, -6%) rotateX(0) scale(0.6);
   }
 }

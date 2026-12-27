@@ -28,66 +28,50 @@ function FilledSlot({ itemId, isLeftoverTap }: { itemId: ItemId; isLeftoverTap()
   );
 }
 
-type ProfilePanelProps = { profile: Profile; isLeftoverTap(): boolean; onExit(): void; onClose?(): void };
+type ProfilePanelProps = { profile: Profile; isLeftoverTap(): boolean; onExit(): void; onClose(): void };
 
 /**
  * The child's side of the box: face, name, level, favourite items, which play a short animation, and the way out.
- * With `onClose` it is a panel over the box, which takes the focus and can be closed; without it, a column beside the
- * box. `onExit` is called at most once.
+ * A panel over the box, which takes the focus when it appears and is closed with `onClose`. `onExit` is called at
+ * every press of the way out.
  */
 export function ProfilePanel({ profile, isLeftoverTap, onExit, onClose }: ProfilePanelProps) {
   const panel = useRef<HTMLElement>(null);
-  const hasExited = useRef(false);
-  const isOverlay = onClose !== undefined;
-  const wasOverlay = useRef(false);
 
-  useLayoutEffect(() => {
-    if (isOverlay || wasOverlay.current) panel.current!.focus();
-    wasOverlay.current = isOverlay;
-  }, [isOverlay]);
-
-  function exit() {
-    if (hasExited.current || isLeftoverTap()) return;
-    hasExited.current = true;
-    onExit();
-  }
+  useLayoutEffect(() => panel.current!.focus(), []);
 
   return (
-    <aside
-      ref={panel}
-      class="profile-panel"
-      data-overlay={isOverlay || undefined}
-      aria-label={TEXT.myProfile}
-      tabIndex={-1}
-    >
+    <aside ref={panel} class="profile-panel" aria-label={TEXT.myProfile} tabIndex={-1}>
       <div class="profile-body">
-        <div class="profile-who">
-          <span class="avatar">
-            <Artwork kind="avatar" id={profile.avatar} />
-          </span>
-          <p class="profile-name">{profile.name}</p>
-          {onClose && (
+        <div class="profile-about">
+          <div class="profile-who">
+            <span class="avatar">
+              <Artwork kind="avatar" id={profile.avatar} />
+            </span>
+            <p class="profile-name">{profile.name}</p>
             <ChildButton class="profile-close" label={TEXT.closeProfile} onPress={onClose}>
               <Icon name="close" />
             </ChildButton>
-          )}
+          </div>
+          <LevelHeader stars={profile.stars} />
         </div>
-        <LevelHeader stars={profile.stars} />
-        <h2 class="profile-heading">{TEXT.myFavourites}</h2>
-        <div class="profile-favourites" {...backgroundAttributes(profile.background)}>
-          {profile.slots.map((itemId, index) =>
-            itemId ? (
-              <FilledSlot key={itemId} itemId={itemId} isLeftoverTap={isLeftoverTap} />
-            ) : (
-              <div key={index} class="slot" role="img" aria-label={TEXT.emptySlot}>
-                <Icon name="plus" />
-              </div>
-            ),
-          )}
+        <div class="profile-collection">
+          <h2 class="profile-heading">{TEXT.myFavourites}</h2>
+          <div class="profile-favourites" {...backgroundAttributes(profile.background)}>
+            {profile.slots.map((itemId, index) =>
+              itemId ? (
+                <FilledSlot key={itemId} itemId={itemId} isLeftoverTap={isLeftoverTap} />
+              ) : (
+                <div key={index} class="slot" role="img" aria-label={TEXT.emptySlot}>
+                  <Icon name="plus" />
+                </div>
+              ),
+            )}
+          </div>
         </div>
       </div>
-      <ChildButton class="profile-exit" label={TEXT.leaveBox} onPress={exit}>
-        <Icon name="back" />
+      <ChildButton class="profile-exit" label={TEXT.leaveBox} onPress={onExit}>
+        <Icon name="door" />
         {TEXT.leaveBox}
       </ChildButton>
     </aside>

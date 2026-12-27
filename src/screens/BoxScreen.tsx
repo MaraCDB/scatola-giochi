@@ -1,8 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { TEXT } from '../content/text.it';
 import type { GameId, Profile } from '../data/model';
+import { starProgress } from '../progress/levels';
 import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
+import { ChildButton } from '../ui/ChildButton';
+import { Icon } from '../ui/Icon';
 import { MuteButton } from '../ui/MuteButton';
 import { usePortrait } from '../ui/use-portrait';
 import { useTapSettle } from '../ui/useTapSettle';
@@ -21,21 +24,22 @@ type BoxScreenProps = {
 };
 
 /**
- * The child's box, the home screen of a profile, with only the games inside. The profile stands beside it, or on a
- * portrait screen behind a tab that opens it over the box. `onLeave` is called at most once. While `isLeaving` it is
- * inert and the panel over the box is gone.
+ * The child's box, the home screen of a profile, with only the games inside. The profile is behind a button that opens
+ * it over the box: a tab on a portrait screen, otherwise the top of a column that also holds the way out. `onLeave` is
+ * called at most once. While `isLeaving` it is inert and the panel over the box is gone.
  */
 export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay }: BoxScreenProps) {
   const focusTarget = useViewFocus(profile.id);
   const isPortrait = usePortrait();
   const [isOpen, setIsOpen] = useState(false);
-  const isPanelOpen = isPortrait && isOpen && !isLeaving;
+  const isPanelOpen = isOpen && !isLeaving;
   const isLeftoverTap = useTapSettle(`${profile.id}-${isPanelOpen}`);
-  const tab = useRef<HTMLButtonElement>(null);
+  const profileButton = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  const hasLeft = useRef(false);
 
   useLayoutEffect(() => {
-    if (wasOpen.current && !isOpen) tab.current?.focus();
+    if (wasOpen.current && !isOpen) profileButton.current?.focus();
     wasOpen.current = isOpen;
   }, [isOpen]);
 
@@ -45,6 +49,12 @@ export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay }: BoxScr
 
   function close() {
     setIsOpen(false);
+  }
+
+  function leave() {
+    if (hasLeft.current || isLeftoverTap()) return;
+    hasLeft.current = true;
+    onLeave();
   }
 
   function play(game: GameId) {
@@ -64,26 +74,30 @@ export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay }: BoxScr
       <h1 ref={focusTarget} class="visually-hidden" tabIndex={-1}>
         {TEXT.boxOf(profile.name)}
       </h1>
-      {(!isPortrait || isPanelOpen) && (
-        <ProfilePanel
-          profile={profile}
-          isLeftoverTap={isLeftoverTap}
-          onExit={onLeave}
-          onClose={isPortrait ? close : undefined}
-        />
+      {isPanelOpen && (
+        <ProfilePanel profile={profile} isLeftoverTap={isLeftoverTap} onExit={leave} onClose={close} />
       )}
       <div class="box-stage" inert={isPanelOpen}>
-        {isPortrait && (
-          <button
-            ref={tab}
-            type="button"
-            class="profile-tab"
-            aria-label={TEXT.myProfile}
-            aria-expanded={isOpen}
-            onClick={open}
-          >
-            <Artwork kind="avatar" id={profile.avatar} />
-          </button>
+        <button
+          ref={profileButton}
+          type="button"
+          class="profile-tab"
+          aria-label={TEXT.myProfile}
+          aria-expanded={isOpen}
+          onClick={open}
+        >
+          <Artwork kind="avatar" id={profile.avatar} />
+          {!isPortrait && (
+            <>
+              <span class="level-badge">{starProgress(profile.stars).level}</span>
+              <Icon name="forward" />
+            </>
+          )}
+        </button>
+        {!isPortrait && (
+          <ChildButton class="box-leave" label={TEXT.leaveBox} onPress={leave}>
+            <Icon name="door" />
+          </ChildButton>
         )}
         <MuteButton isLeftoverTap={isLeftoverTap} />
         <BoxFrame boxStyle={profile.boxStyle} frame={profile.frame} background={profile.background}>

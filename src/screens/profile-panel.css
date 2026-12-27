@@ -1,6 +1,6 @@
 .profile-panel {
   --star-base: 22px;
-  --star-room: 144px;
+  --star-room: 210px;
   position: absolute;
   z-index: 8;
   top: 0;
@@ -10,19 +10,12 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: calc(var(--profile-column-width) + env(safe-area-inset-left));
+  width: calc(274px + env(safe-area-inset-left));
   padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom))
     max(14px, env(safe-area-inset-left));
-  border-right: 4px solid var(--line);
   background: #fff8ea;
-  color: #2a1a14;
-}
-
-.profile-panel[data-overlay] {
-  --star-room: 210px;
-  width: calc(274px + env(safe-area-inset-left));
-  border-right: 0;
   box-shadow: 6px 0 18px #0007;
+  color: #2a1a14;
 }
 
 .profile-body {
@@ -38,7 +31,13 @@
   scrollbar-width: thin;
 }
 
-.profile-body > * {
+.profile-about,
+.profile-collection {
+  display: contents;
+}
+
+.profile-about > *,
+.profile-collection > * {
   flex: none;
 }
 
@@ -46,13 +45,9 @@
   display: flex;
   flex-wrap: wrap;
   align-self: stretch;
-  justify-content: center;
+  justify-content: space-between;
   align-items: flex-start;
   gap: 4px 8px;
-}
-
-.profile-panel[data-overlay] .profile-who {
-  justify-content: space-between;
 }
 
 .profile-who > .avatar {
@@ -85,12 +80,8 @@
 .profile-favourites {
   display: grid;
   align-self: stretch;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.profile-panel[data-overlay] .profile-favourites {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .profile-favourites > .slot {
@@ -100,13 +91,8 @@
 
 .profile-panel > .profile-exit {
   flex: none;
-  margin-left: 72px;
   padding: 8px 6px;
   font-size: 22px;
-}
-
-.profile-panel[data-overlay] > .profile-exit {
-  margin-left: 0;
 }
 
 [data-box-style='print'] .profile-exit {
@@ -148,55 +134,34 @@
     width: 56px;
     height: 56px;
   }
+}
 
-  .profile-panel:not([data-overlay]) {
-    --star-room: 80px;
-  }
-
-  .profile-panel:not([data-overlay]) .profile-body {
+@container stage (orientation: landscape) and (max-height: 600px) {
+  .profile-panel {
+    --star-room: 160px;
     display: grid;
-    grid-template-areas:
-      'avatar name'
-      'avatar level'
-      'heading heading'
-      'favourites favourites';
-    grid-template-columns: auto minmax(0, 1fr);
-    align-content: start;
-    gap: 6px 8px;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 8px 14px;
+    width: min(100%, 520px + env(safe-area-inset-left));
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
-  .profile-panel:not([data-overlay]) .profile-who {
+  .profile-body {
     display: contents;
   }
 
-  .profile-panel:not([data-overlay]) .avatar {
-    grid-area: avatar;
+  .profile-about,
+  .profile-collection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
   }
 
-  .profile-panel:not([data-overlay]) .profile-name {
-    grid-area: name;
-    align-self: end;
-    font-size: 18px;
-    text-align: left;
-  }
-
-  .profile-panel:not([data-overlay]) .level-header {
-    grid-area: level;
-    align-self: start;
-  }
-
-  .profile-panel:not([data-overlay]) .profile-heading {
-    grid-area: heading;
-    justify-self: center;
-  }
-
-  .profile-panel:not([data-overlay]) .profile-favourites {
-    grid-area: favourites;
-  }
-
-  .profile-panel:not([data-overlay]) .profile-favourites > .slot {
-    height: 72px;
-    aspect-ratio: auto;
+  .profile-collection {
+    grid-area: 1 / 2 / 3;
   }
 }
 

@@ -9,11 +9,19 @@ import { BoxScreen } from './BoxScreen';
 
 const [profile] = makeProfiles('Anna');
 
-function renderBox(changes: Partial<typeof profile> = {}, onPlay = vi.fn()) {
+const ORIENTATIONS = [
+  ['portrait', [PORTRAIT_QUERY]],
+  ['landscape', []],
+] as const;
+
+function renderBox(changes: Partial<typeof profile> = {}, onPlay = vi.fn(), onLeave = vi.fn()) {
   return renderWithStore(
-    <BoxScreen profile={{ ...profile, ...changes }} games={GAME_IDS} onLeave={vi.fn()} onPlay={onPlay} />,
+    <BoxScreen profile={{ ...profile, ...changes }} games={GAME_IDS} onLeave={onLeave} onPlay={onPlay} />,
   );
 }
+
+const profileButton = () => screen.getByRole('button', { name: TEXT.myProfile });
+const panelExit = () => within(screen.getByRole('complementary')).getByRole('button', { name: TEXT.leaveBox });
 
 function takeClock() {
   let time = performance.now();
@@ -46,8 +54,10 @@ describe('BoxScreen', () => {
     expect(screen.getByRole('heading', { level: 1, name: TEXT.boxOf('Anna') })).toBeDefined();
   });
 
-  it('applies the box style to the whole screen, with frame and background on the box', () => {
+  it('applies the box style to the whole screen, with frame and background on the box', async () => {
     const { container } = renderBox({ frame: 'rope', background: 'night' });
+    takeClock()();
+    await fireEvent.click(profileButton());
 
     expect(container.querySelector('main')?.dataset.boxStyle).toBe('cardboard');
     expect(container.querySelector<HTMLElement>('.box')?.dataset).toMatchObject({
@@ -58,72 +68,132 @@ describe('BoxScreen', () => {
     expect(container.querySelector<HTMLElement>('.profile-favourites')?.dataset.background).toBe('night');
   });
 
-  it('keeps the profile always open beside the box in landscape', () => {
-    renderBox();
+  it('keeps the profile closed in landscape, behind a column of three buttons', () => {
+    const { container } = renderBox({ stars: 4 });
+    const column = [...container.querySelectorAll('.box-stage > button')];
 
-    expect(screen.getByRole('button', { name: TEXT.leaveBox })).toBeDefined();
-    expect(screen.queryByRole('button', { name: TEXT.myProfile })).toBeNull();
-    expect(screen.queryByRole('button', { name: TEXT.closeProfile })).toBeNull();
+    expect(column.map((button) => button.getAttribute('aria-label'))).toEqual([
+      TEXT.myProfile,
+      TEXT.leaveBox,
+      TEXT.muteSound,
+    ]);
+    expect(profileButton().getAttribute('aria-expanded')).toBe('false');
+    expect(profileButton().querySelector('.level-badge')?.textContent).toBe('2');
+    expect(profileButton().querySelector('.icon')).not.toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
   });
 
-  it('opens the profile from its tab in portrait and gives the focus back', async () => {
+  it('shows only the face on the tab in portrait, with no way out beside it', () => {
     stubMedia(PORTRAIT_QUERY);
     renderBox();
-    const tab = screen.getByRole('button', { name: TEXT.myProfile });
+
+    expect(profileButton().querySelector('.level-badge, .icon')).toBeNull();
     expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
+  });
+
+  it.each(ORIENTATIONS)('opens the profile in %s and gives the focus back after Escape', async (_name, queries) => {
+    stubMedia(...queries);
+    renderBox();
     takeClock()();
-    await fireEvent.click(tab);
+    await fireEvent.click(profileButton());
     const panel = screen.getByRole('complementary', { name: TEXT.myProfile });
 
     expect(panel.contains(document.activeElement)).toBe(true);
     await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
-    expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: TEXT.myProfile }));
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(document.activeElement).toBe(profileButton());
+  });
+
+  describe.each(ORIENTATIONS)('the open panel in %s', (_name, queries) => {
+    it.each([
+      ['its button', () => screen.getByRole('button', { name: TEXT.closeProfile })],
+      ['a tap outside', () => document.querySelector('.profile-shade')!],
+    ])('closes with %s, with the rest inert while it is open', async (_way, closer) => {
+      stubMedia(...queries);
+      const { container } = renderBox();
+      const settle = takeClock();
+      settle();
+      const button = profileButton();
+      await fireEvent.click(button);
+      const rest = container.querySelector('.box-stage')!;
+
+      expect(rest.hasAttribute('inert')).toBe(true);
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      expect(rest.contains(screen.getByRole('complementary'))).toBe(false);
+
+      settle();
+      await fireEvent.click(closer());
+
+      expect(screen.queryByRole('complementary')).toBeNull();
+      expect(rest.hasAttribute('inert')).toBe(false);
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(button);
+    });
   });
 
   it.each([
-    ['its button', () => screen.getByRole('button', { name: TEXT.closeProfile })],
-    ['a tap outside', () => document.querySelector('.profile-shade')!],
-  ])('closes the panel with %s, with the rest inert while it is open', async (_way, closer) => {
-    stubMedia(PORTRAIT_QUERY);
-    const { container } = renderBox();
-    const settle = takeClock();
-    settle();
-    const tab = screen.getByRole('button', { name: TEXT.myProfile });
-    await fireEvent.click(tab);
-    const rest = container.querySelector('.box-stage')!;
-
-    expect(rest.hasAttribute('inert')).toBe(true);
-    expect(tab.getAttribute('aria-expanded')).toBe('true');
-    expect(rest.contains(screen.getByRole('complementary'))).toBe(false);
-
-    settle();
-    await fireEvent.click(closer());
-
-    expect(screen.queryByRole('complementary')).toBeNull();
-    expect(rest.hasAttribute('inert')).toBe(false);
-    expect(tab.getAttribute('aria-expanded')).toBe('false');
-    expect(document.activeElement).toBe(tab);
-  });
-
-  it('turns the open panel into the column when the screen goes to landscape', async () => {
-    const media = stubMedia(PORTRAIT_QUERY);
-    const { container } = renderBox();
+    ['upright to sideways', true],
+    ['sideways to upright', false],
+  ])('keeps the panel open, with its focus, when the screen turns from %s', async (_way, isPortraitFirst) => {
+    const media = stubMedia(...(isPortraitFirst ? [PORTRAIT_QUERY] : []));
+    renderBox();
     takeClock()();
-    await fireEvent.click(screen.getByRole('button', { name: TEXT.myProfile }));
+    const button = profileButton();
+    await fireEvent.click(button);
+    const panel = screen.getByRole('complementary', { name: TEXT.myProfile });
     screen.getByRole('button', { name: TEXT.closeProfile }).focus();
 
-    media.set(PORTRAIT_QUERY, false);
+    media.set(PORTRAIT_QUERY, !isPortraitFirst);
 
-    const column = screen.getByRole('complementary', { name: TEXT.myProfile });
-    expect(column.hasAttribute('data-overlay')).toBe(false);
-    expect(column.contains(document.activeElement)).toBe(true);
-    expect(container.querySelector('[inert]')).toBeNull();
-    expect(container.querySelector('.profile-shade')).toBeNull();
-    expect(screen.queryByRole('button', { name: TEXT.myProfile })).toBeNull();
+    expect(screen.getByRole('complementary', { name: TEXT.myProfile })).toBe(panel);
+    expect(panel.contains(document.activeElement)).toBe(true);
+    await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(document.activeElement).toBe(button);
   });
 
-  it('goes back to the lid from the exit of the profile', async () => {
+  it('leaves from the column only once on a double tap', () => {
+    const onLeave = vi.fn();
+    renderBox({}, vi.fn(), onLeave);
+    takeClock()();
+    const exit = screen.getByRole('button', { name: TEXT.leaveBox });
+
+    exit.click();
+    exit.click();
+
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves only once, whichever exit is tapped', async () => {
+    const onLeave = vi.fn();
+    const { container } = renderBox({}, vi.fn(), onLeave);
+    const settle = takeClock();
+    settle();
+    await fireEvent.click(profileButton());
+    settle();
+
+    await fireEvent.click(panelExit());
+    await fireEvent.click(container.querySelector('.box-leave')!);
+
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores leftover taps on the column and on the exit of the panel', async () => {
+    const onLeave = vi.fn();
+    const settle = takeClock();
+    renderBox({}, vi.fn(), onLeave);
+
+    await fireEvent.click(profileButton());
+    await fireEvent.click(screen.getByRole('button', { name: TEXT.leaveBox }));
+    expect(screen.queryByRole('complementary')).toBeNull();
+
+    settle();
+    await fireEvent.click(profileButton());
+    await fireEvent.click(panelExit());
+
+    expect(onLeave).not.toHaveBeenCalled();
+  });
+
+  it('goes back to the lid from the exit of the column', async () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     saveData({ profiles: [profile] });
     renderApp();

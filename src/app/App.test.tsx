@@ -294,6 +294,7 @@ describe('the way into a game', () => {
     renderApp();
 
     await tap('Anna');
+    await tap(TEXT.myProfile);
 
     expect(screen.getByRole('img', { name: TEXT.levelStatus(2, 0, 4) })).toBeDefined();
     expect(JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0].savedGames.snakes).toBeNull();
@@ -302,7 +303,9 @@ describe('the way into a game', () => {
   it('sets the stars of the address once, when the box is first opened', async () => {
     window.history.replaceState(null, '', '/?stars=30');
     const { tap } = await openBox();
+    await tap(TEXT.myProfile);
     expect(screen.getByRole('img', { name: TEXT.levelStatus(6, 0, 10) })).toBeDefined();
+    await tap(TEXT.closeProfile);
     const stored = JSON.parse(localStorage.getItem(DATA_KEY) as string);
     stored.profiles[0].stars = 33;
     localStorage.setItem(DATA_KEY, JSON.stringify(stored));
@@ -310,6 +313,7 @@ describe('the way into a game', () => {
     await tap(TEXT.leaveBox);
     await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Anna' })).toBeDefined());
     await tap('Anna');
+    await tap(TEXT.myProfile);
 
     expect(screen.getByRole('img', { name: TEXT.levelStatus(6, 3, 10) })).toBeDefined();
   });

@@ -14,6 +14,12 @@
 }
 
 .child-view {
+  --column-left: calc(14px + env(safe-area-inset-left));
+  --sound-bottom: max(14px, env(safe-area-inset-bottom));
+  --box-top: max(18px, env(safe-area-inset-top));
+  --box-right: max(16px, env(safe-area-inset-right));
+  --box-bottom: max(28px, env(safe-area-inset-bottom));
+  --box-left: calc(92px + env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   min-height: 100%;
