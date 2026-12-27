@@ -241,6 +241,10 @@
   --side: calc(var(--picture-size) - 22px);
 }
 
+.resume-picture .seat-pawn > .artwork[data-kind='pawn'] {
+  filter: none;
+}
+
 .resume-badge {
   display: grid;
   flex: none;

@@ -23,6 +23,7 @@ describe('createProfile', () => {
       id: expect.stringMatching(/^[0-9a-f]{32}$/),
       name: 'Sofia',
       avatar: 'cat',
+      pawn: 'silver-cat',
       startStyle: 'cardboard',
       secondStyle: null,
       boxStyle: 'cardboard',
@@ -35,6 +36,10 @@ describe('createProfile', () => {
       savedGames: { snakes: null, memory: null },
       createdAt: '2026-12-25T10:00:00.000Z',
     });
+  });
+
+  it('starts with the pawn of the chosen avatar', () => {
+    expect(createProfile({ name: 'Sofia', avatar: 'cow', startStyle: 'tin' }, now).pawn).toBe('silver-cow');
   });
 
   it('creates a profile that passes validation', () => {

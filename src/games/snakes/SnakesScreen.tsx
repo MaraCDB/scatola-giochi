@@ -212,6 +212,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
     >
       {stage.name === 'over' ? (
         <GameOver
+          picture="pawn"
           seats={game.seats}
           winners={game.winner === null ? [] : [game.winner]}
           stars={GAME_STARS.snakes[game.size]}
@@ -231,7 +232,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
             />
           </div>
           <div class="game-side">
-            <TurnRow seats={game.seats} activeSeat={activeSeat} />
+            <TurnRow seats={game.seats} activeSeat={activeSeat} picture="pawn" />
             <div class="die-place">
               <Die face={face} isUsable={isPersonTurn} isRolling={stage.name === 'rolling'} onRoll={tapDie} />
               {isHintShown && <Hint />}

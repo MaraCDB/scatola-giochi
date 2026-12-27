@@ -27,7 +27,7 @@ const seatedNames = () =>
     seat.getAttribute('aria-label'),
   );
 const seatedAnimals = () =>
-  [...screen.getByRole('list', { name: TEXT.seatTable }).querySelectorAll('.artwork')].map(
+  [...screen.getByRole('list', { name: TEXT.seatTable }).querySelectorAll('.seat-pawn > .artwork')].map(
     (animal) => animal.outerHTML,
   );
 const guestRemover = (number: number) => `${TEXT.removeSeat} ${TEXT.guest} ${number}`;
@@ -98,7 +98,7 @@ describe('SetupScreen', () => {
     { tapped: 1, staying: 2 },
     { tapped: 2, staying: 1 },
   ])('removes the animal of guest $tapped and keeps the other one', async ({ tapped, staying }) => {
-    const { tap } = renderSetup();
+    const { tap, onStart } = renderSetup();
     await tap(TEXT.addGuest);
     await tap(TEXT.addGuest);
     const animals = seatedAnimals();
@@ -107,11 +107,17 @@ describe('SetupScreen', () => {
     await tap(guestRemover(tapped));
 
     expect(seatedAnimals()).toEqual([animals[0], animals[staying]]);
+    await tap(TEXT.startGame);
+    const stayingSeat = [
+      { avatar: 'cow', pawn: 'silver-cow' },
+      { avatar: 'dragon', pawn: 'silver-car' },
+    ][staying - 1];
+    expect(onStart.mock.calls[0][0]).toMatchObject([{ avatar: 'cat', pawn: 'silver-cat' }, stayingSeat]);
   });
 
   it('moves only the guest whose animal a sibling brings, and keeps the new animal after a removal', async () => {
     const [owner, bruno] = makeProfiles('Anna', 'Bruno');
-    const { tap, onStart } = renderFamily([owner, { ...bruno, avatar: 'cow' }]);
+    const { tap, onStart } = renderFamily([owner, { ...bruno, avatar: 'cow', pawn: 'silver-cow' }]);
     await tap(TEXT.addGuest);
     await tap(TEXT.addGuest);
     const [, , secondGuest] = seatedAnimals();
@@ -125,6 +131,7 @@ describe('SetupScreen', () => {
     await tap(TEXT.startGame);
 
     expect(onStart.mock.calls[0][0].map((seat: Seat) => seat.avatar)).toEqual(['cat', 'cow', 'rabbit']);
+    expect(onStart.mock.calls[0][0].map((seat: Seat) => seat.pawn)).toEqual(['silver-cat', 'silver-cow', 'silver-hen']);
   });
 
   it('disables only what would add a fifth player', async () => {

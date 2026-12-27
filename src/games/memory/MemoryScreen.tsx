@@ -136,6 +136,7 @@ export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
     >
       {isOver ? (
         <GameOver
+          picture="avatar"
           seats={game.seats}
           winners={memoryWinners(game)}
           stars={GAME_STARS.memory[game.size]}
@@ -164,7 +165,7 @@ export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
             </div>
           </div>
           <div class="game-side">
-            <TurnRow seats={game.seats} activeSeat={game.turn} />
+            <TurnRow seats={game.seats} activeSeat={game.turn} picture="avatar" />
           </div>
         </>
       )}

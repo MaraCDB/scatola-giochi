@@ -140,7 +140,7 @@ function BoardPawn({ seat, index, cell, columns, placement, motion, hasArrived }
         transitionDuration: motion ? `${motion.durationMs}ms` : undefined,
       }}
     >
-      <SeatPawn seat={seat} index={index} />
+      <SeatPawn seat={seat} index={index} picture="pawn" />
     </span>
   );
 }

@@ -8,7 +8,7 @@ import { SnakesBoard, type PawnMotion } from './SnakesBoard';
 const RAILS_PER_LADDER = 2;
 const CELL_PERCENT = 100 / 6;
 
-const seats: Seat[] = Array.from({ length: 4 }, () => ({ kind: 'guest', avatar: 'cat' }));
+const seats: Seat[] = Array.from({ length: 4 }, () => ({ kind: 'guest', avatar: 'cat', pawn: 'silver-cat' }));
 
 const pawnElements = (container: Element) => [...container.querySelectorAll<HTMLElement>('.board-pawn')];
 

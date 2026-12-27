@@ -2,14 +2,15 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { AVATAR_IDS, BACKGROUND_IDS, ITEM_IDS, SHEET_IDS } from '../../src/data/model.ts';
-import { alphaBounds, estimateBackground, keyMagenta, removeMagentaSpill } from './keying.ts';
+import { AVATAR_IDS, BACKGROUND_IDS, ITEM_IDS, PAWN_FIGURES, SHEET_IDS } from '../../src/data/model.ts';
+import { alphaBounds, estimateBackground, keyMagenta, removeMagentaSpill, removeMagentaTint } from './keying.ts';
 import { fromRgba, readRgba } from './sharp-io.ts';
 import { isNearWhite, keyWhite } from './white-keying.ts';
 
 const CUTOUT_SIZE = 512;
 const CUTOUT_MARGIN = Math.ceil(CUTOUT_SIZE * 0.06);
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
+const CUTOUT_WEBP = { quality: 90, smartSubsample: true };
 const BACKGROUND_MAX_BYTES = 150_000;
 const BACKGROUND_MAX_SIDE = 1600;
 const BACKGROUND_MIN_QUALITY = 50;
@@ -17,20 +18,27 @@ const A4_WIDTH = 1240;
 const A4_HEIGHT = 1754;
 const LINE_THRESHOLD = 160;
 const MIN_MAGENTA_EXCESS = 100;
+const GOLD_STOPS = [
+  { level: 0, color: [38, 20, 4] },
+  { level: 96, color: [142, 88, 8] },
+  { level: 176, color: [222, 156, 24] },
+  { level: 255, color: [255, 232, 160] },
+];
 const ORIGINAL_EXTENSIONS = ['.png', '.jpg', '.jpeg'];
 const UNSUPPORTED_IMAGE_EXTENSIONS = ['.webp', '.gif', '.avif', '.bmp', '.tif', '.tiff', '.heic', '.heif', '.jfif', '.svg'];
 const DEFAULT_SOURCE_FOLDER = join('..', '_materiale', 'lab', 'scatola-dei-giochi', 'sorgenti');
 const OUTPUT_FOLDER = join('src', 'assets', 'art');
 
-const ART_IDS = { item: ITEM_IDS, avatar: AVATAR_IDS, background: BACKGROUND_IDS, sheet: SHEET_IDS };
+const ART_IDS = { item: ITEM_IDS, avatar: AVATAR_IDS, pawn: PAWN_FIGURES, background: BACKGROUND_IDS, sheet: SHEET_IDS };
 
 type ArtKind = keyof typeof ART_IDS;
 type Original = { kind: ArtKind; id: string; file: string };
 
 /**
  * Cuts the subject out of a plain magenta or white background and centres it in a transparent 512x512 webp with a 6% margin.
+ * A grey subject also loses every magenta tint that the background left on it.
  */
-export async function prepareCutout(input: Buffer, key: 'magenta' | 'white'): Promise<Buffer> {
+export async function prepareCutout(input: Buffer, key: 'magenta' | 'white', greySubject = false): Promise<Buffer> {
   const image = await readRgba(input);
   const { rgba, width, height } = image;
   const backdrop = estimateBackground(rgba, width, height);
@@ -44,6 +52,7 @@ export async function prepareCutout(input: Buffer, key: 'magenta' | 'white'): Pr
   } else {
     keyWhite(rgba, width, height);
   }
+  if (greySubject) removeMagentaTint(rgba);
   const bounds = alphaBounds(rgba, width, height);
   if (!bounds) throw new Error('No subject found: the whole image is background.');
   const innerSize = CUTOUT_SIZE - 2 * CUTOUT_MARGIN;
@@ -51,8 +60,27 @@ export async function prepareCutout(input: Buffer, key: 'magenta' | 'white'): Pr
     .extract(bounds)
     .resize(innerSize, innerSize, { fit: 'contain', background: TRANSPARENT })
     .extend({ top: CUTOUT_MARGIN, bottom: CUTOUT_MARGIN, left: CUTOUT_MARGIN, right: CUTOUT_MARGIN, background: TRANSPARENT })
-    .webp({ quality: 90, smartSubsample: true })
+    .webp(CUTOUT_WEBP)
     .toBuffer();
+}
+
+function goldAt(level: number): number[] {
+  const upper = GOLD_STOPS.findIndex((stop, index) => index > 0 && level <= stop.level);
+  const from = GOLD_STOPS[upper - 1];
+  const to = GOLD_STOPS[upper];
+  const share = (level - from.level) / (to.level - from.level);
+  return from.color.map((channel, index) => Math.round(channel + share * (to.color[index] - channel)));
+}
+
+async function prepareGoldPawn(silver: Buffer): Promise<Buffer> {
+  const image = await readRgba(silver);
+  const { rgba } = image;
+  const shades = Array.from({ length: 256 }, (_, level) => goldAt(level));
+  for (let offset = 0; offset < rgba.length; offset += 4) {
+    const level = Math.round(0.2126 * rgba[offset] + 0.7152 * rgba[offset + 1] + 0.0722 * rgba[offset + 2]);
+    rgba.set(shades[level], offset);
+  }
+  return fromRgba(image).webp(CUTOUT_WEBP).toBuffer();
 }
 
 /**
@@ -116,22 +144,33 @@ async function findOriginals(sourceFolder: string): Promise<Original[]> {
   return originals;
 }
 
-function prepareOriginal({ kind, id }: Original, input: Buffer): Promise<Buffer> {
+async function prepareOriginal({ kind, id }: Original, input: Buffer): Promise<{ name: string; output: Buffer }[]> {
+  if (kind !== 'pawn') return [{ name: id, output: await preparePicture(kind, id, input) }];
+  const silver = await prepareCutout(input, 'magenta', true);
+  return [
+    { name: `silver-${id}`, output: silver },
+    { name: `gold-${id}`, output: await prepareGoldPawn(silver) },
+  ];
+}
+
+function preparePicture(kind: ArtKind, id: string, input: Buffer): Promise<Buffer> {
   if (kind === 'background') return prepareBackground(input);
   if (kind === 'sheet') return prepareLineArt(input);
   return prepareCutout(input, id === 'rainbow' ? 'white' : 'magenta');
 }
 
 /**
- * Prepares every original found in `<sourceFolder>/<kind>/<id>.(png|jpg|jpeg)` and writes it to `<outputFolder>/<kind>/<id>.webp`.
- * Nothing is written when a kind or an id is unknown, or when any original cannot be prepared.
+ * Prepares every original found in `<sourceFolder>/<kind>/<id>.(png|jpg|jpeg)` and writes it to
+ * `<outputFolder>/<kind>/<id>.webp`. A pawn gives two files, `silver-<id>.webp` and the golden `gold-<id>.webp` made
+ * from it. Nothing is written when a kind or an id is unknown, or when any original cannot be prepared.
  */
 export async function prepareFolder(sourceFolder: string, outputFolder: string): Promise<{ file: string; bytes: number }[]> {
   const prepared: { file: string; output: Buffer }[] = [];
   for (const original of await findOriginals(sourceFolder)) {
     try {
-      const output = await prepareOriginal(original, await readFile(original.file));
-      prepared.push({ file: join(outputFolder, original.kind, `${original.id}.webp`), output });
+      for (const { name, output } of await prepareOriginal(original, await readFile(original.file))) {
+        prepared.push({ file: join(outputFolder, original.kind, `${name}.webp`), output });
+      }
     } catch (cause) {
       throw new Error(`${original.file}: ${(cause as Error).message}`, { cause });
     }

@@ -6,6 +6,7 @@ import { CardFace } from './memory/MemoryCard';
 import { MemoryPicture } from './memory/MemoryPicture';
 import { MemoryScreen } from './memory/MemoryScreen';
 import { createMemory } from './memory/rules';
+import type { SeatPicture } from './shared/SeatPawn';
 import { createSnakes } from './snakes/rules';
 import { SnakesBoard } from './snakes/SnakesBoard';
 import { SnakesScreen } from './snakes/SnakesScreen';
@@ -19,6 +20,7 @@ export type GameScreenProps<Game extends GameId> = {
 
 export interface GameDefinition<Game extends GameId> {
   title: string;
+  seatPicture: SeatPicture;
   sizeLabels: Readonly<Record<GameSize, string>>;
   create(size: GameSize, seats: Seat[]): GameStates[Game];
   sizePicture(size: GameSize): JSX.Element;
@@ -31,6 +33,7 @@ export interface GameDefinition<Game extends GameId> {
 export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
   snakes: {
     title: TEXT.snakesName,
+    seatPicture: 'pawn',
     sizeLabels: TEXT.boardSizes,
     create: createSnakes,
     sizePicture: (size) => <SnakesBoard size={size} />,
@@ -50,6 +53,7 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
   },
   memory: {
     title: TEXT.memoryName,
+    seatPicture: 'avatar',
     sizeLabels: TEXT.memorySizes,
     create: (size, seats) => createMemory(size, seats, Math.random),
     sizePicture: (size) => <MemoryPicture size={size} />,

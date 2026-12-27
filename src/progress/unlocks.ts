@@ -8,6 +8,7 @@ import {
   type GameId,
   type GameSize,
   type ItemId,
+  type PawnId,
   type Profile,
   type SheetId,
 } from '../data/model';
@@ -18,6 +19,7 @@ type RewardId<Kind extends Reward['kind']> = Extract<Reward, { kind: Kind }>['id
 export interface Unlocked {
   items: ItemId[];
   avatars: AvatarId[];
+  pawns: PawnId[];
   frames: FrameId[];
   backgrounds: BackgroundId[];
   boxStyles: BoxStyle[];
@@ -46,6 +48,7 @@ export function unlocked(profile: Profile): Unlocked {
   return {
     items: idsOf('item'),
     avatars: idsOf('avatar'),
+    pawns: idsOf('pawn'),
     frames: idsOf('frame'),
     backgrounds: idsOf('background'),
     boxStyles: hasThirdStyle

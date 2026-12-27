@@ -1,3 +1,4 @@
+import type { PawnFigure, PawnMetal } from '../data/model';
 import { artUrl, type ArtKind } from './art-images';
 import { DRAFT_ART, PLACEHOLDER_ART, SHEET_PLACEHOLDER, UNKNOWN_PLACEHOLDER } from './draft-art';
 import './styles/base.css';
@@ -5,8 +6,9 @@ import './styles/base.css';
 type ArtworkProps = { kind: ArtKind; id: string; label?: string; silhouette?: boolean };
 
 /**
- * Picture of an item, avatar, background or sheet: the webp file when present, otherwise a drawing made in code.
- * Without a label it is decorative and hidden from screen readers.
+ * Picture of an item, avatar, pawn, background or sheet: the webp file when present, otherwise a drawing made in code.
+ * A pawn without its file is the picture of its figure, tinted with its metal. Without a label it is decorative and
+ * hidden from screen readers.
  */
 export function Artwork({ kind, id, label, silhouette }: ArtworkProps) {
   const shared = {
@@ -18,6 +20,14 @@ export function Artwork({ kind, id, label, silhouette }: ArtworkProps) {
 
   if (url) return <img {...shared} class="artwork" src={url} alt={label ?? ''} />;
   if (kind === 'background') return <span {...shared} class="artwork scene" data-scene={id} />;
+  if (kind === 'pawn') {
+    const [metal, figure] = id.split('-') as [PawnMetal, PawnFigure];
+    return (
+      <span {...shared} class="artwork" data-metal={metal}>
+        <Artwork kind={figure === 'rabbit' ? 'avatar' : 'item'} id={figure} />
+      </span>
+    );
+  }
 
   const draft = DRAFT_ART[id];
   const placeholder = kind === 'sheet' ? SHEET_PLACEHOLDER : (PLACEHOLDER_ART[id] ?? UNKNOWN_PLACEHOLDER);

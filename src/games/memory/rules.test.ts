@@ -14,9 +14,9 @@ import { createSequence } from '../../test/random-sequence';
 import { createMemory, flipCard, hideMismatch, isMemoryFinished, MEMORY_GRIDS, memoryWinners } from './rules';
 
 const seats: Seat[] = [
-  { kind: 'guest', avatar: 'cat' },
-  { kind: 'guest', avatar: 'cow' },
-  { kind: 'guest', avatar: 'dragon' },
+  { kind: 'guest', avatar: 'cat', pawn: 'silver-cat' },
+  { kind: 'guest', avatar: 'cow', pawn: 'silver-cow' },
+  { kind: 'guest', avatar: 'dragon', pawn: 'silver-dragon' },
 ];
 
 const cards: ItemId[] = ['die', 'cat', 'die', 'yarn', 'cat', 'yarn'];

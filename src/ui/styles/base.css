@@ -109,8 +109,17 @@
 }
 
 .artwork[data-kind='item'],
-.artwork[data-kind='avatar'] {
+.artwork[data-kind='avatar'],
+.artwork[data-kind='pawn'] {
   filter: var(--obj-filter, none);
+}
+
+.artwork[data-metal='silver'] > .artwork {
+  filter: grayscale(1) contrast(1.15);
+}
+
+.artwork[data-metal='gold'] > .artwork {
+  filter: grayscale(1) contrast(1) brightness(0.8) sepia(1) saturate(3) hue-rotate(-5deg);
 }
 
 .artwork[data-silhouette] {

@@ -94,6 +94,19 @@ export function removeMagentaSpill(rgba: Uint8Array, width: number, height: numb
 }
 
 /**
+ * Turns grey every magenta tint left anywhere on a subject that has no magenta of its own, such as bare metal: the
+ * excess of red and blue over green is subtracted from the colour. The alpha stays as it is.
+ */
+export function removeMagentaTint(rgba: Uint8Array): void {
+  for (let offset = 0; offset < rgba.length; offset += 4) {
+    const tint = Math.min(rgba[offset], rgba[offset + 2]) - rgba[offset + 1];
+    if (tint <= 0) continue;
+    rgba[offset] -= tint;
+    rgba[offset + 2] -= tint;
+  }
+}
+
+/**
  * Bounding box of the pixels whose alpha is above the threshold, or null when there are none.
  */
 export function alphaBounds(

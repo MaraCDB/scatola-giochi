@@ -17,9 +17,9 @@ import { createMemory } from './rules';
 
 const TICK_MS = 50;
 const [anna] = makeProfiles('Anna');
-const owner: Seat = { kind: 'profile', profileId: anna.id, avatar: 'cat' };
-const guest: Seat = { kind: 'guest', avatar: 'cow' };
-const dragon: Seat = { kind: 'guest', avatar: 'dragon' };
+const owner: Seat = { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'silver-cat' };
+const guest: Seat = { kind: 'guest', avatar: 'cow', pawn: 'silver-cow' };
+const dragon: Seat = { kind: 'guest', avatar: 'dragon', pawn: 'silver-dragon' };
 
 function createGame(changes: Partial<MemoryState> = {}): MemoryState {
   return {

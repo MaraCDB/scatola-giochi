@@ -4,10 +4,10 @@ import { makeProfiles } from '../test/render-app';
 import { finishGame } from './finish-game';
 
 const [anna, bruno, carla] = makeProfiles('Anna', 'Bruno', 'Carla');
-const annaSeat: Seat = { kind: 'profile', profileId: anna.id, avatar: 'cat' };
-const brunoSeat: Seat = { kind: 'profile', profileId: bruno.id, avatar: 'cow' };
-const guestSeat: Seat = { kind: 'guest', avatar: 'dragon' };
-const botSeat: Seat = { kind: 'bot', avatar: 'rabbit' };
+const annaSeat: Seat = { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'silver-cat' };
+const brunoSeat: Seat = { kind: 'profile', profileId: bruno.id, avatar: 'cow', pawn: 'silver-cow' };
+const guestSeat: Seat = { kind: 'guest', avatar: 'dragon', pawn: 'silver-dragon' };
+const botSeat: Seat = { kind: 'bot', avatar: 'rabbit', pawn: 'silver-rabbit' };
 
 function snakesWon(seats: Seat[], winner: number | null = 0): SnakesState {
   return { size: 'large', seats, positions: seats.map(() => 1), turn: 0, winner };
@@ -69,7 +69,7 @@ describe('finishGame', () => {
   });
 
   it('skips a profile that was deleted', () => {
-    const goneSeat: Seat = { kind: 'profile', profileId: 'gone', avatar: 'cow' };
+    const goneSeat: Seat = { kind: 'profile', profileId: 'gone', avatar: 'cow', pawn: 'silver-cow' };
     const finished = finishGame(withSaved({ snakes: snakesWon([annaSeat, goneSeat]) }), anna.id, 'snakes');
 
     expect(starsOf(finished)).toEqual([4, 0, 0]);

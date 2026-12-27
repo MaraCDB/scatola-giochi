@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alphaBounds, estimateBackground, keyMagenta, magentaAlpha, removeMagentaSpill } from './keying.ts';
+import { alphaBounds, estimateBackground, keyMagenta, magentaAlpha, removeMagentaSpill, removeMagentaTint } from './keying.ts';
 
 describe('magentaAlpha', () => {
   it('is transparent on magenta and near magenta', () => {
@@ -81,5 +81,20 @@ describe('removeMagentaSpill', () => {
     rgba.set([150, 20, 140, 255], 10 * 4);
     removeMagentaSpill(rgba, 12, 1);
     expect(Array.from(rgba.slice(40, 44))).toEqual([150, 20, 140, 255]);
+  });
+});
+
+describe('removeMagentaTint', () => {
+  it('turns a magenta tint grey wherever it is, without touching the alpha', () => {
+    const rgba = new Uint8Array([200, 20, 180, 255, 130, 120, 125, 128]);
+    removeMagentaTint(rgba);
+    expect([...rgba]).toEqual([40, 20, 20, 255, 125, 120, 120, 128]);
+  });
+
+  it('leaves grey, warm and cool colours as they are', () => {
+    const colours = [128, 128, 128, 255, 222, 156, 24, 255, 40, 90, 200, 255];
+    const rgba = new Uint8Array(colours);
+    removeMagentaTint(rgba);
+    expect([...rgba]).toEqual(colours);
   });
 });

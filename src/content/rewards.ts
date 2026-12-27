@@ -1,4 +1,14 @@
-import type { AvatarId, BackgroundId, FrameId, GameId, GameSize, ItemId, SheetId } from '../data/model';
+import {
+  PAWN_FIGURES,
+  type AvatarId,
+  type BackgroundId,
+  type FrameId,
+  type GameId,
+  type GameSize,
+  type ItemId,
+  type PawnId,
+  type SheetId,
+} from '../data/model';
 
 export const GAME_STARS: Readonly<Record<GameId, Readonly<Record<GameSize, number>>>> = {
   memory: { small: 1, medium: 2, large: 3 },
@@ -8,6 +18,7 @@ export const GAME_STARS: Readonly<Record<GameId, Readonly<Record<GameSize, numbe
 export type Reward =
   | { kind: 'item'; id: ItemId }
   | { kind: 'avatar'; id: AvatarId }
+  | { kind: 'pawn'; id: PawnId }
   | { kind: 'frame'; id: FrameId }
   | { kind: 'background'; id: BackgroundId }
   | { kind: 'sheet'; id: SheetId }
@@ -25,16 +36,25 @@ export const STARTING_REWARDS: readonly Reward[] = [
   { kind: 'item', id: 'die' },
   { kind: 'avatar', id: 'cat' },
   { kind: 'avatar', id: 'cow' },
+  { kind: 'pawn', id: 'silver-cat' },
+  { kind: 'pawn', id: 'silver-cow' },
   { kind: 'frame', id: 'plain' },
   { kind: 'background', id: 'plain' },
   { kind: 'size', game: 'memory', id: 'small' },
   { kind: 'size', game: 'snakes', id: 'small' },
 ];
 
+const FIRST_GOLDEN_PAWN_LEVEL = 13;
+
+const GOLDEN_PAWN_REWARDS: Readonly<Record<number, readonly Reward[]>> = Object.fromEntries(
+  PAWN_FIGURES.map((figure, index) => [FIRST_GOLDEN_PAWN_LEVEL + index, [{ kind: 'pawn', id: `gold-${figure}` }]]),
+);
+
 export const REWARDS: Readonly<Record<number, readonly Reward[]>> = {
   2: [
     { kind: 'item', id: 'cat' },
     { kind: 'sheet', id: 'coloring-1' },
+    { kind: 'pawn', id: 'silver-car' },
   ],
   3: [
     { kind: 'item', id: 'yarn' },
@@ -45,6 +65,7 @@ export const REWARDS: Readonly<Record<number, readonly Reward[]>> = {
     { kind: 'item', id: 'cow' },
     { kind: 'sheet', id: 'recipe-1' },
     { kind: 'background', id: 'meadow' },
+    { kind: 'pawn', id: 'silver-hen' },
   ],
   5: [
     { kind: 'item', id: 'dragon' },
@@ -55,6 +76,7 @@ export const REWARDS: Readonly<Record<number, readonly Reward[]>> = {
     { kind: 'item', id: 'crown' },
     { kind: 'boxStyle', id: 'second' },
     { kind: 'sheet', id: 'together-1' },
+    { kind: 'pawn', id: 'silver-rocket' },
   ],
   7: [
     { kind: 'item', id: 'rocket' },
@@ -65,6 +87,7 @@ export const REWARDS: Readonly<Record<number, readonly Reward[]>> = {
     { kind: 'item', id: 'fish' },
     { kind: 'size', game: 'memory', id: 'large' },
     { kind: 'frame', id: 'dots' },
+    { kind: 'pawn', id: 'silver-rabbit' },
   ],
   9: [
     { kind: 'item', id: 'car' },
@@ -75,6 +98,7 @@ export const REWARDS: Readonly<Record<number, readonly Reward[]>> = {
     { kind: 'item', id: 'hen' },
     { kind: 'size', game: 'snakes', id: 'large' },
     { kind: 'sheet', id: 'craft-2' },
+    { kind: 'pawn', id: 'silver-castle' },
   ],
   11: [
     { kind: 'item', id: 'castle' },
@@ -84,5 +108,7 @@ export const REWARDS: Readonly<Record<number, readonly Reward[]>> = {
   12: [
     { kind: 'item', id: 'rainbow' },
     { kind: 'sheet', id: 'together-2' },
+    { kind: 'pawn', id: 'silver-dragon' },
   ],
+  ...GOLDEN_PAWN_REWARDS,
 };

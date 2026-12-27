@@ -123,9 +123,50 @@ describe('prepareFolder', () => {
     expect(await readdir(join(output, 'item'))).toEqual(['cat.webp']);
   });
 
+  it('writes a silver and a golden picture', async () => {
+    await mkdir(join(source, 'pawn'), { recursive: true });
+    await writeFile(join(source, 'pawn', 'hen.jpeg'), await subjectOn(MAGENTA, '#b0b4b8'));
+
+    const written = await prepareFolder(source, output);
+
+    expect(written.map(({ file }) => file)).toEqual(
+      ['silver-hen', 'gold-hen'].map((id) => join(output, 'pawn', `${id}.webp`)),
+    );
+    const silver = await readOutput('pawn', 'silver-hen');
+    const gold = await readOutput('pawn', 'gold-hen');
+    const centre = (256 * 512 + 256) * 4;
+    const [red, green, blue] = gold.rgba.slice(centre, centre + 3);
+    expect(red - green).toBeGreaterThan(20);
+    expect(green - blue).toBeGreaterThan(40);
+    expect(Math.abs(silver.rgba[centre] - silver.rgba[centre + 2])).toBeLessThan(20);
+    expect([alphaAt(gold, 0, 0), alphaAt(gold, 256, 256)]).toEqual([0, 255]);
+  });
+
+  it('removes the magenta left inside a pawn and keeps it inside another picture', async () => {
+    const metal = await sharp(await subjectOn(MAGENTA, '#808488'))
+      .composite([{ input: block(20, 20, '#a02890'), left: 80, top: 150 }])
+      .png()
+      .toBuffer();
+    for (const kind of ['pawn', 'item']) {
+      await mkdir(join(source, kind), { recursive: true });
+      await writeFile(join(source, kind, 'hen.png'), metal);
+    }
+
+    await prepareFolder(source, output);
+
+    const centre = (256 * 512 + 256) * 4;
+    const tintOf = async (kind: string, id: string) => {
+      const [red, green, blue] = (await readOutput(kind, id)).rgba.slice(centre, centre + 3);
+      return Math.min(red, blue) - green;
+    };
+    expect(await tintOf('pawn', 'silver-hen')).toBeLessThan(20);
+    expect(await tintOf('item', 'hen')).toBeGreaterThan(80);
+  });
+
   it.each([
     ['items', 'cat.png', 'Unknown kind "items"'],
     ['item', 'unicorn.png', 'Unknown item id "unicorn"'],
+    ['pawn', 'silver-cat.png', 'Unknown pawn id "silver-cat"'],
   ])('fails on %s/%s without writing anything', async (kind, fileName, message) => {
     await addOriginal('avatar', 'cat.png');
     await addOriginal(kind, fileName);

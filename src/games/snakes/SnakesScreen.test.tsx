@@ -14,9 +14,9 @@ import { SnakesScreen } from './SnakesScreen';
 
 const TICK_MS = 50;
 const [anna] = makeProfiles('Anna');
-const owner = { kind: 'profile', profileId: anna.id, avatar: 'cat' } as const;
-const againstBot = createSnakes('small', [owner, { kind: 'bot', avatar: 'cow' }]);
-const againstGuest = createSnakes('small', [owner, { kind: 'guest', avatar: 'cow' }]);
+const owner = { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'silver-cat' } as const;
+const againstBot = createSnakes('small', [owner, { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' }]);
+const againstGuest = createSnakes('small', [owner, { kind: 'guest', avatar: 'cow', pawn: 'silver-cow' }]);
 
 let time = 0;
 
@@ -350,7 +350,7 @@ describe('SnakesScreen', () => {
   });
 
   it('does not overwrite a newer game with an old roll, and takes it over', async () => {
-    const newer = createSnakes('medium', [owner, { kind: 'guest', avatar: 'dragon' }, { kind: 'bot', avatar: 'cow' }]);
+    const newer = createSnakes('medium', [owner, { kind: 'guest', avatar: 'dragon', pawn: 'silver-dragon' }, { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' }]);
     const elsewhere = { ...newer, positions: [9, 12, 20], turn: 1 };
     const { played, onLeave } = renderGame(againstGuest, 4, 2);
     writeInAnotherTab(elsewhere);

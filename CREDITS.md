@@ -24,7 +24,7 @@ La configurazione di Vite, TypeScript ed ESLint, il file `publish.json` e il cal
 
 ## Immagini
 
-Generate con l'intelligenza artificiale (Google Gemini) da Mara il 2026-12-25 e il 2026-12-26, poi ritagliate con `tools/images/prepare-art.ts`.
+Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-25 e il 2026-12-27, poi ritagliate con `tools/images/prepare-art.ts`.
 
 | Immagine | File |
 | --- | --- |
@@ -44,6 +44,22 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara il 2026-12-25 e 
 | Mucca che saluta (avatar) | `src/assets/art/avatar/cow.webp` |
 | Drago che saluta (avatar) | `src/assets/art/avatar/dragon.webp` |
 | Coniglio che saluta (avatar) | `src/assets/art/avatar/rabbit.webp` |
+| Gallina d'argento (pedina) | `src/assets/art/pawn/silver-hen.webp` |
+| Gallina d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-hen.webp` |
+| Gatto d'argento (pedina) | `src/assets/art/pawn/silver-cat.webp` |
+| Gatto d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-cat.webp` |
+| Mucca d'argento (pedina) | `src/assets/art/pawn/silver-cow.webp` |
+| Mucca d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-cow.webp` |
+| Automobile d'argento (pedina) | `src/assets/art/pawn/silver-car.webp` |
+| Automobile d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-car.webp` |
+| Razzo d'argento (pedina) | `src/assets/art/pawn/silver-rocket.webp` |
+| Razzo d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-rocket.webp` |
+| Coniglio d'argento (pedina) | `src/assets/art/pawn/silver-rabbit.webp` |
+| Coniglio d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-rabbit.webp` |
+| Castello d'argento (pedina) | `src/assets/art/pawn/silver-castle.webp` |
+| Castello d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-castle.webp` |
+| Drago d'argento (pedina) | `src/assets/art/pawn/silver-dragon.webp` |
+| Drago d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-dragon.webp` |
 | Prato (sfondo) | `src/assets/art/background/meadow.webp` |
 | Notte (sfondo) | `src/assets/art/background/night.webp` |
 

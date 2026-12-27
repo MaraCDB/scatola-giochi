@@ -6,8 +6,8 @@ import { createSequence } from '../../test/random-sequence';
 import { createSnakes, playTurn, rollDie } from './rules';
 
 const seats: Seat[] = [
-  { kind: 'guest', avatar: 'cat' },
-  { kind: 'bot', avatar: 'cow' },
+  { kind: 'guest', avatar: 'cat', pawn: 'silver-cat' },
+  { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' },
 ];
 
 function createGameAt(position: number): SnakesState {

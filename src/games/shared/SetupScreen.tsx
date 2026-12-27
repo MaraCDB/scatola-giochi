@@ -17,8 +17,9 @@ import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
 import { GAMES } from '../registry';
 import { GameHeader } from './GameHeader';
+import { findFreePawn } from './pawns';
 import { SeatPawn } from './SeatPawn';
-import { buildSeats, findFreeAvatar, HAS_ROBOT, seatName } from './seats';
+import { buildSeats, findFreeAvatar, HAS_ROBOT, seatName, type GuestLook } from './seats';
 import './setup.css';
 
 type SetupScreenProps = {
@@ -36,18 +37,18 @@ export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScr
   const focusTarget = useViewFocus('setup');
   const isLeftoverTap = useTapSettle('setup');
   const [chosenIds, setChosenIds] = useState<string[]>([]);
-  const [guestAvatars, setGuestAvatars] = useState<AvatarId[]>([]);
+  const [guests, setGuests] = useState<GuestLook[]>([]);
   const [isBotAsked, setIsBotAsked] = useState(false);
   const [size, setSize] = useState<GameSize>('small');
   const [robotHopCount, setRobotHopCount] = useState(0);
   const hasStarted = useRef(false);
   const addGuestButton = useRef<HTMLButtonElement>(null);
-  const { title, sizeLabels, sizePicture } = GAMES[game];
+  const { title, sizeLabels, sizePicture, seatPicture } = GAMES[game];
   const openSizes = unlocked(owner).sizes[game];
 
   const chosen = chosenIds.flatMap((id) => siblings.find((sibling) => sibling.id === id) ?? []);
-  const seats = buildSeats(game, owner, chosen, guestAvatars, isBotAsked);
-  const isOwnerAlone = chosen.length + guestAvatars.length === 0;
+  const seats = buildSeats(game, owner, chosen, guests, isBotAsked);
+  const isOwnerAlone = chosen.length + guests.length === 0;
   const hasBot = seats.some((seat) => seat.kind === 'bot');
   const isFull = seats.length === MAX_SEATS;
   const profiles = [owner, ...siblings];
@@ -73,11 +74,12 @@ export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScr
 
   function addGuest() {
     forgetRobotOfLonelyOwner();
-    setGuestAvatars([...guestAvatars, findFreeAvatar(seats.filter((seat) => seat.kind !== 'bot'))]);
+    const taken = seats.filter((seat) => seat.kind !== 'bot');
+    setGuests([...guests, { avatar: findFreeAvatar(taken), pawn: findFreePawn(taken) }]);
   }
 
   function removeGuest(removed: AvatarId) {
-    setGuestAvatars(seats.flatMap((seat) => (seat.kind === 'guest' && seat.avatar !== removed ? [seat.avatar] : [])));
+    setGuests(seats.filter((seat) => seat.kind === 'guest' && seat.avatar !== removed));
     addGuestButton.current?.focus();
   }
 
@@ -111,14 +113,14 @@ export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScr
                       aria-label={`${TEXT.removeSeat} ${name}`}
                       onClick={tap(() => removeGuest(seat.avatar))}
                     >
-                      <SeatPawn seat={seat} index={index} />
+                      <SeatPawn seat={seat} index={index} picture={seatPicture} />
                       <span class="seat-remove-badge">
                         <Icon name="close" />
                       </span>
                     </button>
                   ) : (
                     <span role="img" aria-label={name}>
-                      <SeatPawn seat={seat} index={index} />
+                      <SeatPawn seat={seat} index={index} picture={seatPicture} />
                     </span>
                   )}
                 </li>

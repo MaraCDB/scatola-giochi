@@ -10,6 +10,7 @@ import {
   MAX_PROFILES,
   MAX_SEATS,
   MEMORY_CARD_COUNTS,
+  PAWN_IDS,
   SLOT_COUNT,
   SNAKES_CELL_COUNTS,
   type AppData,
@@ -24,8 +25,6 @@ export type ValidationResult = { status: 'ok'; data: AppData } | { status: 'newe
 
 type RawRecord = Record<string, unknown>;
 
-const VERSION_STEPS: readonly ((document: RawRecord) => RawRecord)[] = [];
-
 const MIN_SNAKES_SEATS = 2;
 const MIN_MEMORY_SEATS = 1;
 const MAX_FACE_UP_CARDS = 2;
@@ -33,6 +32,8 @@ const MAX_FACE_UP_CARDS = 2;
 function isRecord(value: unknown): value is RawRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
+const VERSION_STEPS: readonly ((document: RawRecord) => RawRecord)[] = [addPawns];
 
 function isOneOf<Option extends string>(options: readonly Option[], value: unknown): value is Option {
   return (options as readonly unknown[]).includes(value);
@@ -67,7 +68,7 @@ function isItemId(value: unknown): value is ItemId {
 }
 
 function isSeat(value: unknown): value is Seat {
-  if (!isRecord(value) || !isOneOf(AVATAR_IDS, value.avatar)) return false;
+  if (!isRecord(value) || !isOneOf(AVATAR_IDS, value.avatar) || !isOneOf(PAWN_IDS, value.pawn)) return false;
   if (value.kind === 'profile') return isFilledText(value.profileId);
   return value.kind === 'guest' || value.kind === 'bot';
 }
@@ -135,6 +136,7 @@ function isProfile(value: unknown): value is Profile {
     isFilledText(value.name) &&
     value.name.length <= MAX_NAME_LENGTH &&
     isOneOf(AVATAR_IDS, value.avatar) &&
+    isOneOf(PAWN_IDS, value.pawn) &&
     isOneOf(BOX_STYLES, value.startStyle) &&
     (value.secondStyle === null || isOneOf(BOX_STYLES, value.secondStyle)) &&
     isOneOf(BOX_STYLES, value.boxStyle) &&
@@ -165,9 +167,29 @@ function dropBrokenGames(profile: unknown): unknown {
   };
 }
 
-function dropBrokenGamesOfProfiles(document: RawRecord): RawRecord {
+function changeProfiles(document: RawRecord, change: (profile: unknown) => unknown): RawRecord {
   const { profiles } = document;
-  return Array.isArray(profiles) ? { ...document, profiles: profiles.map(dropBrokenGames) } : document;
+  return Array.isArray(profiles) ? { ...document, profiles: profiles.map(change) } : document;
+}
+
+function withAvatarPawn(value: unknown): unknown {
+  if (!isRecord(value) || !isOneOf(AVATAR_IDS, value.avatar)) return value;
+  return { ...value, pawn: `silver-${value.avatar}` };
+}
+
+function withSeatPawns(state: unknown): unknown {
+  if (!isRecord(state) || !Array.isArray(state.seats)) return state;
+  return { ...state, seats: state.seats.map(withAvatarPawn) };
+}
+
+function withProfilePawns(profile: unknown): unknown {
+  if (!isRecord(profile) || !isRecord(profile.savedGames)) return withAvatarPawn(profile);
+  const games = Object.entries(profile.savedGames).map(([game, state]) => [game, withSeatPawns(state)]);
+  return withAvatarPawn({ ...profile, savedGames: Object.fromEntries(games) });
+}
+
+function addPawns(document: RawRecord): RawRecord {
+  return { ...changeProfiles(document, withProfilePawns), version: 2 };
 }
 
 function dropBrokenLastProfile(document: RawRecord): RawRecord {
@@ -207,6 +229,6 @@ export function upgradeAndValidate(raw: unknown, { canDropBrokenGames = false } 
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) return { status: 'invalid' };
   if (version > CURRENT_VERSION) return { status: 'newer' };
   const upgraded = VERSION_STEPS.slice(version - 1).reduce((current, upgrade) => upgrade(current), raw);
-  const document = dropBrokenLastProfile(canDropBrokenGames ? dropBrokenGamesOfProfiles(upgraded) : upgraded);
+  const document = dropBrokenLastProfile(canDropBrokenGames ? changeProfiles(upgraded, dropBrokenGames) : upgraded);
   return isAppData(document) ? { status: 'ok', data: document } : { status: 'invalid' };
 }

@@ -17,16 +17,19 @@ describe('pendingCelebration', () => {
 
   it('lists every level passed together', () => {
     expect(listed({ ...anna, stars: 12 })).toEqual([
-      [2, ['item:cat', 'sheet:coloring-1']],
+      [2, ['item:cat', 'sheet:coloring-1', 'pawn:silver-car']],
       [3, ['item:yarn', 'size:memory:medium', 'frame:rope']],
-      [4, ['item:cow', 'sheet:recipe-1', 'background:meadow']],
+      [4, ['item:cow', 'sheet:recipe-1', 'background:meadow', 'pawn:silver-hen']],
     ]);
   });
 
   it('records the prizes of one level and keeps the others pending', () => {
     const marked = markCelebrated({ ...anna, stars: 6 }, 2);
 
-    expect(marked).toMatchObject({ celebratedLevel: 2, celebratedRewards: ['item:cat', 'sheet:coloring-1'] });
+    expect(marked).toMatchObject({
+      celebratedLevel: 2,
+      celebratedRewards: ['item:cat', 'sheet:coloring-1', 'pawn:silver-car'],
+    });
     expect(listed(marked).map(([level]) => level)).toEqual([3]);
   });
 
@@ -52,17 +55,23 @@ describe('pendingCelebration', () => {
     expect(listed({ ...seen, secondStyle: 'tin' })).toEqual([[11, ['boxStyle:third']]]);
   });
 
-  it('celebrates level 13 without prizes', () => {
+  it('celebrates a golden pawn at level 13', () => {
     const seen = celebrateAll({ ...anna, secondStyle: 'tin', stars: 90 });
 
-    expect(listed({ ...seen, stars: 100 })).toEqual([[13, []]]);
-    expect(celebrateAll({ ...seen, stars: 100 }).celebratedLevel).toBe(13);
+    expect(listed({ ...seen, stars: 100 })).toEqual([[13, ['pawn:gold-cat']]]);
+  });
+
+  it('celebrates level 21 without prizes', () => {
+    const seen = celebrateAll({ ...anna, secondStyle: 'tin', stars: 170 });
+
+    expect(listed({ ...seen, stars: 180 })).toEqual([[21, []]]);
+    expect(celebrateAll({ ...seen, stars: 180 }).celebratedLevel).toBe(21);
   });
 
   it('stays short for a very large number of stars', () => {
     const parties = pendingCelebration({ ...anna, stars: Number.MAX_SAFE_INTEGER });
 
-    expect(parties).toHaveLength(21);
+    expect(parties).toHaveLength(29);
     expect(parties.at(-1)).toEqual({ level: 900719925474102, rewards: [] });
   });
 });

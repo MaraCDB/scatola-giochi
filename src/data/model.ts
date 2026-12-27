@@ -1,6 +1,7 @@
 export const BOX_STYLES = ['tin', 'cardboard', 'print'] as const;
 export const ITEM_IDS = ['die', 'cat', 'yarn', 'cow', 'dragon', 'crown', 'rocket', 'fish', 'car', 'hen', 'castle', 'rainbow'] as const;
 export const AVATAR_IDS = ['cat', 'cow', 'dragon', 'rabbit'] as const;
+export const PAWN_FIGURES = ['cat', 'cow', 'car', 'hen', 'rocket', 'rabbit', 'castle', 'dragon'] as const;
 export const FRAME_IDS = ['plain', 'rope', 'dots'] as const;
 export const BACKGROUND_IDS = ['plain', 'meadow', 'night'] as const;
 export const GAME_IDS = ['snakes', 'memory'] as const;
@@ -10,14 +11,21 @@ export const SHEET_IDS = ['coloring-1', 'coloring-2', 'recipe-1', 'recipe-2', 'c
 export type BoxStyle = (typeof BOX_STYLES)[number];
 export type ItemId = (typeof ITEM_IDS)[number];
 export type AvatarId = (typeof AVATAR_IDS)[number];
+export type PawnFigure = (typeof PAWN_FIGURES)[number];
+export type PawnMetal = 'silver' | 'gold';
+export type PawnId = `${PawnMetal}-${PawnFigure}`;
 export type FrameId = (typeof FRAME_IDS)[number];
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 export type GameSize = (typeof GAME_SIZES)[number];
 export type SheetId = (typeof SHEET_IDS)[number];
 
+export const PAWN_IDS: readonly PawnId[] = (['silver', 'gold'] as const).flatMap((metal) =>
+  PAWN_FIGURES.map((figure) => `${metal}-${figure}` as const),
+);
+
 export type Seat =
-  | { kind: 'profile'; profileId: string; avatar: AvatarId }
-  | { kind: 'guest' | 'bot'; avatar: AvatarId };
+  | { kind: 'profile'; profileId: string; avatar: AvatarId; pawn: PawnId }
+  | { kind: 'guest' | 'bot'; avatar: AvatarId; pawn: PawnId };
 export interface SnakesState { size: GameSize; seats: Seat[]; positions: number[]; turn: number; winner: number | null }
 export interface MemoryState { size: GameSize; seats: Seat[]; cards: ItemId[]; matchedBy: (number | null)[]; faceUp: number[]; turn: number }
 export interface GameStates { snakes: SnakesState; memory: MemoryState }
@@ -25,16 +33,16 @@ export type GameId = keyof GameStates;
 export type Slots = readonly (ItemId | null)[];
 
 export interface Profile {
-  id: string; name: string; avatar: AvatarId;
+  id: string; name: string; avatar: AvatarId; pawn: PawnId;
   startStyle: BoxStyle; secondStyle: BoxStyle | null; boxStyle: BoxStyle;
   frame: FrameId; background: BackgroundId; slots: Slots;
   stars: number; celebratedLevel: number; celebratedRewards: string[];
   savedGames: { [Game in GameId]: GameStates[Game] | null };
   createdAt: string;
 }
-export interface AppData { version: 1; profiles: Profile[]; settings: { muted: boolean; volume: number }; lastExportAt: string | null; lastProfileId?: string }
+export interface AppData { version: 2; profiles: Profile[]; settings: { muted: boolean; volume: number }; lastExportAt: string | null; lastProfileId?: string }
 
-export const CURRENT_VERSION: AppData['version'] = 1;
+export const CURRENT_VERSION: AppData['version'] = 2;
 export const MAX_PROFILES = 6;
 export const MAX_SEATS = 4;
 export const SLOT_COUNT = 6;
