@@ -48,6 +48,29 @@
   height: 96px;
 }
 
+.box-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.box-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+[data-box-style='cardboard'] .box-title {
+  font-size: 24px;
+}
+
+[data-box-style='print'] .box-title {
+  font-size: 27px;
+  font-weight: 900;
+}
+
 .style-preview-slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

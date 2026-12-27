@@ -57,19 +57,35 @@ describe('Stage', () => {
       </Stage>,
     );
     const button = screen.getByText('gioco');
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('');
     button.focus();
 
     media.set(ROTATED_PHONE_QUERY, true);
 
-    expect(screen.getByRole('status').textContent).toContain(TEXT.turnUpright);
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toContain(TEXT.turnUpright);
+    expect(status.closest('[inert]')).toBeNull();
     expect(button.closest('[inert]')).not.toBeNull();
     button.blur();
 
     media.set(ROTATED_PHONE_QUERY, false);
 
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(status.textContent).toBe('');
     expect(screen.getByText('gioco')).toBe(button);
     expect(document.activeElement).toBe(button);
+  });
+
+  it.each([
+    { device: 'phone', width: 844, height: 390, isAsked: true },
+    { device: 'small tablet', width: 960, height: 600, isAsked: false },
+  ])('takes a $device on its side for a turned phone: $isAsked', ({ width, height, isAsked }) => {
+    vi.stubGlobal('screen', { width, height });
+    stubMedia(ROTATED_PHONE_QUERY);
+    const { container } = render(<Stage>gioco</Stage>);
+
+    expect(screen.queryByText(TEXT.turnUpright) !== null).toBe(isAsked);
+    expect(container.querySelector('.stage-content')!.hasAttribute('inert')).toBe(isAsked);
   });
 
   it('pauses what it holds only while the phone is turned', () => {

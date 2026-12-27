@@ -34,20 +34,6 @@
   box-shadow: var(--inside-shadow);
 }
 
-.box-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.box-title {
-  margin: 0;
-  font-size: 23px;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
 .avatar {
   flex: none;
   width: 62px;

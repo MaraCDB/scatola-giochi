@@ -5,7 +5,7 @@ import { TEXT } from '../content/text.it';
  */
 export function TurnUpright() {
   return (
-    <div class="turn-upright" role="status">
+    <div class="turn-upright">
       <svg viewBox="-54 -54 108 108" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <g class="turn-upright-phone" stroke="#2d211a" stroke-width="3">
           <rect x="-19" y="-36" width="38" height="72" rx="8" fill="#ef8a2b" />

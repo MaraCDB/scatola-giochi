@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { ROTATED_PHONE_QUERY, TABLET_FRAME_QUERY, useMediaQuery } from '../ui/media';
+import { TABLET_FRAME_QUERY, useMediaQuery, useRotatedPhone } from '../ui/media';
 import { PauseContext } from '../ui/pause';
 import { TurnUpright } from './TurnUpright';
 import './stage.css';
@@ -11,7 +11,7 @@ import './stage.css';
  */
 export function Stage({ children }: { children: ComponentChildren }) {
   const isFramed = useMediaQuery(TABLET_FRAME_QUERY);
-  const isRotated = useMediaQuery(ROTATED_PHONE_QUERY);
+  const isRotated = useRotatedPhone();
   const content = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -30,7 +30,9 @@ export function Stage({ children }: { children: ComponentChildren }) {
       <div ref={content} class="stage-content">
         <PauseContext.Provider value={isRotated}>{children}</PauseContext.Provider>
       </div>
-      {isRotated && <TurnUpright />}
+      <div class="turn-upright-region" role="status">
+        {isRotated && <TurnUpright />}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 .child-view {
-  --box-left: calc(228px + env(safe-area-inset-left));
+  --profile-column-width: 212px;
+  --box-left: calc(var(--profile-column-width) + 16px + env(safe-area-inset-left));
   --box-right: max(16px, env(safe-area-inset-right));
 }
 
@@ -111,7 +112,7 @@
 }
 
 .child-view[data-lid-motion] > .box-screen {
-  animation: box-appear 0.95s linear both;
+  animation: box-appear var(--lid-motion-duration) linear both;
 }
 
 .child-view[data-lid-motion='closing'] > .box-screen {

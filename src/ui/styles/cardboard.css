@@ -34,10 +34,6 @@
   font-weight: 400;
 }
 
-[data-box-style='cardboard'] .box-title {
-  font-size: 24px;
-}
-
 .box[data-box-style='cardboard']::before,
 .box[data-box-style='cardboard']::after {
   content: '';

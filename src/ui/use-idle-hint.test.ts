@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/preact';
 import { h } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PauseContext } from './pause';
 import { useIdleHint } from './use-idle-hint';
 
 function Probe({ enabled }: { enabled: boolean }) {
@@ -52,6 +53,23 @@ describe('useIdleHint', () => {
     await act(() => rerender(h(Probe, { enabled: true })));
 
     expect(container.textContent).toBe('hidden');
+  });
+
+  it('does not count while paused and starts from zero after', async () => {
+    const view = (isPaused: boolean) =>
+      h(PauseContext.Provider, { value: isPaused }, h(Probe, { enabled: true }));
+    const { container, rerender } = render(view(false));
+    await wait(3000);
+
+    await act(() => rerender(view(true)));
+    await wait(10000);
+    expect(container.textContent).toBe('hidden');
+    await act(() => rerender(view(false)));
+    await wait(4999);
+    expect(container.textContent).toBe('hidden');
+    await wait(1);
+
+    expect(container.textContent).toBe('shown');
   });
 
   it('leaves no timer behind', () => {

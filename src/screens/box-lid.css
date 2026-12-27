@@ -221,7 +221,7 @@
 
   .lid-bar {
     position: sticky;
-    bottom: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
     order: 1;
     align-self: flex-start;
     margin: -62px 0 -16px calc(14px - var(--side-room));
@@ -256,7 +256,7 @@
 
 .child-view[data-lid-motion] .box-lid {
   transform-origin: 50% 100%;
-  animation: lid-away 0.95s ease-in-out both;
+  animation: lid-away var(--lid-motion-duration) ease-in-out both;
 }
 
 .child-view[data-lid-motion='closing'] .box-lid {

@@ -33,6 +33,12 @@ body:has(.stage) {
   scrollbar-color: #ffffff80 transparent;
 }
 
+.turn-upright-region {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
 .turn-upright {
   position: fixed;
   inset: 0;

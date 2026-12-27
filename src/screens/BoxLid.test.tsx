@@ -20,7 +20,7 @@ describe('BoxLid', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('shows only the plus on the very first start, then opens the box of the new child', async () => {
+  it('shows only the plus on the very first start, which leads to the name form', async () => {
     renderApp();
     const lid = screen.getByRole('main');
 

@@ -123,7 +123,7 @@ describe('BoxScreen', () => {
     expect(screen.queryByRole('button', { name: TEXT.myProfile })).toBeNull();
   });
 
-  it('goes back to the picker from the profile', async () => {
+  it('goes back to the lid from the exit of the profile', async () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     saveData({ profiles: [profile] });
     renderApp();

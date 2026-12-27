@@ -362,6 +362,8 @@ describe('the lid of the box', () => {
     const { container } = await openBoxOf('Anna');
     expect(container.querySelector('[data-lid-motion="opening"]')).not.toBeNull();
     expect(container.querySelector('.box-lid')?.closest('[inert]')).not.toBeNull();
+    const view = container.querySelector<HTMLElement>('.child-view')!;
+    expect(view.style.getPropertyValue('--lid-motion-duration')).toBe(`${LID_MOTION_MS}ms`);
     await advance(LID_MOTION_MS);
     expect(container.querySelector('[data-lid-motion]')).toBeNull();
     expect(container.querySelector('.box-lid')).toBeNull();

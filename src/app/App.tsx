@@ -25,7 +25,7 @@ import { withTrialGames } from './dev-games';
 import { withDevStars } from './dev-stars';
 import { createRouter, type Route, type Router } from './router';
 import { Stage } from './Stage';
-import { useLidMotion } from './use-lid-motion';
+import { LID_MOTION_MS, useLidMotion } from './use-lid-motion';
 import '../screens/screens.css';
 
 function DevPreview({ load }: { load(): Promise<ComponentType> }) {
@@ -177,6 +177,7 @@ function Screens() {
       class="child-view"
       data-box-style={profile ? profile.boxStyle : lidStyle(data)}
       data-lid-motion={lidMotion ?? undefined}
+      style={{ '--lid-motion-duration': `${LID_MOTION_MS}ms` }}
     >
       <StorageWarning problem={isLidArriving || problem === 'not-saved' ? problem : 'none'} />
       {(!profile || lidMotion) && (

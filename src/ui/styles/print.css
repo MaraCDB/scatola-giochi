@@ -32,8 +32,3 @@
 [data-box-style='print'] :is(.lid-title, .lid-name, .package-name, .profile-name, .profile-heading, .profile-exit) {
   font-weight: 900;
 }
-
-[data-box-style='print'] .box-title {
-  font-size: 27px;
-  font-weight: 900;
-}
