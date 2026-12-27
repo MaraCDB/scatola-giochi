@@ -49,6 +49,21 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: TEXT.appName })).toBeDefined();
   });
 
+  it('says that the game is in development on the lid, in the box and before a game', async () => {
+    const ribbon = () => document.querySelector('.development-ribbon');
+    saveData({ profiles: makeProfiles('Anna') });
+    renderApp();
+    const tap = createTapper();
+    expect(ribbon()).not.toBeNull();
+
+    await tap('Anna');
+    expect(ribbon()).not.toBeNull();
+
+    await tap(TEXT.snakesName);
+    expect(ribbon()!.textContent).toContain(TEXT.developmentNotice);
+    expect(ribbon()!.closest('[inert], .stage')).toBeNull();
+  });
+
   it('shows the failed save in the box', async () => {
     let isFull = false;
     const storage = {

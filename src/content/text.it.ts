@@ -31,6 +31,7 @@ export const STYLE_NAMES: Readonly<Record<BoxStyle, string>> = {
 
 export const TEXT = {
   appName: 'La scatola dei giochi',
+  developmentNotice: 'Gioco in sviluppo! Se vuoi saperne di più o commissionarmene uno, vai su www.maramelchiori.it',
   nameQuestion: 'Chi gioca?',
   nameLabel: 'Nome del bambino',
   next: 'Avanti',

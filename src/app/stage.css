@@ -2,11 +2,22 @@ body:has(.stage) {
   margin: 0;
 }
 
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+}
+
 .stage-content {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden auto;
   container: stage / size;
 }
@@ -14,14 +25,12 @@ body:has(.stage) {
 .stage[data-framed] {
   display: grid;
   place-items: center;
-  height: 100vh;
-  height: 100dvh;
+  container-type: size;
   background: #e6dfd2;
 }
 
 .stage[data-framed] > .stage-content {
-  width: min(1040px, 100vw - 96px, (100vh - 96px) * 1.3667);
-  width: min(1040px, 100vw - 96px, (100dvh - 96px) * 1.3667);
+  width: min(1040px, 100cqw - 96px, (100cqh - 96px) * 1.3667);
   height: auto;
   aspect-ratio: 1.3667;
   border-radius: 22px;

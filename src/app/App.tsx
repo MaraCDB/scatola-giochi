@@ -21,6 +21,7 @@ import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
 import { StorageWarning } from '../screens/StorageWarning';
 import { finishGame } from '../progress/finish-game';
+import { DevelopmentRibbon } from '../ui/DevelopmentRibbon';
 import { withTrialGames } from './dev-games';
 import { withDevStars } from './dev-stars';
 import { createRouter, type Route, type Router } from './router';
@@ -212,8 +213,11 @@ export function App() {
     }
   }
   return (
-    <Stage>
-      <Screens />
-    </Stage>
+    <div class="page">
+      <DevelopmentRibbon />
+      <Stage>
+        <Screens />
+      </Stage>
+    </div>
   );
 }

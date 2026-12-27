@@ -1,0 +1,46 @@
+.development-ribbon {
+  flex: none;
+  padding-top: env(safe-area-inset-top);
+  overflow: clip;
+  background: #23264d;
+  color: #fff;
+  font: 600 14px/22px 'Grandstander', system-ui, sans-serif;
+  text-align: center;
+  -webkit-text-size-adjust: 100%;
+}
+
+.development-ribbon p {
+  margin: 0;
+  padding: 5px max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left));
+}
+
+.development-ribbon [aria-hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .development-ribbon-track {
+    display: flex;
+    width: max-content;
+    animation: development-ribbon 13s linear infinite;
+  }
+
+  .development-ribbon p,
+  .development-ribbon [aria-hidden] {
+    display: block;
+    padding: 5px 24px;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .development-ribbon:hover .development-ribbon-track {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes development-ribbon {
+  to {
+    transform: translateX(calc(-100% / var(--copies)));
+  }
+}
