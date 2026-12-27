@@ -6,8 +6,11 @@ import { AVATAR_NAMES, PREVIEW_TEXT, SOUND_PREVIEW_TEXT, STYLE_NAMES, TEXT } fro
 import type { AppData } from '../data/model';
 import { DATA_KEY } from '../data/storage';
 import { makeFakeAudio } from '../test/fake-audio';
+import { stubMedia } from '../test/media';
 import { createSnakes } from '../games/snakes/rules';
 import { createTapper, makeProfiles, renderApp, saveData } from '../test/render-app';
+import { PORTRAIT_QUERY } from '../ui/media';
+import { LID_MOTION_MS } from './use-lid-motion';
 
 const mute = (data: AppData): AppData => ({ ...data, settings: { ...data.settings, muted: true } });
 
@@ -57,14 +60,14 @@ describe('App', () => {
     } as unknown as Storage;
     const { store, container } = await openBoxOfAnna(storage);
     isFull = true;
-    const box = container.querySelector('main');
+    const box = container.querySelector('.box-screen');
     const title = screen.getByRole('heading', { name: TEXT.boxOf('Anna') });
     expect(screen.queryByRole('alert')).toBeNull();
 
     await act(() => store.update(mute));
 
     expect(screen.getByRole('alert').textContent).toBe(TEXT.storageProblems['not-saved']);
-    expect(container.querySelector('main')).toBe(box);
+    expect(container.querySelector('.box-screen')).toBe(box);
     expect(document.activeElement).toBe(title);
   });
 
@@ -114,12 +117,13 @@ describe('App', () => {
   it('obeys the saved mute and volume on the lid and in the box', async () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     saveData({ profiles: makeProfiles('Anna'), settings: { muted: true, volume: 0.4 } });
-    const { audio } = renderAppWithSound();
+    const { audio, container } = renderAppWithSound();
     expect(screen.getByRole('button', { name: TEXT.unmuteSound })).toBeDefined();
 
     now.mockReturnValue(1000);
     await fireEvent.click(screen.getByRole('button', { name: 'Anna' }));
     expect(audio.played).toHaveLength(0);
+    await vi.waitFor(() => expect(container.querySelector('[data-lid-motion]')).toBeNull(), { timeout: 3000 });
 
     now.mockReturnValue(2000);
     await fireEvent.click(screen.getByRole('button', { name: TEXT.unmuteSound }));
@@ -304,5 +308,169 @@ describe('the way into a game', () => {
     });
 
     expect(screen.getByRole('button', { name: TEXT.startGame })).toBeDefined();
+  });
+});
+
+describe('the lid of the box', () => {
+  let tapOnScreen: ReturnType<typeof createTapper>;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+    localStorage.clear();
+  });
+
+  const advance = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+
+  async function traverse(navigate: () => unknown) {
+    const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+    await navigate();
+    await advance(5);
+    await popped;
+  }
+
+  const goBack = () => traverse(() => window.history.back());
+  const goForward = () => traverse(() => window.history.forward());
+  const tap = (name: string) => (name === TEXT.leaveBox ? traverse(() => tapOnScreen(name)) : tapOnScreen(name));
+
+  function renderSaved(...names: string[]) {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    saveData({ profiles: makeProfiles(...names) });
+    tapOnScreen = createTapper();
+    return renderApp();
+  }
+
+  async function openBoxOf(name: string) {
+    const view = renderSaved(name);
+    await tap(name);
+    return view;
+  }
+
+  it('stays still on the first load', () => {
+    const { container } = renderSaved('Anna');
+
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+    expect(container.querySelector('.box-lid')?.closest('[inert]')).toBeNull();
+  });
+
+  it('lifts the lid away and leaves only the box', async () => {
+    const { container } = await openBoxOf('Anna');
+    expect(container.querySelector('[data-lid-motion="opening"]')).not.toBeNull();
+    expect(container.querySelector('.box-lid')?.closest('[inert]')).not.toBeNull();
+    await advance(LID_MOTION_MS);
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+    expect(container.querySelector('.box-lid')).toBeNull();
+  });
+
+  it('closes the box from the exit and from the browser back button', async () => {
+    for (const leave of [() => tap(TEXT.leaveBox), goBack]) {
+      const { container, unmount } = await openBoxOf('Anna');
+      await advance(LID_MOTION_MS);
+      await leave();
+      expect(container.querySelector('[data-lid-motion="closing"]')).not.toBeNull();
+      await advance(LID_MOTION_MS);
+      expect(container.querySelector('.box-screen')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Anna' })).toBeDefined();
+      unmount();
+    }
+  });
+
+  it('can still exit after going back and forward during the motion', async () => {
+    const { container } = await openBoxOf('Anna');
+    await advance(LID_MOTION_MS);
+    await tap(TEXT.leaveBox);
+    await goForward();
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+    await tap(TEXT.leaveBox);
+    await advance(LID_MOTION_MS);
+    expect(container.querySelector('.box-screen')).toBeNull();
+  });
+
+  it('comes back from a game to the open box without motion', async () => {
+    const { container } = await openBoxOf('Anna');
+    await advance(LID_MOTION_MS);
+    await tap(TEXT.memoryName);
+    await goBack();
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+    expect(container.querySelector('.box-screen')).not.toBeNull();
+  });
+
+  it('changes at once with reduced motion', async () => {
+    stubMedia('(prefers-reduced-motion: reduce)');
+    const { container } = await openBoxOf('Anna');
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+    expect(container.querySelector('.box-lid')).toBeNull();
+  });
+
+  it('gives the focus to the layer that arrives and keeps the other one inert', async () => {
+    const { container } = await openBoxOf('Anna');
+    const boxTitle = () => screen.getByRole('heading', { name: TEXT.boxOf('Anna') });
+    const lidTitle = () => screen.getByRole('heading', { name: TEXT.appName });
+    expect(document.activeElement).toBe(boxTitle());
+
+    await advance(LID_MOTION_MS);
+    await goBack();
+    expect(document.activeElement).toBe(lidTitle());
+    expect(container.querySelector('.box-screen')?.hasAttribute('inert')).toBe(true);
+    expect(container.querySelector('.lid-screen')?.hasAttribute('inert')).toBe(false);
+
+    await goForward();
+    expect(document.activeElement).toBe(boxTitle());
+  });
+
+  it('cuts the opening short on the browser back button', async () => {
+    const { container } = await openBoxOf('Anna');
+
+    await goBack();
+
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+    expect(container.querySelectorAll('main')).toHaveLength(1);
+    expect(container.querySelector('[inert]')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: TEXT.appName }));
+  });
+
+  it('opens for a child just created, with the focus in the box', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    tapOnScreen = createTapper();
+    const { container } = renderApp();
+    await tap(TEXT.addProfile);
+    await fireEvent.input(screen.getByLabelText(TEXT.nameLabel), { target: { value: 'Anna' } });
+    await tap(TEXT.next);
+    await tap(AVATAR_NAMES.cat);
+    await tap(STYLE_NAMES.tin);
+
+    expect(container.querySelector('[data-lid-motion="opening"]')).not.toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: TEXT.boxOf('Anna') }));
+  });
+
+  it('stays still when the child of the box does not exist', async () => {
+    const { container } = renderSaved('Anna');
+
+    await act(() => {
+      window.history.replaceState({ screen: { name: 'box' }, profileId: 'gone' }, '');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+    expect(container.querySelector('.box-screen')).toBeNull();
+    expect(container.querySelector('.box-lid')).not.toBeNull();
+  });
+
+  it('closes the panel over the box as soon as the child leaves', async () => {
+    stubMedia(PORTRAIT_QUERY);
+    const { container } = await openBoxOf('Anna');
+    await advance(LID_MOTION_MS);
+    await tap(TEXT.myProfile);
+
+    await tap(TEXT.leaveBox);
+
+    expect(container.querySelector('[data-lid-motion="closing"]')).not.toBeNull();
+    expect(container.querySelector('.profile-panel')).toBeNull();
+    expect(container.querySelector('.profile-shade')).toBeNull();
   });
 });

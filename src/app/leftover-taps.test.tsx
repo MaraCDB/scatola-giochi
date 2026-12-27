@@ -19,11 +19,16 @@ async function enterName(name: string) {
   await press(TEXT.next);
 }
 
-async function leaveBox() {
+async function pressExit() {
   const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
   await press(TEXT.leaveBox);
   await popped;
   await vi.waitFor(() => screen.getByRole('heading', { name: TEXT.appName }));
+}
+
+async function leaveBox() {
+  await pressExit();
+  await vi.waitFor(() => expect(document.querySelector('.box-screen')).toBeNull(), { timeout: 3000 });
 }
 
 describe('leftover taps', () => {
@@ -87,6 +92,44 @@ describe('leftover taps', () => {
     clock += 400;
     await tap('Bruno');
     expect(screen.getByRole('heading', { name: TEXT.boxOf('Bruno') })).toBeDefined();
+  });
+
+  it('neither starts a game nor opens another box with a second tap while the lid moves', async () => {
+    saveData({ profiles: makeProfiles('Anna', 'Bruno') });
+    const { container } = renderApp();
+    await press('Anna');
+
+    await tap(TEXT.memoryName);
+    expect(window.history.state.screen.name).toBe('box');
+    expect(container.querySelector('.lid-screen')?.hasAttribute('inert')).toBe(true);
+    await vi.waitFor(() => expect(container.querySelector('.lid-screen')).toBeNull(), { timeout: 3000 });
+
+    await pressExit();
+    await tap('Bruno');
+    expect(screen.queryByRole('heading', { name: TEXT.boxOf('Bruno') })).toBeNull();
+    expect(container.querySelector('.box-screen')?.hasAttribute('inert')).toBe(true);
+  });
+
+  it('ignores a second tap on both screens after Back or Forward cut the motion of the lid', async () => {
+    saveData({ profiles: makeProfiles('Anna', 'Bruno') });
+    const { container } = renderApp();
+    await press('Anna');
+
+    await pressExit();
+    expect(container.querySelector('.box-screen')).toBeNull();
+    await tap('Bruno');
+    expect(window.history.state.screen.name).toBe('picker');
+
+    await press('Anna');
+    await vi.waitFor(() => expect(container.querySelector('.lid-screen')).toBeNull(), { timeout: 3000 });
+    await pressExit();
+    window.history.forward();
+    await vi.waitFor(() => expect(container.querySelector('.lid-screen')).toBeNull());
+    await tap(TEXT.memoryName);
+    expect(window.history.state.screen.name).toBe('box');
+
+    await press(TEXT.memoryName);
+    expect(window.history.state.screen.name).toBe('setup');
   });
 
   it('does not open the new child form with a second tap right after the avatar', async () => {

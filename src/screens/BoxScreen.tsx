@@ -12,17 +12,24 @@ import { ProfilePanel } from './ProfilePanel';
 import './screens.css';
 import './box-screen.css';
 
-type BoxScreenProps = { profile: Profile; games: readonly GameId[]; onLeave(): void; onPlay(game: GameId): void };
+type BoxScreenProps = {
+  profile: Profile;
+  games: readonly GameId[];
+  isLeaving?: boolean;
+  onLeave(): void;
+  onPlay(game: GameId): void;
+};
 
 /**
  * The child's box, the home screen of a profile, with only the games inside. The profile stands beside it, or on a
- * portrait screen behind a tab that opens it over the box. `onLeave` is called at most once.
+ * portrait screen behind a tab that opens it over the box. `onLeave` is called at most once. While `isLeaving` it is
+ * inert and the panel over the box is gone.
  */
-export function BoxScreen({ profile, games, onLeave, onPlay }: BoxScreenProps) {
+export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay }: BoxScreenProps) {
   const focusTarget = useViewFocus(profile.id);
   const isPortrait = usePortrait();
   const [isOpen, setIsOpen] = useState(false);
-  const isPanelOpen = isPortrait && isOpen;
+  const isPanelOpen = isPortrait && isOpen && !isLeaving;
   const isLeftoverTap = useTapSettle(`${profile.id}-${isPanelOpen}`);
   const tab = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -49,6 +56,7 @@ export function BoxScreen({ profile, games, onLeave, onPlay }: BoxScreenProps) {
       class="screen box-screen"
       data-box-style={profile.boxStyle}
       data-portrait={isPortrait || undefined}
+      inert={isLeaving}
       onKeyDown={(event) => {
         if (event.key === 'Escape') close();
       }}
@@ -56,7 +64,7 @@ export function BoxScreen({ profile, games, onLeave, onPlay }: BoxScreenProps) {
       <h1 ref={focusTarget} class="visually-hidden" tabIndex={-1}>
         {TEXT.boxOf(profile.name)}
       </h1>
-      {(!isPortrait || isOpen) && (
+      {(!isPortrait || isPanelOpen) && (
         <ProfilePanel
           profile={profile}
           isLeftoverTap={isLeftoverTap}

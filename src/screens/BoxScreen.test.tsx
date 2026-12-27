@@ -135,7 +135,7 @@ describe('BoxScreen', () => {
     await popped;
 
     await vi.waitFor(() => expect(screen.getByRole('button', { name: profile.name })).toBeDefined());
-    expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull(), { timeout: 3000 });
   });
 
   it('offers snakes and ladders, but not to a tap left over from the previous screen', async () => {

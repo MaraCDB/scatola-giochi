@@ -14,17 +14,20 @@ import './box-lid.css';
 type BoxLidProps = {
   profiles: readonly Profile[];
   isAppStart?: boolean;
+  isLeaving?: boolean;
   onSelect(profileId: string): void;
   onAdd(): void;
 };
 
 /**
  * The closed box seen from above: title, drawings of the games and the faces of the children on its lid, with a button
- * to add one while there is room. It takes the colours of the `data-box-style` around it.
+ * to add one while there is room. It takes the colours of the `data-box-style` around it. While `isLeaving` it is
+ * inert; it takes the focus when it stops leaving.
  */
-export function BoxLid({ profiles, isAppStart, onSelect, onAdd }: BoxLidProps) {
-  const focusTarget = useViewFocus('lid', isAppStart);
-  const isLeftoverTap = useTapSettle('lid', isAppStart);
+export function BoxLid({ profiles, isAppStart, isLeaving, onSelect, onAdd }: BoxLidProps) {
+  const view = isLeaving ? 'leaving-lid' : 'lid';
+  const focusTarget = useViewFocus(view, isAppStart);
+  const isLeftoverTap = useTapSettle(view, isAppStart);
 
   function select(profileId: string) {
     if (!isLeftoverTap()) onSelect(profileId);
@@ -35,7 +38,7 @@ export function BoxLid({ profiles, isAppStart, onSelect, onAdd }: BoxLidProps) {
   }
 
   return (
-    <main class="screen lid-screen">
+    <main class="screen lid-screen" inert={isLeaving}>
       <div class="lid-bar">
         <MuteButton isLeftoverTap={isLeftoverTap} />
       </div>

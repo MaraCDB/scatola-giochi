@@ -25,6 +25,7 @@ import { withTrialGames } from './dev-games';
 import { withDevStars } from './dev-stars';
 import { createRouter, type Route, type Router } from './router';
 import { Stage } from './Stage';
+import { useLidMotion } from './use-lid-motion';
 import '../screens/screens.css';
 
 function DevPreview({ load }: { load(): Promise<ComponentType> }) {
@@ -88,7 +89,9 @@ function Screens() {
   const { profiles, settings } = data;
   const sound = useSound();
   const [router] = useState(() => createRouter(window.history, window));
-  const { screen, profileId } = useRoute(router);
+  const route = useRoute(router);
+  const { screen } = route;
+  const { motion, boxProfileId, visit } = useLidMotion(route);
   const isAppStart = useRef(true);
   const starredIds = useRef(new Set<string>());
 
@@ -139,8 +142,9 @@ function Screens() {
     if (!game) {
       return (
         <BoxScreen
-          key={`${profile.id}-${screen.name}`}
+          key={`${profile.id}-${visit}`}
           profile={profile}
+          isLeaving={lidMotion === 'closing'}
           games={import.meta.env.DEV ? withTrialGames(GAME_IDS, window.location.search) : GAME_IDS}
           onLeave={() => router.back()}
           onPlay={(chosen) => router.go({ name: 'setup', game: chosen })}
@@ -163,22 +167,28 @@ function Screens() {
     );
   }
 
-  const profile = profiles.find((candidate) => candidate.id === profileId);
+  const profile = profiles.find((candidate) => candidate.id === boxProfileId);
+  const lidMotion = profile ? motion : null;
+  const isLidArriving = !profile || lidMotion === 'closing';
   const problem = store.problem();
 
   return (
-    <div class="child-view" data-box-style={profile ? profile.boxStyle : lidStyle(data)}>
-      <StorageWarning problem={!profile || problem === 'not-saved' ? problem : 'none'} />
-      {profile ? (
-        childScreen(profile)
-      ) : (
+    <div
+      class="child-view"
+      data-box-style={profile ? profile.boxStyle : lidStyle(data)}
+      data-lid-motion={lidMotion ?? undefined}
+    >
+      <StorageWarning problem={isLidArriving || problem === 'not-saved' ? problem : 'none'} />
+      {(!profile || lidMotion) && (
         <BoxLid
           profiles={profiles}
           isAppStart={isAppStart.current}
+          isLeaving={lidMotion === 'opening'}
           onSelect={openBox}
           onAdd={() => router.go({ name: 'new-profile' })}
         />
       )}
+      {profile && childScreen(profile)}
     </div>
   );
 }
