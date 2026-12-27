@@ -20,6 +20,15 @@ describe('BoxLid', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('shows only the logo with the name of the game and the dragon on the cover', () => {
+    const { container } = renderApp();
+    const cover = container.querySelector<HTMLElement>('.lid-cover')!;
+
+    expect(within(cover).getByRole('heading').contains(within(cover).getByRole('img', { name: TEXT.appName }))).toBe(true);
+    expect(cover.querySelectorAll('img')).toHaveLength(2);
+    expect(cover.querySelector('.lid-dragon img')).not.toBeNull();
+  });
+
   it('shows only the plus on the very first start, which leads to the name form', async () => {
     renderApp();
     const lid = screen.getByRole('main');

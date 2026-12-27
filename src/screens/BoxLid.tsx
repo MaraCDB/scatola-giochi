@@ -1,7 +1,6 @@
+import logoUrl from '../../materials/brand/logo-card.webp';
 import { TEXT } from '../content/text.it';
 import { MAX_PROFILES, type Profile } from '../data/model';
-import { CardFace } from '../games/memory/MemoryCard';
-import { SnakesBoard } from '../games/snakes/SnakesBoard';
 import { Artwork } from '../ui/Artwork';
 import { ChildButton } from '../ui/ChildButton';
 import { Icon } from '../ui/Icon';
@@ -20,7 +19,7 @@ type BoxLidProps = {
 };
 
 /**
- * The closed box seen from above: title, drawings of the games and the faces of the children on its lid, with a button
+ * The closed box seen from above: logo, dragon and the faces of the children on its lid, with a button
  * to add one while there is room. It takes the colours of the `data-box-style` around it. While `isLeaving` it is
  * inert; it takes the focus when it stops leaving.
  */
@@ -43,25 +42,13 @@ export function BoxLid({ profiles, isAppStart, isLeaving, onSelect, onAdd }: Box
         <MuteButton isLeftoverTap={isLeftoverTap} />
       </div>
       <div class="box-lid">
-        <h1 ref={focusTarget} class="lid-title" tabIndex={-1}>
-          {TEXT.appName}
-        </h1>
-        <div class="lid-cover" aria-hidden="true">
+        <div class="lid-cover">
           <div class="lid-drawings">
-            <span class="lid-board">
-              <SnakesBoard size="small" />
-            </span>
-            <span class="lid-card lid-card-back">
-              <CardFace item={null} />
-            </span>
-            <span class="lid-card lid-card-face">
-              <CardFace item="hen" />
-            </span>
+            <h1 ref={focusTarget} class="lid-logo" tabIndex={-1}>
+              <img src={logoUrl} alt={TEXT.appName} />
+            </h1>
             <span class="lid-dragon">
               <Artwork kind="item" id="dragon" />
-            </span>
-            <span class="lid-die">
-              <Artwork kind="item" id="die" />
             </span>
           </div>
         </div>

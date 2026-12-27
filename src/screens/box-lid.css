@@ -26,74 +26,38 @@
     0 24px 26px #0007;
 }
 
-.lid-title {
-  margin: 0;
-  font-size: clamp(30px, min(12.8cqw, 8cqh), 50px);
-  line-height: 0.98;
-  text-align: center;
-  text-wrap: balance;
-}
-
 .lid-cover {
   display: grid;
   flex: 1 1 0;
   align-self: stretch;
   place-items: center;
-  min-height: 96px;
+  min-height: 176px;
   container-type: size;
 }
 
 .lid-drawings {
   position: relative;
-  width: min(580px, 94cqw, 100cqh * 290 / 262);
-  aspect-ratio: 290 / 262;
-  container-type: inline-size;
+  width: min(580px, 84cqw, 100cqh * 560 / 568);
+  aspect-ratio: 560 / 568;
 }
 
-.lid-drawings > * {
-  position: absolute;
+.lid-logo {
+  aspect-ratio: 560 / 548;
+  margin: 0;
+}
+
+.lid-logo > img {
   display: block;
-  aspect-ratio: 1;
-}
-
-.lid-board {
-  box-sizing: border-box;
-  top: 9.2%;
-  left: 2.8%;
-  width: 60.7%;
-  border: 1.72cqw solid #fff;
-  border-radius: 2.76cqw;
-  box-shadow: 0 5px 8px #0006;
-  rotate: -10deg;
-}
-
-.lid-card {
-  width: 28.3%;
-  filter: drop-shadow(0 3px 2px #0006);
-}
-
-.lid-card-back {
-  top: 0;
-  right: 11.7%;
-  rotate: 8deg;
-}
-
-.lid-card-face {
-  top: 25.2%;
-  right: 0;
-  rotate: 22deg;
+  width: 100%;
+  height: 100%;
 }
 
 .lid-dragon {
+  position: absolute;
   bottom: 0;
-  left: 29%;
-  width: 40%;
-}
-
-.lid-die {
-  right: 6.9%;
-  bottom: 2.3%;
-  width: 35.9%;
+  left: 81.6%;
+  width: 34%;
+  aspect-ratio: 1;
 }
 
 .lid-faces {
@@ -163,7 +127,7 @@
   }
 
   .lid-cover {
-    min-height: 72px;
+    min-height: 132px;
   }
 
   .lid-faces {
@@ -194,10 +158,6 @@
 }
 
 @container stage (min-width: 700px) and (min-height: 700px) {
-  .lid-title {
-    font-size: min(9.4cqw, 8.6cqh, 72px);
-  }
-
   .lid-faces {
     --column: 106px;
   }
