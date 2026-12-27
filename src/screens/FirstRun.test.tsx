@@ -48,7 +48,7 @@ describe('FirstRun', () => {
     await press(STYLE_NAMES.print);
 
     expect(store.get().profiles).toMatchObject([{ name: 'Anna', avatar: 'cow', startStyle: 'print' }]);
-    expect(screen.getByRole('heading', { name: 'Anna' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: TEXT.boxOf('Anna') })).toBeDefined();
     expect(window.history.state).toMatchObject({ screen: { name: 'box' }, profileId: store.get().profiles[0].id });
   });
 
@@ -164,7 +164,7 @@ describe('FirstRun', () => {
     await press(TEXT.addProfile);
     await createChild('Anna');
 
-    expect(screen.getByRole('heading', { name: 'Anna' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: TEXT.boxOf('Anna') })).toBeDefined();
     expect(window.history.length).toBe(lidDepth + 1);
   });
 
@@ -177,7 +177,7 @@ describe('FirstRun', () => {
     await press(TEXT.addProfile);
     await createChild('Bruno');
 
-    expect(screen.getByRole('heading', { name: 'Bruno' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: TEXT.boxOf('Bruno') })).toBeDefined();
     expect(window.history.length).toBe(lidDepth + 1);
   });
 
@@ -195,7 +195,7 @@ describe('FirstRun', () => {
 
     await press('Anna');
 
-    expect(screen.getByRole('heading', { name: 'Anna' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: TEXT.boxOf('Anna') })).toBeDefined();
   });
 
   it('goes back to the lid with the warning when an added child cannot be saved', async () => {

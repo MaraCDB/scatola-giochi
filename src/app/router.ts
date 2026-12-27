@@ -1,4 +1,4 @@
-import { SHEET_IDS, type GameId, type SheetId } from '../data/model';
+import { GAME_IDS, SHEET_IDS, type GameId, type SheetId } from '../data/model';
 
 export type Screen =
   | { name: 'picker' | 'new-profile' | 'box' | 'wardrobe' | 'drawer' | 'parents' }
@@ -18,7 +18,6 @@ export interface Router {
 }
 
 const PLAIN_NAMES = ['picker', 'new-profile', 'box', 'wardrobe', 'drawer', 'parents'] as const;
-const GAME_IDS: readonly GameId[] = ['snakes', 'memory'];
 const PICKER: Route = { screen: { name: 'picker' }, profileId: null };
 
 function asRecord(value: unknown): Record<string, unknown> {

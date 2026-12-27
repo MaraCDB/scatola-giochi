@@ -58,7 +58,7 @@ describe('App', () => {
     const { store, container } = await openBoxOfAnna(storage);
     isFull = true;
     const box = container.querySelector('main');
-    const title = screen.getByRole('heading', { name: 'Anna' });
+    const title = screen.getByRole('heading', { name: TEXT.boxOf('Anna') });
     expect(screen.queryByRole('alert')).toBeNull();
 
     await act(() => store.update(mute));

@@ -61,6 +61,6 @@ describe('focus', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(heading(TEXT.appName)));
 
     await press('Anna');
-    expect(document.activeElement).toBe(heading('Anna'));
+    expect(document.activeElement).toBe(heading(TEXT.boxOf('Anna')));
   });
 });

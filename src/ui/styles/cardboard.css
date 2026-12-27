@@ -30,7 +30,7 @@
   --lid-edge: inset 0 0 0 2px #8d6336, 0 12px 0 #8d6336;
 }
 
-[data-box-style='cardboard'] :is(.lid-title, .lid-name) {
+[data-box-style='cardboard'] :is(.lid-title, .lid-name, .package-name, .profile-name, .profile-heading, .profile-exit) {
   font-weight: 400;
 }
 
@@ -45,6 +45,7 @@
   z-index: 2;
   width: 92px;
   height: 25px;
+  pointer-events: none;
   transform: rotate(-38deg);
 }
 
@@ -52,6 +53,20 @@
   top: 4px;
   left: -22px;
   background: repeating-linear-gradient(60deg, #ffd23fdd 0 9px, #ff8a3ddd 9px 18px);
+}
+
+.box-screen .box[data-box-style='cardboard']::before,
+.box-screen .box[data-box-style='cardboard']::after {
+  width: 76px;
+  height: 22px;
+}
+
+.box-screen .box[data-box-style='cardboard']::before {
+  left: -11px;
+}
+
+.box-screen .box[data-box-style='cardboard']::after {
+  right: -11px;
 }
 
 .box[data-box-style='cardboard']::after {

@@ -1,31 +1,53 @@
-import { fireEvent, screen } from '@testing-library/preact';
+import { fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ITEM_NAMES, TEXT } from '../content/text.it';
+import { TEXT } from '../content/text.it';
+import { GAME_IDS } from '../data/model';
+import { stubMedia } from '../test/media';
 import { makeProfiles, renderApp, renderWithStore, saveData } from '../test/render-app';
+import { PORTRAIT_QUERY } from '../ui/media';
 import { BoxScreen } from './BoxScreen';
 
 const [profile] = makeProfiles('Anna');
 
+function renderBox(changes: Partial<typeof profile> = {}, onPlay = vi.fn()) {
+  return renderWithStore(
+    <BoxScreen profile={{ ...profile, ...changes }} games={GAME_IDS} onLeave={vi.fn()} onPlay={onPlay} />,
+  );
+}
+
+function takeClock() {
+  let time = performance.now();
+  vi.spyOn(performance, 'now').mockImplementation(() => time);
+  return () => {
+    time += 1000;
+  };
+}
+
 describe('BoxScreen', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     localStorage.clear();
   });
 
-  it('shows six slots with the die first', () => {
-    const { container } = renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} onPlay={vi.fn()} />);
-    const slots = [...container.querySelectorAll('.slot')];
+  it('holds only the games inside the box', () => {
+    const { container } = renderBox();
+    const inside = within(container.querySelector<HTMLElement>('.box-inside')!);
 
-    expect(slots).toHaveLength(6);
-    expect(slots[0].getAttribute('aria-label')).toBe(ITEM_NAMES.die);
-    expect(screen.getAllByRole('img', { name: TEXT.emptySlot })).toHaveLength(5);
-    expect(container.querySelectorAll('button.slot')).toHaveLength(1);
+    expect(inside.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      TEXT.snakesName,
+      TEXT.memoryName,
+    ]);
+  });
+
+  it('names the screen after the child', () => {
+    renderBox();
+
+    expect(screen.getByRole('heading', { level: 1, name: TEXT.boxOf('Anna') })).toBeDefined();
   });
 
   it('applies the box style to the whole screen, with frame and background on the box', () => {
-    const { container } = renderWithStore(
-      <BoxScreen profile={{ ...profile, frame: 'rope', background: 'night' }} onLeave={vi.fn()} onPlay={vi.fn()} />,
-    );
+    const { container } = renderBox({ frame: 'rope', background: 'night' });
 
     expect(container.querySelector('main')?.dataset.boxStyle).toBe('cardboard');
     expect(container.querySelector<HTMLElement>('.box')?.dataset).toMatchObject({
@@ -33,9 +55,75 @@ describe('BoxScreen', () => {
       frame: 'rope',
       background: 'night',
     });
+    expect(container.querySelector<HTMLElement>('.profile-favourites')?.dataset.background).toBe('night');
   });
 
-  it('goes back to the picker from the avatar', async () => {
+  it('keeps the profile always open beside the box in landscape', () => {
+    renderBox();
+
+    expect(screen.getByRole('button', { name: TEXT.leaveBox })).toBeDefined();
+    expect(screen.queryByRole('button', { name: TEXT.myProfile })).toBeNull();
+    expect(screen.queryByRole('button', { name: TEXT.closeProfile })).toBeNull();
+  });
+
+  it('opens the profile from its tab in portrait and gives the focus back', async () => {
+    stubMedia(PORTRAIT_QUERY);
+    renderBox();
+    const tab = screen.getByRole('button', { name: TEXT.myProfile });
+    expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
+    takeClock()();
+    await fireEvent.click(tab);
+    const panel = screen.getByRole('complementary', { name: TEXT.myProfile });
+
+    expect(panel.contains(document.activeElement)).toBe(true);
+    await fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: TEXT.myProfile }));
+  });
+
+  it.each([
+    ['its button', () => screen.getByRole('button', { name: TEXT.closeProfile })],
+    ['a tap outside', () => document.querySelector('.profile-shade')!],
+  ])('closes the panel with %s, with the rest inert while it is open', async (_way, closer) => {
+    stubMedia(PORTRAIT_QUERY);
+    const { container } = renderBox();
+    const settle = takeClock();
+    settle();
+    const tab = screen.getByRole('button', { name: TEXT.myProfile });
+    await fireEvent.click(tab);
+    const rest = container.querySelector('.box-stage')!;
+
+    expect(rest.hasAttribute('inert')).toBe(true);
+    expect(tab.getAttribute('aria-expanded')).toBe('true');
+    expect(rest.contains(screen.getByRole('complementary'))).toBe(false);
+
+    settle();
+    await fireEvent.click(closer());
+
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(rest.hasAttribute('inert')).toBe(false);
+    expect(tab.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(tab);
+  });
+
+  it('turns the open panel into the column when the screen goes to landscape', async () => {
+    const media = stubMedia(PORTRAIT_QUERY);
+    const { container } = renderBox();
+    takeClock()();
+    await fireEvent.click(screen.getByRole('button', { name: TEXT.myProfile }));
+    screen.getByRole('button', { name: TEXT.closeProfile }).focus();
+
+    media.set(PORTRAIT_QUERY, false);
+
+    const column = screen.getByRole('complementary', { name: TEXT.myProfile });
+    expect(column.hasAttribute('data-overlay')).toBe(false);
+    expect(column.contains(document.activeElement)).toBe(true);
+    expect(container.querySelector('[inert]')).toBeNull();
+    expect(container.querySelector('.profile-shade')).toBeNull();
+    expect(screen.queryByRole('button', { name: TEXT.myProfile })).toBeNull();
+  });
+
+  it('goes back to the picker from the profile', async () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     saveData({ profiles: [profile] });
     renderApp();
@@ -50,23 +138,10 @@ describe('BoxScreen', () => {
     expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
   });
 
-  it('leaves only once on a double tap of the avatar', () => {
-    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
-    const onLeave = vi.fn();
-    renderWithStore(<BoxScreen profile={profile} onLeave={onLeave} onPlay={vi.fn()} />);
-    now.mockReturnValue(1000);
-    const avatar = screen.getByRole('button', { name: TEXT.leaveBox });
-
-    avatar.click();
-    avatar.click();
-
-    expect(onLeave).toHaveBeenCalledTimes(1);
-  });
-
   it('offers snakes and ladders, but not to a tap left over from the previous screen', async () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     const onPlay = vi.fn();
-    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} onPlay={onPlay} />);
+    renderBox({}, onPlay);
     const game = screen.getByRole('button', { name: TEXT.snakesName });
 
     await fireEvent.click(game);
@@ -77,31 +152,22 @@ describe('BoxScreen', () => {
     expect(onPlay).toHaveBeenCalledWith('snakes');
   });
 
-  it('plays the animation of a touched item again at every touch', async () => {
-    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
-    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} onPlay={vi.fn()} />);
-    now.mockReturnValue(1000);
-    const die = screen.getByRole('button', { name: ITEM_NAMES.die });
-    const artwork = () => die.querySelector('.artwork');
-    const before = artwork();
+  it('ignores a leftover tap on the tab, and on a game just after the panel closes', async () => {
+    stubMedia(PORTRAIT_QUERY);
+    const settle = takeClock();
+    const onPlay = vi.fn();
+    renderBox({}, onPlay);
+    const tab = screen.getByRole('button', { name: TEXT.myProfile });
 
-    await fireEvent.click(die);
-    const first = artwork();
-    await fireEvent.click(die);
+    await fireEvent.click(tab);
+    expect(screen.queryByRole('complementary')).toBeNull();
 
-    expect(die.hasAttribute('data-playing')).toBe(true);
-    expect(first).not.toBe(before);
-    expect(artwork()).not.toBe(first);
-  });
+    settle();
+    await fireEvent.click(tab);
+    settle();
+    await fireEvent.click(document.querySelector('.profile-shade')!);
+    await fireEvent.click(screen.getByRole('button', { name: TEXT.snakesName }));
 
-  it('ignores the second tap of a double tap made on the previous screen', async () => {
-    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
-    renderWithStore(<BoxScreen profile={profile} onLeave={vi.fn()} onPlay={vi.fn()} />);
-    const die = screen.getByRole('button', { name: ITEM_NAMES.die });
-
-    now.mockReturnValue(120);
-    await fireEvent.click(die);
-
-    expect(die.hasAttribute('data-playing')).toBe(false);
+    expect(onPlay).not.toHaveBeenCalled();
   });
 });

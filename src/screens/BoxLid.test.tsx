@@ -49,7 +49,7 @@ describe('BoxLid', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: 'Bruno' }));
 
-    expect(screen.getByRole('heading', { name: 'Bruno' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: TEXT.boxOf('Bruno') })).toBeDefined();
   });
 
   it('wears the box style of the last child who played', () => {

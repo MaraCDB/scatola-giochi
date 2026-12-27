@@ -1,56 +1,43 @@
-import { useRef, useState } from 'preact/hooks';
-import { ITEM_NAMES, TEXT } from '../content/text.it';
-import type { GameId, ItemId, Profile } from '../data/model';
-import { MemoryPicture } from '../games/memory/MemoryPicture';
-import { SnakesBoard } from '../games/snakes/SnakesBoard';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { TEXT } from '../content/text.it';
+import type { GameId, Profile } from '../data/model';
 import { Artwork } from '../ui/Artwork';
 import { BoxFrame } from '../ui/BoxFrame';
-import { ChildButton } from '../ui/ChildButton';
-import { Icon } from '../ui/Icon';
-import { LevelHeader } from '../ui/LevelHeader';
 import { MuteButton } from '../ui/MuteButton';
+import { usePortrait } from '../ui/use-portrait';
 import { useTapSettle } from '../ui/useTapSettle';
 import { useViewFocus } from '../ui/useViewFocus';
+import { GameShelf } from './GameShelf';
+import { ProfilePanel } from './ProfilePanel';
 import './screens.css';
 import './box-screen.css';
 
-const MEMORY_BUTTON_CARDS: (ItemId | null)[] = [null, 'cat', null, null, null, null];
-
-function FilledSlot({ itemId, isLeftoverTap }: { itemId: ItemId; isLeftoverTap(): boolean }) {
-  const [playCount, setPlayCount] = useState(0);
-
-  function play() {
-    if (!isLeftoverTap()) setPlayCount((count) => count + 1);
-  }
-
-  return (
-    <button
-      type="button"
-      class="slot slot-button"
-      aria-label={ITEM_NAMES[itemId]}
-      data-playing={playCount > 0 ? true : undefined}
-      onClick={play}
-    >
-      <Artwork key={playCount} kind="item" id={itemId} />
-    </button>
-  );
-}
-
-type BoxScreenProps = { profile: Profile; onLeave(): void; onPlay(game: GameId): void };
+type BoxScreenProps = { profile: Profile; games: readonly GameId[]; onLeave(): void; onPlay(game: GameId): void };
 
 /**
- * The child's box, the home screen of a profile. Its items play a short animation and cannot be moved here.
- * The avatar leaves the box: `onLeave` is called at most once.
+ * The child's box, the home screen of a profile, with only the games inside. The profile stands beside it, or on a
+ * portrait screen behind a tab that opens it over the box. `onLeave` is called at most once.
  */
-export function BoxScreen({ profile, onLeave, onPlay }: BoxScreenProps) {
+export function BoxScreen({ profile, games, onLeave, onPlay }: BoxScreenProps) {
   const focusTarget = useViewFocus(profile.id);
-  const isLeftoverTap = useTapSettle(profile.id);
-  const hasLeft = useRef(false);
+  const isPortrait = usePortrait();
+  const [isOpen, setIsOpen] = useState(false);
+  const isPanelOpen = isPortrait && isOpen;
+  const isLeftoverTap = useTapSettle(`${profile.id}-${isPanelOpen}`);
+  const tab = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
 
-  function leave() {
-    if (hasLeft.current || isLeftoverTap()) return;
-    hasLeft.current = true;
-    onLeave();
+  useLayoutEffect(() => {
+    if (wasOpen.current && !isOpen) tab.current?.focus();
+    wasOpen.current = isOpen;
+  }, [isOpen]);
+
+  function open() {
+    if (!isLeftoverTap()) setIsOpen(true);
+  }
+
+  function close() {
+    setIsOpen(false);
   }
 
   function play(game: GameId) {
@@ -58,45 +45,44 @@ export function BoxScreen({ profile, onLeave, onPlay }: BoxScreenProps) {
   }
 
   return (
-    <main class="screen box-screen" data-box-style={profile.boxStyle}>
-      <BoxFrame boxStyle={profile.boxStyle} frame={profile.frame} background={profile.background}>
-        <header class="box-header">
-          <button type="button" class="avatar-button" aria-label={TEXT.leaveBox} onClick={leave}>
-            <span class="avatar">
-              <Artwork kind="avatar" id={profile.avatar} />
-            </span>
-            <span class="avatar-badge">
-              <Icon name="back" />
-            </span>
+    <main
+      class="screen box-screen"
+      data-box-style={profile.boxStyle}
+      data-portrait={isPortrait || undefined}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') close();
+      }}
+    >
+      <h1 ref={focusTarget} class="visually-hidden" tabIndex={-1}>
+        {TEXT.boxOf(profile.name)}
+      </h1>
+      {(!isPortrait || isOpen) && (
+        <ProfilePanel
+          profile={profile}
+          isLeftoverTap={isLeftoverTap}
+          onExit={onLeave}
+          onClose={isPortrait ? close : undefined}
+        />
+      )}
+      <div class="box-stage" inert={isPanelOpen}>
+        {isPortrait && (
+          <button
+            ref={tab}
+            type="button"
+            class="profile-tab"
+            aria-label={TEXT.myProfile}
+            aria-expanded={isOpen}
+            onClick={open}
+          >
+            <Artwork kind="avatar" id={profile.avatar} />
           </button>
-          <div class="box-identity">
-            <h1 ref={focusTarget} class="box-title" tabIndex={-1}>
-              {profile.name}
-            </h1>
-            <LevelHeader stars={profile.stars} />
-          </div>
-          <MuteButton isLeftoverTap={isLeftoverTap} />
-        </header>
-        <div class="box-slots">
-          {profile.slots.map((itemId, index) =>
-            itemId ? (
-              <FilledSlot key={itemId} itemId={itemId} isLeftoverTap={isLeftoverTap} />
-            ) : (
-              <div key={index} class="slot" role="img" aria-label={TEXT.emptySlot}>
-                <Icon name="plus" />
-              </div>
-            ),
-          )}
-        </div>
-        <div class="box-games">
-          <ChildButton class="game-button" label={TEXT.snakesName} onPress={() => play('snakes')}>
-            <SnakesBoard size="small" />
-          </ChildButton>
-          <ChildButton class="game-button" label={TEXT.memoryName} onPress={() => play('memory')}>
-            <MemoryPicture size="small" cards={MEMORY_BUTTON_CARDS} />
-          </ChildButton>
-        </div>
-      </BoxFrame>
+        )}
+        <MuteButton isLeftoverTap={isLeftoverTap} />
+        <BoxFrame boxStyle={profile.boxStyle} frame={profile.frame} background={profile.background}>
+          <GameShelf games={games} onPlay={play} />
+        </BoxFrame>
+      </div>
+      {isPanelOpen && <div class="profile-shade" aria-hidden="true" onClick={close} />}
     </main>
   );
 }

@@ -3,6 +3,7 @@ export const ITEM_IDS = ['die', 'cat', 'yarn', 'cow', 'dragon', 'crown', 'rocket
 export const AVATAR_IDS = ['cat', 'cow', 'dragon', 'rabbit'] as const;
 export const FRAME_IDS = ['plain', 'rope', 'dots'] as const;
 export const BACKGROUND_IDS = ['plain', 'meadow', 'night'] as const;
+export const GAME_IDS = ['snakes', 'memory'] as const;
 export const GAME_SIZES = ['small', 'medium', 'large'] as const;
 export const SHEET_IDS = ['coloring-1', 'coloring-2', 'recipe-1', 'recipe-2', 'craft-1', 'craft-2', 'together-1', 'together-2'] as const;
 

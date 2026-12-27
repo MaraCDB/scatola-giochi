@@ -1,6 +1,8 @@
 import type { ComponentType, JSX } from 'preact';
 import { TEXT } from '../content/text.it';
 import type { BoxStyle, GameId, GameSize, GameStates, Seat } from '../data/model';
+import { Artwork } from '../ui/Artwork';
+import { CardFace } from './memory/MemoryCard';
 import { MemoryPicture } from './memory/MemoryPicture';
 import { MemoryScreen } from './memory/MemoryScreen';
 import { createMemory } from './memory/rules';
@@ -21,6 +23,8 @@ export interface GameDefinition<Game extends GameId> {
   create(size: GameSize, seats: Seat[]): GameStates[Game];
   sizePicture(size: GameSize): JSX.Element;
   savedPicture(saved: GameStates[Game]): JSX.Element;
+  packageColors: { light: string; strong: string };
+  packagePicture(): JSX.Element;
   Screen: ComponentType<GameScreenProps<Game>>;
 }
 
@@ -31,6 +35,17 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
     create: createSnakes,
     sizePicture: (size) => <SnakesBoard size={size} />,
     savedPicture: (saved) => <SnakesBoard size={saved.size} seats={saved.seats} positions={saved.positions} />,
+    packageColors: { light: '#bfe3f5', strong: '#2f8f83' },
+    packagePicture: () => (
+      <>
+        <span class="package-board">
+          <SnakesBoard size="small" />
+        </span>
+        <span class="package-die">
+          <Artwork kind="item" id="die" />
+        </span>
+      </>
+    ),
     Screen: SnakesScreen,
   },
   memory: {
@@ -43,6 +58,17 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
         size={saved.size}
         cards={saved.cards.map((item, index) => (saved.matchedBy[index] === null ? null : item))}
       />
+    ),
+    packageColors: { light: '#ffd98a', strong: '#ef8a2b' },
+    packagePicture: () => (
+      <>
+        <span class="package-card package-card-back">
+          <CardFace item={null} />
+        </span>
+        <span class="package-card package-card-face">
+          <CardFace item="fish" />
+        </span>
+      </>
     ),
     Screen: MemoryScreen,
   },

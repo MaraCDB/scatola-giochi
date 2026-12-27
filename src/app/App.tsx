@@ -1,7 +1,15 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSound, useSoundUnlock } from '../audio/sound-context';
-import { MAX_PROFILES, type GameId, type GameSize, type GameStates, type Profile, type Seat } from '../data/model';
+import {
+  GAME_IDS,
+  MAX_PROFILES,
+  type GameId,
+  type GameSize,
+  type GameStates,
+  type Profile,
+  type Seat,
+} from '../data/model';
 import { addProfile, createProfile, lidStyle } from '../data/profiles';
 import { useAppData, useStore } from '../data/store-context';
 import { GAMES } from '../games/registry';
@@ -13,6 +21,7 @@ import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
 import { StorageWarning } from '../screens/StorageWarning';
 import { finishGame } from '../progress/finish-game';
+import { withTrialGames } from './dev-games';
 import { withDevStars } from './dev-stars';
 import { createRouter, type Route, type Router } from './router';
 import { Stage } from './Stage';
@@ -132,6 +141,7 @@ function Screens() {
         <BoxScreen
           key={`${profile.id}-${screen.name}`}
           profile={profile}
+          games={import.meta.env.DEV ? withTrialGames(GAME_IDS, window.location.search) : GAME_IDS}
           onLeave={() => router.back()}
           onPlay={(chosen) => router.go({ name: 'setup', game: chosen })}
         />
@@ -175,8 +185,8 @@ function Screens() {
 
 /**
  * Root component of the application, to be rendered inside a `StoreContext` provider. Without a `SoundContext`
- * provider it is silent. In development, `?preview=styles` and `?preview=sounds` show the previews and `?stars=NN` sets
- * the stars of a profile.
+ * provider it is silent. In development, `?preview=styles` and `?preview=sounds` show the previews, `?stars=NN` sets
+ * the stars of a profile and `?games=NN` fills the box with more games.
  */
 export function App() {
   useSoundUnlock(useSound());

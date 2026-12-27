@@ -29,7 +29,7 @@
   --lid-edge: inset 0 0 0 4px #141414, 0 12px 0 #1f5fd0;
 }
 
-[data-box-style='print'] :is(.lid-title, .lid-name) {
+[data-box-style='print'] :is(.lid-title, .lid-name, .package-name, .profile-name, .profile-heading, .profile-exit) {
   font-weight: 900;
 }
 

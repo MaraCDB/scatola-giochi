@@ -86,7 +86,7 @@ describe('leftover taps', () => {
 
     clock += 400;
     await tap('Bruno');
-    expect(screen.getByRole('heading', { name: 'Bruno' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: TEXT.boxOf('Bruno') })).toBeDefined();
   });
 
   it('does not open the new child form with a second tap right after the avatar', async () => {
