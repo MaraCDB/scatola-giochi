@@ -1,9 +1,9 @@
 .hint {
   position: absolute;
-  top: 50%;
+  top: 25%;
   left: 50%;
   z-index: 3;
-  width: 72px;
+  width: min(72px, 86%);
   transform: translate(-48.3%, -25%);
   pointer-events: none;
   animation: hint-press 1s ease-in-out infinite;

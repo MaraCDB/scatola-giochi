@@ -148,10 +148,10 @@ button {
 }
 
 :root :is(button, input):focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
   box-shadow:
-    0 0 0 3px #141414,
+    0 0 0 6px #141414,
     var(--rest-shadow, 0 0 #0000);
 }
 

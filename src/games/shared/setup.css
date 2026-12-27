@@ -294,8 +294,10 @@
 
   .add-name {
     display: -webkit-box;
+    margin-block: -3px;
     overflow: hidden;
     font-size: 14px;
+    line-height: 1.35;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
