@@ -1,1 +1,10 @@
-{"build":"npm ci && npm run build","output":"dist"}
+{
+  "build": "npm ci && npm run build",
+  "output": "dist",
+  "card": {
+    "name": "Scatola dei giochi",
+    "logo": "materials/brand/logo-card.webp",
+    "color": "#4C86C6",
+    "inDevelopment": true
+  }
+}
