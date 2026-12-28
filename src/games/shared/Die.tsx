@@ -1,4 +1,5 @@
 import { TEXT } from '../../content/text.it';
+import './die.css';
 
 const PIPS = [
   [[50, 50]],

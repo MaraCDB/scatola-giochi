@@ -21,7 +21,7 @@ const seats: Seat[] = [
   { kind: 'profile', profileId: owner.id, avatar: owner.avatar, pawn: owner.pawn },
   { kind: 'guest', avatar: 'cow', pawn: 'silver-hen' },
 ];
-const snakes = createSnakes('small', seats);
+const snakes = { ...createSnakes('small', seats), positions: [1, 2] };
 const memory = createMemory('small', seats, () => 0);
 const ignore = () => undefined;
 

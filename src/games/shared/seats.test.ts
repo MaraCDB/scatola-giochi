@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AVATAR_NAMES, TEXT } from '../../content/text.it';
 import type { AvatarId } from '../../data/model';
 import { makeProfiles } from '../../test/render-app';
-import { buildSeats, seatName } from './seats';
+import { buildSeats, seatInitial, seatName } from './seats';
 
 const [anna, bruno, carla, dario, elena] = makeProfiles('Anna', 'Bruno', 'Carla', 'Dario', 'Elena');
 const kinds = (seats: ReturnType<typeof buildSeats>) => seats.map((seat) => seat.kind);
@@ -85,5 +85,35 @@ describe('seatName', () => {
     const seats = buildSeats('snakes', anna, [], guestsOf('cow', 'dragon'), false);
 
     expect([1, 2].map((index) => seatName(seats, index, [anna]))).toEqual([`${TEXT.guest} 1`, `${TEXT.guest} 2`]);
+  });
+});
+
+describe('seatInitial', () => {
+  const initials = (seats: ReturnType<typeof buildSeats>, profiles = [anna]) =>
+    seats.map((_, index) => seatInitial(seats, index, profiles));
+
+  it.each([
+    ['anna', 'A'],
+    [' èlia', 'È'],
+    [' Èlia', 'È'],
+    ['🦊 Leo', '🦊'],
+  ])('takes the first character of the name %j in upper case', (name, initial) => {
+    const seats = buildSeats('memory', anna, [], [], false);
+
+    expect(seatInitial(seats, 0, [{ ...anna, name }])).toBe(initial);
+  });
+
+  it('gives the robot and a single guest the initial of their names', () => {
+    expect(initials(buildSeats('snakes', anna, [], guestsOf('cow'), true))).toEqual(['A', 'O', 'R']);
+  });
+
+  it('gives each of two guests its number', () => {
+    expect(initials(buildSeats('snakes', anna, [], guestsOf('cow', 'dragon'), false))).toEqual(['A', '1', '2']);
+  });
+
+  it('falls back to the animal of a deleted profile', () => {
+    const seats = buildSeats('memory', anna, [], [], false);
+
+    expect(initials(seats, [])).toEqual([AVATAR_NAMES.cat[0].toLocaleUpperCase('it')]);
   });
 });

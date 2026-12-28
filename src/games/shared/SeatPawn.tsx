@@ -6,11 +6,11 @@ import './seat-pawn.css';
 
 export type SeatPicture = 'avatar' | 'pawn';
 
-const SEAT_COLORS = [
-  { face: '#e2472f', edge: '#a92f1d' },
-  { face: '#2b7fc4', edge: '#1d5a8e' },
-  { face: '#ffc61a', edge: '#c08f08' },
-  { face: '#3f9d4f', edge: '#2a7038' },
+export const SEAT_COLORS = [
+  { face: '#e2472f', edge: '#a92f1d', ink: '#fff' },
+  { face: '#2b7fc4', edge: '#1d5a8e', ink: '#fff' },
+  { face: '#ffc61a', edge: '#c08f08', ink: '#141414' },
+  { face: '#3f9d4f', edge: '#2a7038', ink: '#fff' },
 ];
 
 type Plate = { left: number; right: number; bottom: number };

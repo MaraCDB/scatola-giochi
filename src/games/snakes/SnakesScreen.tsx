@@ -12,13 +12,14 @@ import { useViewFocus } from '../../ui/useViewFocus';
 import { useGameGuards, useShownSound } from '../shared/game-hooks';
 import { GameFrame } from '../shared/GameFrame';
 import { GameOver } from '../shared/GameOver';
+import type { PawnMotion } from '../shared/PathBoard';
 import type { Random } from '../shared/random';
 import { saveRematch, saveTurn, type TurnConflict } from '../shared/saved-games';
 import { gameResult, seatName } from '../shared/seats';
 import { TurnRow } from '../shared/TurnRow';
-import { Die } from './Die';
+import { Die } from '../shared/Die';
 import { createSnakes, playTurn, rollDie, type Move } from './rules';
-import { SnakesBoard, type PawnMotion } from './SnakesBoard';
+import { SnakesBoard } from './SnakesBoard';
 import './snakes-screen.css';
 
 const ROLL_MS = 500;

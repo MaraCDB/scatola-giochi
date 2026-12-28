@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_DRAWING, FARM_BOARDS } from '../../content/farm-boards';
 import { GAME_SIZES } from '../../data/model';
-import { cellCenter, jumpPoint, type Point } from './path';
+import type { Point } from '../shared/PathBoard';
+import { cellCenter, jumpPoint } from './path';
 
 const inPixels = ({ x, y }: Point) => [x * BOARD_DRAWING.width, y * BOARD_DRAWING.height];
 

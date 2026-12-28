@@ -60,6 +60,17 @@ export function seatName(seats: readonly Seat[], index: number, profiles: readon
 }
 
 /**
+ * Letter or number that tells a seat apart on the board: the first character of its name in upper case, or the number of
+ * the guest when there is more than one.
+ */
+export function seatInitial(seats: readonly Seat[], index: number, profiles: readonly Profile[]): string {
+  const guests = seats.filter((seat) => seat.kind === 'guest');
+  if (seats[index].kind === 'guest' && guests.length > 1) return String(guests.indexOf(seats[index]) + 1);
+  const [first = ''] = Array.from(seatName(seats, index, profiles).trimStart());
+  return first.toLocaleUpperCase('it');
+}
+
+/**
  * Result of a finished game: congratulations to every winner, or the news that the robot won.
  */
 export function gameResult(seats: readonly Seat[], winners: readonly number[], profiles: readonly Profile[]): string {

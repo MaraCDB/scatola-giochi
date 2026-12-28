@@ -8,9 +8,10 @@ import { createStore } from '../../data/store';
 import { StoreContext } from '../../data/store-context';
 import { makeFullStorage, makeProfiles, renderWithStore, saveData } from '../../test/render-app';
 import { PauseContext } from '../../ui/pause';
+import { placeOnCell } from '../shared/PathBoard';
 import { saveGame } from '../shared/saved-games';
+import { boardShape } from './path';
 import { createSnakes } from './rules';
-import { placePawn } from './SnakesBoard';
 import { SnakesScreen } from './SnakesScreen';
 
 const TICK_MS = 50;
@@ -91,7 +92,7 @@ function watchAnimate() {
 const toPoint = ({ left, top }: Keyframe) => ({ x: parseFloat(String(left)), y: parseFloat(String(top)) });
 
 function expectOnCell(keyframe: Keyframe, size: GameSize, cell: number) {
-  const { left, top } = placePawn(size, cell, 0, 1);
+  const { left, top } = placeOnCell(boardShape(size), cell, 0, 1);
   expect(toPoint(keyframe).x).toBeCloseTo(left * 100);
   expect(toPoint(keyframe).y).toBeCloseTo(top * 100);
 }

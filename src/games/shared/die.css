@@ -1,0 +1,62 @@
+.game-screen {
+  --die-size: 112px;
+}
+
+.die-place {
+  position: relative;
+}
+
+.die {
+  --rest-shadow: 0 6px 0 #0006;
+  box-sizing: border-box;
+  display: block;
+  width: var(--die-size);
+  height: var(--die-size);
+  padding: 8px;
+  border: 4px solid #141414;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--rest-shadow);
+  cursor: pointer;
+}
+
+.die[aria-disabled='true'] {
+  --rest-shadow: 0 0 #0000;
+  border-color: #14141455;
+  cursor: default;
+}
+
+.die > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #141414;
+}
+
+.die[data-rolling] > svg {
+  animation: die-roll 0.5s ease-out;
+}
+
+@keyframes die-roll {
+  from {
+    transform: rotate(-270deg) scale(0.5);
+  }
+}
+
+@container stage (orientation: portrait) and (max-height: 740px) {
+  .game-screen {
+    --die-size: 96px;
+  }
+}
+
+@container stage (orientation: landscape) and (max-height: 600px) {
+  .game-screen {
+    --die-size: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .die[data-rolling] > svg {
+    animation: none;
+  }
+}

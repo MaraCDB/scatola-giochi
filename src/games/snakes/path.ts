@@ -1,10 +1,8 @@
 import { BOARD_DRAWING, FARM_BOARDS, type DrawingPoint } from '../../content/farm-boards';
 import type { GameSize } from '../../data/model';
+import type { PathBoardShape, Point } from '../shared/PathBoard';
 
-export interface Point {
-  x: number;
-  y: number;
-}
+const PAWN_SIZE = 0.1;
 
 const toFraction = (x: number, y: number): Point => ({ x: x / BOARD_DRAWING.width, y: y / BOARD_DRAWING.height });
 
@@ -30,4 +28,20 @@ export function jumpPoint(size: GameSize, from: number, t: number): Point {
   const [startX, startY] = line[segment];
   const [endX, endY] = line[segment + 1];
   return toFraction(startX + (endX - startX) * share, startY + (endY - startY) * share);
+}
+
+/**
+ * Returns the geometry of the board of a size, for the shared path board.
+ */
+export function boardShape(size: GameSize): PathBoardShape {
+  const { jumps, groupScale } = FARM_BOARDS[size];
+  return {
+    widthToHeight: BOARD_DRAWING.width / BOARD_DRAWING.height,
+    cellWidth: PAWN_SIZE * groupScale,
+    pawnSize: PAWN_SIZE,
+    footDrop: 0,
+    cellCenter: (cell) => cellCenter(size, cell),
+    jumpPoint: (from, t) => jumpPoint(size, from, t),
+    isClimbing: (from) => jumps[from] > from,
+  };
 }
