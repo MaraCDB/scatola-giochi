@@ -80,6 +80,26 @@ describe('leftover taps', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
+  it('does not leave for the Lab with a second tap right after leaving the box', async () => {
+    saveData({ profiles: makeProfiles('Anna') });
+    renderApp();
+    await press('Anna');
+    await leaveBox();
+    const isFollowed = vi.fn((event: Event) => {
+      const followed = !event.defaultPrevented;
+      event.preventDefault();
+      return followed;
+    });
+    window.addEventListener('click', isFollowed);
+
+    await fireEvent.click(screen.getByRole('link', { name: TEXT.backToLab }));
+    clock += 400;
+    await fireEvent.click(screen.getByRole('link', { name: TEXT.backToLab }));
+    window.removeEventListener('click', isFollowed);
+
+    expect(isFollowed.mock.results.map(({ value }) => value as boolean)).toEqual([false, true]);
+  });
+
   it('does not open a box with a second tap right after the avatar', async () => {
     saveData({ profiles: makeProfiles('Anna', 'Bruno') });
     renderApp();

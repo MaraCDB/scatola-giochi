@@ -147,7 +147,7 @@ button {
   touch-action: manipulation;
 }
 
-:root :is(button, input):focus-visible {
+:root :is(a, button, input):focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
   box-shadow:
@@ -192,9 +192,19 @@ button {
 
 .mute-button {
   flex: none;
-  width: 64px;
-  height: 64px;
+  align-self: center;
+  justify-self: end;
+  width: 48px;
+  min-width: 0;
+  height: 48px;
+  min-height: 0;
   padding: 0;
+  border-radius: 12px;
+}
+
+.mute-button > .icon {
+  width: 26px;
+  height: 26px;
 }
 
 .icon {

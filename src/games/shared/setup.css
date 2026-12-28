@@ -389,6 +389,13 @@
     bottom: calc(var(--sound-bottom) + 72px);
   }
 
+  .setup-screen > .screen-header > .mute-button.child-button {
+    bottom: calc(var(--sound-bottom) + 8px);
+    left: calc(var(--column-left) + 8px);
+    width: 48px;
+    height: 48px;
+  }
+
   [data-box-style='print'].setup-screen > .screen-header > .child-button {
     border-radius: 0;
   }

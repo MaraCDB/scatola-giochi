@@ -40,6 +40,7 @@ export const TEXT = {
   chooseStyle: 'Scegli la scatola',
   back: 'Indietro',
   leaveBox: 'Esci',
+  backToLab: 'Torna al Lab',
   myProfile: 'Il mio profilo',
   myFavourites: 'I miei preferiti',
   closeProfile: 'Chiudi il profilo',

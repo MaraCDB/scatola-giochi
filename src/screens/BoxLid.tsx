@@ -1,3 +1,4 @@
+import labLogoUrl from '../../materials/brand/lab-logo.svg';
 import logoUrl from '../../materials/brand/logo-card.webp';
 import { TEXT } from '../content/text.it';
 import { MAX_PROFILES, type Profile } from '../data/model';
@@ -10,6 +11,8 @@ import { useViewFocus } from '../ui/useViewFocus';
 import './screens.css';
 import './box-lid.css';
 
+const LAB_URL = 'https://lab.maramelchiori.it/';
+
 type BoxLidProps = {
   profiles: readonly Profile[];
   isAppStart?: boolean;
@@ -20,7 +23,7 @@ type BoxLidProps = {
 
 /**
  * The closed box seen from above: logo, dragon and the faces of the children on its lid, with a button
- * to add one while there is room. It takes the colours of the `data-box-style` around it. While `isLeaving` it is
+ * to add one while there is room, and a link back to the page of the Lab. It takes the colours of the `data-box-style` around it. While `isLeaving` it is
  * inert; it takes the focus when it stops leaving.
  */
 export function BoxLid({ profiles, isAppStart, isLeaving, onSelect, onAdd }: BoxLidProps) {
@@ -36,8 +39,15 @@ export function BoxLid({ profiles, isAppStart, isLeaving, onSelect, onAdd }: Box
     if (!isLeftoverTap()) onAdd();
   }
 
+  function leaveToLab(event: Event) {
+    if (isLeftoverTap()) event.preventDefault();
+  }
+
   return (
     <main class="screen lid-screen" inert={isLeaving}>
+      <a class="lab-link" href={LAB_URL} aria-label={TEXT.backToLab} onClick={leaveToLab}>
+        <img src={labLogoUrl} alt="" draggable={false} />
+      </a>
       <div class="lid-bar">
         <MuteButton isLeftoverTap={isLeftoverTap} />
       </div>

@@ -48,7 +48,8 @@
 }
 
 .box-stage > .mute-button {
-  bottom: var(--sound-bottom);
+  bottom: calc(var(--sound-bottom) + 8px);
+  left: calc(var(--column-left) + 8px);
 }
 
 .box-stage > .box-leave {
@@ -58,7 +59,7 @@
 }
 
 .box-screen[data-portrait] .box-stage > .mute-button {
-  top: max(14px, env(safe-area-inset-top));
+  top: calc(max(14px, env(safe-area-inset-top)) + 8px);
   right: max(14px, env(safe-area-inset-right));
   bottom: auto;
   left: auto;

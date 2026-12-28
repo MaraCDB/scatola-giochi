@@ -43,6 +43,18 @@ describe('BoxLid', () => {
     expect(screen.getByLabelText(TEXT.nameLabel)).toBeDefined();
   });
 
+  it('links back to the page of the Lab from the lid only', async () => {
+    saveData({ profiles: makeProfiles('Anna') });
+    renderApp();
+    const link = () => screen.queryByRole('link', { name: TEXT.backToLab });
+
+    expect(link()?.getAttribute('href')).toBe('https://lab.maramelchiori.it/');
+    expect(link()?.hasAttribute('target')).toBe(false);
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Anna' }));
+    await vi.waitFor(() => expect(link()).toBeNull(), { timeout: 3000 });
+  });
+
   it('hides the plus button with six children', () => {
     saveData({ profiles: makeProfiles('A', 'B', 'C', 'D', 'E', 'F') });
 

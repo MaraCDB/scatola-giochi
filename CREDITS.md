@@ -76,4 +76,6 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-2
 | Pozzo | `src/assets/art/figure/well.webp` |
 | Recinto | `src/assets/art/figure/fence.webp` |
 
+Il logo del Lab (`materials/brand/lab-logo.svg`) è ripreso dal sito della stessa autrice.
+
 Il codice di ritaglio in `tools/images/` è ripreso e adattato da KoKiWord.
