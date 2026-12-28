@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEXT } from '../../content/text.it';
-import type { Profile, Seat } from '../../data/model';
+import type { GameId, Profile, Seat } from '../../data/model';
 import { createTapper, makeProfiles, renderWithStore } from '../../test/render-app';
 import { SetupScreen } from './SetupScreen';
 
@@ -14,11 +14,11 @@ function renderGrownUp() {
   return renderFamily([{ ...anna, stars: 100 }]);
 }
 
-function renderFamily([owner, ...siblings]: Profile[]) {
+function renderFamily([owner, ...siblings]: Profile[], game: GameId = 'snakes') {
   const onStart = vi.fn();
   const onBack = vi.fn();
   const tap = createTapper();
-  renderWithStore(<SetupScreen game="snakes" owner={owner} siblings={siblings} onStart={onStart} onBack={onBack} />);
+  renderWithStore(<SetupScreen game={game} owner={owner} siblings={siblings} onStart={onStart} onBack={onBack} />);
   return { tap, onStart, onBack };
 }
 
@@ -46,6 +46,18 @@ describe('SetupScreen', () => {
     expect(button(TEXT.robot).getAttribute('aria-pressed')).toBe('true');
     expect(button(TEXT.boardSizes.small).getAttribute('aria-pressed')).toBe('true');
     expect(button(TEXT.boardSizes.large).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('seats pawns for the goose, with the robot, and locks the longer boards at the first level', () => {
+    renderFamily(makeProfiles('Anna'), 'goose');
+    const locked = [TEXT.boardSizes.medium, TEXT.boardSizes.large].map(TEXT.lockedSize);
+    const boardRatio = button(TEXT.boardSizes.small).querySelector<HTMLElement>('.path-board')!.style;
+
+    expect(seatedNames()).toEqual(['Anna', TEXT.robot]);
+    expect(seatedAnimals()).toHaveLength(2);
+    expect(seatedAnimals().every((animal) => animal.includes('data-kind="pawn"'))).toBe(true);
+    expect(locked.map((name) => button(name).getAttribute('aria-disabled'))).toEqual(['true', 'true']);
+    expect(Number(boardRatio.getPropertyValue('--board-ratio'))).toBeCloseTo(882 / 1152);
   });
 
   it('keeps the robot, and makes it hop, on a tap while the owner is alone', async () => {

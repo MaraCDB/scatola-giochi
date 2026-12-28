@@ -3,7 +3,7 @@ import { GAMES } from '../games/registry';
 import { ChildButton } from '../ui/ChildButton';
 import './game-shelf.css';
 
-const MAX_GAMES_FILLING_THE_BOX = 2;
+const MAX_GAMES_FILLING_THE_BOX = 3;
 
 type GameShelfProps = { games: readonly GameId[]; onPlay(game: GameId): void };
 

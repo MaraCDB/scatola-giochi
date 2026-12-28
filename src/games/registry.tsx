@@ -65,9 +65,14 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
     ),
     packageColors: { light: '#f9ccd3', strong: '#c64b66' },
     packagePicture: () => (
-      <span class="package-board">
-        <GooseBoard size="small" />
-      </span>
+      <>
+        <span class="package-board package-spiral">
+          <GooseBoard size="small" />
+        </span>
+        <span class="package-goose">
+          <Artwork kind="figure" id="mother-goose" />
+        </span>
+      </>
     ),
     Screen: GooseScreen,
   },

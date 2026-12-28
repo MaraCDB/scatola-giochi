@@ -1,8 +1,10 @@
 import { render } from '@testing-library/preact';
 import type { ComponentChildren } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Seat } from '../data/model';
+import type { GameId, Seat } from '../data/model';
 import { makeProfiles, renderWithStore } from '../test/render-app';
+import { GooseScreen } from './goose/GooseScreen';
+import { createGoose } from './goose/rules';
 import { MemoryScreen } from './memory/MemoryScreen';
 import { createMemory } from './memory/rules';
 import { GAMES } from './registry';
@@ -32,14 +34,16 @@ function seatPictures(screen: ComponentChildren) {
   return pictures;
 }
 
-const setup = (game: 'snakes' | 'memory') => (
+const goose = { ...createGoose('small', seats), positions: [2, 3] };
+
+const setup = (game: GameId) => (
   <SetupScreen game={game} owner={owner} siblings={[]} onStart={ignore} onBack={ignore} />
 );
 
 describe('seat pictures', () => {
   afterEach(() => localStorage.clear());
 
-  it('shows the pawn in snakes and the avatar in memory', () => {
+  it('shows the pawn in snakes and goose, and the avatar in memory', () => {
     const snakesViews = {
       setup: seatPictures(setup('snakes')),
       turnRowAndBoard: seatPictures(<SnakesScreen ownerId={owner.id} boxStyle="tin" initial={snakes} onLeave={ignore} />),
@@ -47,6 +51,12 @@ describe('seat pictures', () => {
       end: seatPictures(
         <SnakesScreen ownerId={owner.id} boxStyle="tin" initial={{ ...snakes, winner: 0 }} onLeave={ignore} />,
       ),
+    };
+    const gooseViews = {
+      setup: seatPictures(setup('goose')),
+      turnRowAndBoard: seatPictures(<GooseScreen ownerId={owner.id} boxStyle="tin" initial={goose} onLeave={ignore} />),
+      resumePicture: seatPictures(GAMES.goose.savedPicture(goose)),
+      end: seatPictures(<GooseScreen ownerId={owner.id} boxStyle="tin" initial={{ ...goose, winner: 0 }} onLeave={ignore} />),
     };
     const memoryViews = {
       setup: seatPictures(setup('memory')),
@@ -67,6 +77,7 @@ describe('seat pictures', () => {
       resumePicture: ['pawn', 'pawn'],
       end: ['pawn', 'pawn'],
     });
+    expect(gooseViews).toEqual(snakesViews);
     expect(memoryViews).toEqual({
       setup: ['avatar'],
       turnRow: ['avatar', 'avatar'],
