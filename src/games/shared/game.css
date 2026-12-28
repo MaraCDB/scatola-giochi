@@ -48,7 +48,7 @@
   max-width: 100%;
   padding: var(--padding);
   border-radius: 14px;
-  background: #fff;
+  background: var(--sheet, #fff);
   color: #141414;
   text-align: center;
 }
@@ -75,7 +75,7 @@
   position: sticky;
   z-index: 1;
   bottom: 0;
-  background: #fff;
+  background: var(--sheet, #fff);
 }
 
 .final-heading {

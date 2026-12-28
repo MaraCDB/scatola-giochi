@@ -9,9 +9,11 @@
   --f2: #1f5fd0;
   --radius: 0px;
   --box-shadow: 0 0 0 4px #141414, 9px 9px 0 4px #141414;
-  --inside: radial-gradient(circle, #a9cbff 0 3.5px, #a9cbff00 4px) 0 0 / 18px 18px, #dcebff;
+  --inside: url('./print-flowers.svg') #fff3d9;
   --inside-shadow: 0 0 0 4px #141414;
-  --slot: #fff;
+  --sheet: #ffe59a;
+  --board-edge: #141414;
+  --slot: #fffaf0;
   --slot-border: 3px solid #141414;
   --slot-radius: 0px;
   --slot-shadow: 0 0 #0000;
