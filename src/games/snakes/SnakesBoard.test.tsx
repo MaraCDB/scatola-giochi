@@ -19,11 +19,12 @@ function renderPawns(positions: number[], motion?: PawnMotion, size: GameSize = 
   return pawns;
 }
 
-/** Expected square of a pawn on cell 5 of the small board, whose foot is drawn at 642, 936. */
+const CELL_FIVE = { x: 642, y: 936 };
+
 function onCellFive(sideways: number, depth: number, pawnSize: number) {
   return {
-    left: (642 / BOARD_DRAWING.width + sideways - pawnSize / 2) * 100,
-    top: ((936 + (depth - 0.82 * pawnSize) * BOARD_DRAWING.width) / BOARD_DRAWING.height) * 100,
+    left: (CELL_FIVE.x / BOARD_DRAWING.width + sideways - pawnSize / 2) * 100,
+    top: ((CELL_FIVE.y + (depth - 0.82 * pawnSize) * BOARD_DRAWING.width) / BOARD_DRAWING.height) * 100,
     size: pawnSize * 100,
   };
 }
