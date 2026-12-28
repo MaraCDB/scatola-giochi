@@ -7,6 +7,7 @@ export const BACKGROUND_IDS = ['plain', 'meadow', 'night'] as const;
 export const GAME_IDS = ['snakes', 'memory'] as const;
 export const GAME_SIZES = ['small', 'medium', 'large'] as const;
 export const SHEET_IDS = ['coloring-1', 'coloring-2', 'recipe-1', 'recipe-2', 'craft-1', 'craft-2', 'together-1', 'together-2'] as const;
+export const BOARD_IDS = ['farm-small', 'farm-medium', 'farm-large'] as const;
 
 export type BoxStyle = (typeof BOX_STYLES)[number];
 export type ItemId = (typeof ITEM_IDS)[number];
@@ -18,6 +19,7 @@ export type FrameId = (typeof FRAME_IDS)[number];
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 export type GameSize = (typeof GAME_SIZES)[number];
 export type SheetId = (typeof SHEET_IDS)[number];
+export type BoardId = (typeof BOARD_IDS)[number];
 
 export const PAWN_IDS: readonly PawnId[] = (['wood', 'silver'] as const).flatMap((material) =>
   PAWN_FIGURES.map((figure) => `${material}-${figure}` as const),

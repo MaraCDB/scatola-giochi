@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AVATAR_IDS, BACKGROUND_IDS, ITEM_IDS, PAWN_IDS } from '../data/model';
+import { AVATAR_IDS, BACKGROUND_IDS, BOARD_IDS, ITEM_IDS, PAWN_IDS } from '../data/model';
 import { artUrl } from './art-images';
 
 describe('artUrl', () => {
@@ -17,6 +17,10 @@ describe('artUrl', () => {
 
   it.each(PAWN_IDS)('has a picture for the pawn %s', (id) => {
     expect(artUrl('pawn', id)).toBeTruthy();
+  });
+
+  it.each(BOARD_IDS)('has a picture for the board %s', (id) => {
+    expect(artUrl('board', id)).toBeTruthy();
   });
 
   it('has no picture for an unknown id', () => {

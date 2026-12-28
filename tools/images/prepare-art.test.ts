@@ -4,11 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BOARD_DRAWING } from '../../src/content/farm-boards.ts';
 import { alphaBounds } from './keying.ts';
 import { prepareBackground, prepareCutout, prepareFolder, prepareLineArt } from './prepare-art.ts';
 import { readRgba } from './sharp-io.ts';
 
 const MAGENTA = '#ff00ff';
+const BOARD_FOLDER = join('src', 'assets', 'art', 'board');
 
 function block(width: number, height: number, background: string) {
   return { create: { width, height, channels: 3 as const, background } };
@@ -81,6 +83,19 @@ describe('prepareBackground', () => {
     expect(output.length).toBeLessThanOrEqual(150_000);
     expect((await sharp(output).metadata()).format).toBe('webp');
   }, 30_000);
+});
+
+describe('board pictures', () => {
+  it('have the size of the drawing and weigh at most 150 KB', async () => {
+    const files = (await readdir(BOARD_FOLDER)).filter((file) => file.endsWith('.webp'));
+    expect(files).toHaveLength(3);
+    for (const file of files) {
+      const picture = await readFile(join(BOARD_FOLDER, file));
+      const { width, height } = await sharp(picture).metadata();
+      expect({ file, width, height }).toEqual({ file, ...BOARD_DRAWING });
+      expect(picture.length).toBeLessThanOrEqual(150_000);
+    }
+  });
 });
 
 describe('prepareLineArt', () => {
@@ -206,6 +221,7 @@ describe('prepareFolder', () => {
     await addOriginal('avatar', 'cow.png');
     await addOriginal('background', 'meadow.png');
     await addOriginal('sheet', 'coloring-1.png', '#ffffff');
+    await addOriginal('board', 'farm-small.png');
     await prepareFolder(source, output);
     for (const [kind, id] of [['item', 'cat'], ['item', 'rainbow'], ['avatar', 'cow']]) {
       const cutout = await readOutput(kind, id);
@@ -213,7 +229,9 @@ describe('prepareFolder', () => {
     }
     const scene = await readOutput('background', 'meadow');
     expect([scene.width, scene.height, alphaAt(scene, 0, 0)]).toEqual([400, 300, 255]);
+    const board = await readOutput('board', 'farm-small');
+    expect([board.width, board.height, alphaAt(board, 0, 0)]).toEqual([400, 300, 255]);
     const sheet = await readOutput('sheet', 'coloring-1');
     expect([sheet.width, sheet.height]).toEqual([1240, 1754]);
-  });
+  }, 30_000);
 });

@@ -24,7 +24,7 @@ La configurazione di Vite, TypeScript ed ESLint, il file `publish.json` e il cal
 
 ## Immagini
 
-Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-25 e il 2026-12-27, poi ritagliate con `tools/images/prepare-art.ts`.
+Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-25 e il 2026-12-28, poi ritagliate con `tools/images/prepare-art.ts`.
 
 | Immagine | File |
 | --- | --- |
@@ -62,5 +62,8 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-2
 | Drago di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-dragon.webp` |
 | Prato (sfondo) | `src/assets/art/background/meadow.webp` |
 | Notte (sfondo) | `src/assets/art/background/night.webp` |
+| Tabellone fattoria da 40 caselle | `src/assets/art/board/farm-small.webp` |
+| Tabellone fattoria da 60 caselle, due scale spostate nel codice, oggetti di Mara aggiunti nel codice | `src/assets/art/board/farm-medium.webp` |
+| Tabellone fattoria da 80 caselle, oggetti di Mara aggiunti nel codice | `src/assets/art/board/farm-large.webp` |
 
 Il codice di ritaglio in `tools/images/` è ripreso e adattato da KoKiWord.

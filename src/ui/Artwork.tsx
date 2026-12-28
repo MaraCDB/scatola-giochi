@@ -6,7 +6,7 @@ import './styles/base.css';
 type ArtworkProps = { kind: ArtKind; id: string; label?: string; silhouette?: boolean };
 
 /**
- * Picture of an item, avatar, pawn, background or sheet: the webp file when present, otherwise a drawing made in code.
+ * Picture of an item, avatar, pawn, background, sheet or board: the webp file when present, otherwise a drawing made in code.
  * A pawn without its file is the picture of its figure, tinted with its material. Without a label it is decorative and
  * hidden from screen readers.
  */

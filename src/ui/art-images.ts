@@ -1,6 +1,6 @@
 const images = import.meta.glob<string>('../assets/art/*/*.webp', { eager: true, query: '?url', import: 'default' });
 
-export type ArtKind = 'item' | 'avatar' | 'pawn' | 'background' | 'sheet';
+export type ArtKind = 'item' | 'avatar' | 'pawn' | 'background' | 'sheet' | 'board';
 
 /**
  * URL of the image at `src/assets/art/<kind>/<id>.webp`, or undefined while that file is missing.

@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { AVATAR_IDS, BACKGROUND_IDS, ITEM_IDS, PAWN_FIGURES, SHEET_IDS } from '../../src/data/model.ts';
+import { AVATAR_IDS, BACKGROUND_IDS, BOARD_IDS, ITEM_IDS, PAWN_FIGURES, SHEET_IDS } from '../../src/data/model.ts';
 import { alphaBounds, estimateBackground, keyMagenta, removeMagentaSpill, removeMagentaTint } from './keying.ts';
 import { fromRgba, readRgba } from './sharp-io.ts';
 import { isNearWhite, keyWhite } from './white-keying.ts';
@@ -32,7 +32,7 @@ const UNSUPPORTED_IMAGE_EXTENSIONS = ['.webp', '.gif', '.avif', '.bmp', '.tif', 
 const DEFAULT_SOURCE_FOLDER = join('..', '_materiale', 'lab', 'scatola-dei-giochi', 'sorgenti');
 const OUTPUT_FOLDER = join('src', 'assets', 'art');
 
-const ART_IDS = { item: ITEM_IDS, avatar: AVATAR_IDS, pawn: PAWN_FIGURES, background: BACKGROUND_IDS, sheet: SHEET_IDS };
+const ART_IDS = { item: ITEM_IDS, avatar: AVATAR_IDS, pawn: PAWN_FIGURES, background: BACKGROUND_IDS, sheet: SHEET_IDS, board: BOARD_IDS };
 
 type ArtKind = keyof typeof ART_IDS;
 type Original = { kind: ArtKind; id: string; file: string };
@@ -167,7 +167,7 @@ async function prepareOriginal({ kind, id }: Original, input: Buffer): Promise<{
 }
 
 function preparePicture(kind: ArtKind, id: string, input: Buffer): Promise<Buffer> {
-  if (kind === 'background') return prepareBackground(input);
+  if (kind === 'background' || kind === 'board') return prepareBackground(input);
   if (kind === 'sheet') return prepareLineArt(input);
   return prepareCutout(input, id === 'rainbow' ? 'white' : 'magenta');
 }
