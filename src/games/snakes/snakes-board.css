@@ -6,6 +6,7 @@
   aspect-ratio: 950 / 1056;
   border-radius: 4px;
   background: #a8cf57;
+  isolation: isolate;
 }
 
 .snakes-board > .artwork {
@@ -21,11 +22,6 @@
   transition-property: left, top, width;
   transition-duration: 200ms;
   transition-timing-function: linear;
-}
-
-.board-pawn[data-moving],
-.board-pawn[data-arrived] {
-  z-index: 1;
 }
 
 .board-pawn[data-jumping] {

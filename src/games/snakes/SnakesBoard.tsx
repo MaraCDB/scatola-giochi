@@ -26,6 +26,8 @@ const GRID_OFFSETS = [
 ];
 const JUMP_KEYFRAMES = 16;
 const JUMP_SETTLE_MS = 50;
+const DEPTH_STEPS = 1000;
+const MOVING_PAWN_DEPTH = DEPTH_STEPS + 1;
 
 function cornerOfPawn({ x, y }: Point, pawnSize: number): { left: number; top: number } {
   return { left: x - pawnSize / 2, top: y - (FOOT_LIFT + 0.5) * pawnSize * WIDTH_TO_HEIGHT };
@@ -33,7 +35,8 @@ function cornerOfPawn({ x, y }: Point, pawnSize: number): { left: number; top: n
 
 /**
  * Square of a pawn, given its place among the pawns that share its cell: `left` and `size` in fractions of the width of
- * the board, `top` in fractions of its height. Two stand side by side, three or four in two rows.
+ * the board, `top` in fractions of its height. Two stand side by side, three or four in two rows. `depth` grows as the
+ * foot stands lower on the picture.
  */
 export function placePawn(size: GameSize, cell: number, place: number, groupSize: number) {
   const isAlone = groupSize === 1;
@@ -43,7 +46,7 @@ export function placePawn(size: GameSize, cell: number, place: number, groupSize
   const [offsetX, offsetY] = offsets[place];
   const center = cellCenter(size, cell);
   const foot = { x: center.x + offsetX * scale, y: center.y + offsetY * scale * WIDTH_TO_HEIGHT };
-  return { ...cornerOfPawn(foot, pawnSize), size: pawnSize };
+  return { ...cornerOfPawn(foot, pawnSize), size: pawnSize, depth: Math.round(foot.y * DEPTH_STEPS) };
 }
 
 const toPercent = (fraction: number) => `${fraction * 100}%`;
@@ -91,6 +94,7 @@ function BoardPawn({ size, seat, index, cell, placement, motion, hasArrived }: B
         left: toPercent(placement.left),
         top: toPercent(placement.top),
         width: toPercent(placement.size),
+        zIndex: motion ? MOVING_PAWN_DEPTH : placement.depth,
         transitionDuration: motion ? `${motion.durationMs}ms` : undefined,
       }}
     >

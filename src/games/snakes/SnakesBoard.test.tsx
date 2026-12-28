@@ -14,6 +14,7 @@ function renderPawns(positions: number[], motion?: PawnMotion, size: GameSize = 
     left: parseFloat(style.left),
     top: parseFloat(style.top),
     size: parseFloat(style.width),
+    depth: Number(style.zIndex),
   }));
   unmount();
   return pawns;
@@ -123,5 +124,28 @@ describe('SnakesBoard', () => {
     expect(first.size).toBeCloseTo(6.2);
     expect(second.size).toBeCloseTo(6.2);
     expect(alone.size).toBeCloseTo(10);
+  });
+
+  const depths = (positions: number[], motion?: PawnMotion) => renderPawns(positions, motion).map(({ depth }) => depth);
+
+  it('paints the pawn that stands lower above the one further back, whatever their seats', () => {
+    const [lower, higher] = depths([8, 9]);
+    const [higherFirst, lowerSecond] = depths([9, 8]);
+
+    expect(lower).toBeGreaterThan(higher);
+    expect(lowerSecond).toBeGreaterThan(higherFirst);
+  });
+
+  it.each([3, 4])('paints the front row of %i pawns in one cell above the back row', (count) => {
+    const [firstBack, secondBack, ...front] = depths(Array(count).fill(5));
+
+    expect(front).toHaveLength(count - 2);
+    expect(Math.min(...front)).toBeGreaterThan(Math.max(firstBack, secondBack));
+  });
+
+  it('paints the moving pawn above a pawn that stands lower', () => {
+    const [mover, lower] = depths([9, 8], { seat: 0, durationMs: 250 });
+
+    expect(mover).toBeGreaterThan(lower);
   });
 });
