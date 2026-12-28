@@ -7,6 +7,7 @@ import { CURRENT_VERSION, type AppData } from '../data/model';
 import { DATA_KEY } from '../data/storage';
 import { makeFakeAudio } from '../test/fake-audio';
 import { stubMedia } from '../test/media';
+import { createGoose } from '../games/goose/rules';
 import { createSnakes } from '../games/snakes/rules';
 import { createTapper, makeProfiles, renderApp, saveData } from '../test/render-app';
 import { PORTRAIT_QUERY } from '../ui/media';
@@ -204,7 +205,7 @@ describe('the way into a game', () => {
 
   async function openBox(savedSnakes: ReturnType<typeof createSnakes> | null = null) {
     const [anna] = makeProfiles('Anna');
-    saveData({ profiles: [{ ...anna, savedGames: { snakes: savedSnakes, memory: null } }] });
+    saveData({ profiles: [{ ...anna, savedGames: { snakes: savedSnakes, goose: null, memory: null } }] });
     const tap = createTapper();
     renderApp();
     await tap('Anna');
@@ -289,7 +290,7 @@ describe('the way into a game', () => {
       { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'wood-cat' },
       { kind: 'bot', avatar: 'cow', pawn: 'wood-cow' },
     ]);
-    saveData({ profiles: [{ ...anna, savedGames: { snakes: { ...saved, winner: 0 }, memory: null } }] });
+    saveData({ profiles: [{ ...anna, savedGames: { snakes: { ...saved, winner: 0 }, goose: null, memory: null } }] });
     const tap = createTapper();
     renderApp();
 
@@ -298,6 +299,36 @@ describe('the way into a game', () => {
 
     expect(screen.getByRole('img', { name: TEXT.levelStatus(2, 0, 4) })).toBeDefined();
     expect(JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0].savedGames.snakes).toBeNull();
+  });
+
+  it('plays a goose game from the box and finds it again', async () => {
+    const { tap } = await openBox();
+    await tap(TEXT.gooseName);
+    await tap(TEXT.startGame);
+    const saved = () => JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0].savedGames.goose;
+
+    expect(saved()).toMatchObject({ size: 'small', positions: [1, 1], resting: [false, false], turn: 0, winner: null });
+    await tap(TEXT.backToBox);
+    await vi.waitFor(() => expect(screenName()).toBe('box'));
+    await tap(TEXT.gooseName);
+
+    expect(screen.getByRole('button', { name: TEXT.resumeGame })).toBeDefined();
+  });
+
+  it('closes a finished goose game found on opening the box', async () => {
+    const [anna] = makeProfiles('Anna');
+    const goose = createGoose('large', [
+      { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'wood-cat' },
+      { kind: 'bot', avatar: 'cow', pawn: 'wood-cow' },
+    ]);
+    saveData({ profiles: [{ ...anna, savedGames: { snakes: null, goose: { ...goose, winner: 0 }, memory: null } }] });
+    const tap = createTapper();
+    renderApp();
+
+    await tap('Anna');
+
+    const [stored] = JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles;
+    expect(stored).toMatchObject({ stars: 3, savedGames: { goose: null } });
   });
 
   it('sets the stars of the address once, when the box is first opened', async () => {

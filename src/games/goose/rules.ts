@@ -51,7 +51,7 @@ export function playTurn(state: GooseState, roll: number): { state: GooseState; 
   if (state.winner !== null || state.resting[seat]) return { state, move: { seat, roll, legs: [] } };
   const legs = followLegs(state.size, roll, walkPath(state.size, state.positions[seat], roll), false);
   const lastLeg = legs[legs.length - 1];
-  const position = lastLeg.path[lastLeg.path.length - 1];
+  const position = lastLeg.path.at(-1) ?? state.positions[seat];
   const mustRest = lastLeg.special !== null;
   const hasWon = position === GOOSE_CELL_COUNTS[state.size];
   return {

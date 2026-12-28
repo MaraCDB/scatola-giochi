@@ -1,5 +1,0 @@
-.game-board-area > .path-board {
-  --edge: 3px;
-  width: min(100cqw - 2 * var(--edge), (100cqh - 2 * var(--edge)) * var(--board-ratio));
-  box-shadow: 0 0 0 var(--edge) var(--board-edge), 0 5px 4px 2px #0005, 0 10px 14px 2px #0004;
-}

@@ -28,6 +28,17 @@ function createProfile(id: string): Profile {
         turn: 0,
         winner: 1,
       },
+      goose: {
+        size: 'small',
+        seats: [
+          { kind: 'profile', profileId: id, avatar: 'cat', pawn: 'wood-cat' },
+          { kind: 'guest', avatar: 'cow', pawn: 'wood-cow' },
+        ],
+        positions: [1, 11],
+        resting: [false, true],
+        turn: 0,
+        winner: null,
+      },
       memory: {
         size: 'small',
         seats: [
@@ -48,10 +59,13 @@ function createDocument(): AppData {
   return { ...emptyAppData(), profiles: [createProfile('first')] };
 }
 
-function createVersion1Document(): unknown {
-  const withoutPawns = JSON.stringify(createDocument(), (key, value) => (key === 'pawn' ? undefined : value));
-  return { ...JSON.parse(withoutPawns), version: 1 };
+function createOldDocument(version: number, ...missingKeys: string[]): unknown {
+  const omitted = new Set(['goose', ...missingKeys]);
+  const old = JSON.stringify(createDocument(), (key, value) => (omitted.has(key) ? undefined : value));
+  return { ...JSON.parse(old), version };
 }
+
+const createVersion1Document = () => createOldDocument(1, 'pawn');
 
 function createDocumentWith(path: string, value: unknown, document: unknown = createDocument()): unknown {
   const keys = path.split('.');
@@ -65,6 +79,7 @@ function createDocumentWith(path: string, value: unknown, document: unknown = cr
 }
 
 const snakes = 'profiles.0.savedGames.snakes';
+const goose = 'profiles.0.savedGames.goose';
 const memory = 'profiles.0.savedGames.memory';
 const guest = { kind: 'guest', avatar: 'cat', pawn: 'wood-cat' };
 
@@ -73,7 +88,15 @@ function createSnakesEntry(size: unknown, positions: unknown, winner: number | n
 }
 
 function createVersion2Document(entry: unknown): unknown {
-  return createDocumentWith(snakes, entry, { ...createDocument(), version: 2 });
+  return createDocumentWith(snakes, entry, createOldDocument(2));
+}
+
+function createUpgradedDocument(): AppData {
+  return createDocumentWith(goose, null) as AppData;
+}
+
+function createUpgradedDocumentWith(path: string, value: unknown): unknown {
+  return createDocumentWith(path, value, createUpgradedDocument());
 }
 
 describe('upgradeAndValidate', () => {
@@ -89,9 +112,11 @@ describe('upgradeAndValidate', () => {
     ['a name of 20 characters', 'profiles.0.name', 'a'.repeat(20)],
     ['six profiles', 'profiles', ['a', 'b', 'c', 'd', 'e', 'f'].map(createProfile)],
     ['a second style', 'profiles.0.secondStyle', 'print'],
-    ['no saved games', 'profiles.0.savedGames', { snakes: null, memory: null }],
+    ['no saved games', 'profiles.0.savedGames', { snakes: null, goose: null, memory: null }],
     ['a game without winner', `${snakes}.winner`, null],
     ['the last cell of the large board', snakes, { size: 'large', seats: [guest, guest], positions: [1, 80], turn: 1, winner: null }],
+    ['the last cell of the large goose board', goose, { size: 'large', seats: [guest, guest], positions: [1, 63], resting: [true, true], turn: 1, winner: null }],
+    ['a won goose whose winner is awake', `${goose}.winner`, 0],
     ['a memory game of one player', memory, { size: 'small', seats: [guest], cards: ['cat', 'cat', 'die', 'die', 'cow', 'cow'], matchedBy: [null, null, null, null, null, null], faceUp: [0, 1], turn: 0 }],
     ['the lowest volume', 'settings.volume', 0],
     ['the highest volume', 'settings.volume', 1],
@@ -117,7 +142,11 @@ describe('upgradeAndValidate', () => {
   });
 
   it('upgrades a version 1 document with a pawn for every profile and saved seat', () => {
-    expect(upgradeAndValidate(createVersion1Document())).toEqual({ status: 'ok', data: createDocument() });
+    expect(upgradeAndValidate(createVersion1Document())).toEqual({ status: 'ok', data: createUpgradedDocument() });
+  });
+
+  it.each([2, 3])('adds only the empty goose game to a version %i document', (version) => {
+    expect(upgradeAndValidate(createOldDocument(version))).toEqual({ status: 'ok', data: createUpgradedDocument() });
   });
 
   it.each<[GameSize, number[], number[]]>([
@@ -128,21 +157,21 @@ describe('upgradeAndValidate', () => {
   ])('moves a saved %s game of version 2 from %j to %j', (size, before, after) => {
     expect(upgradeAndValidate(createVersion2Document(createSnakesEntry(size, before)))).toEqual({
       status: 'ok',
-      data: createDocumentWith(snakes, createSnakesEntry(size, after)),
+      data: createUpgradedDocumentWith(snakes, createSnakesEntry(size, after)),
     });
   });
 
   it('keeps a won game won, on the last cell of its new board', () => {
     expect(upgradeAndValidate(createVersion2Document(createSnakesEntry('medium', [64, 12], 0)))).toEqual({
       status: 'ok',
-      data: createDocumentWith(snakes, createSnakesEntry('medium', [60, 11], 0)),
+      data: createUpgradedDocumentWith(snakes, createSnakesEntry('medium', [60, 11], 0)),
     });
   });
 
   it('keeps a child without a saved game of version 2', () => {
     expect(upgradeAndValidate(createVersion2Document(null))).toEqual({
       status: 'ok',
-      data: createDocumentWith(snakes, null),
+      data: createUpgradedDocumentWith(snakes, null),
     });
   });
 
@@ -154,9 +183,9 @@ describe('upgradeAndValidate', () => {
         createDocumentWith('profiles.0.pawn', 'silver-cat', document),
       );
 
-    expect(upgradeAndValidate(withSilverPawns({ ...createDocument(), version: 2 }))).toEqual({
+    expect(upgradeAndValidate(withSilverPawns(createOldDocument(2)))).toEqual({
       status: 'ok',
-      data: withSilverPawns(createDocument()),
+      data: withSilverPawns(createUpgradedDocument()),
     });
   });
 
@@ -169,12 +198,12 @@ describe('upgradeAndValidate', () => {
   it.each<[GameSize, number[], number[]]>([
     ['medium', [48, 64], [45, 60]],
     ['large', [99, 100], [79, 80]],
-  ])('takes a version 1 %s game through both steps', (size, before, after) => {
+  ])('takes a version 1 %s game through every step', (size, before, after) => {
     const raw = createDocumentWith(`${snakes}.positions`, before, createVersion1Document());
 
     expect(upgradeAndValidate(createDocumentWith(`${snakes}.size`, size, raw))).toEqual({
       status: 'ok',
-      data: createDocumentWith(snakes, createSnakesEntry(size, after, 1)),
+      data: createUpgradedDocumentWith(snakes, createSnakesEntry(size, after, 1)),
     });
   });
 
@@ -193,7 +222,7 @@ describe('upgradeAndValidate', () => {
     expect(upgradeAndValidate(raw)).toEqual({ status: 'invalid' });
     expect(upgradeAndValidate(raw, { canDropBrokenGames: true })).toEqual({
       status: 'ok',
-      data: createDocumentWith(snakes, null),
+      data: createUpgradedDocumentWith(snakes, null),
     });
   });
 
@@ -214,11 +243,10 @@ describe('upgradeAndValidate', () => {
 
   it('drops a broken game of a version 1 document and keeps the upgraded child', () => {
     const raw = createDocumentWith(`${snakes}.seats.0`, null, createVersion1Document());
-    const profile = createProfile('first');
 
     expect(upgradeAndValidate(raw, { canDropBrokenGames: true })).toEqual({
       status: 'ok',
-      data: { ...createDocument(), profiles: [{ ...profile, savedGames: { ...profile.savedGames, snakes: null } }] },
+      data: createUpgradedDocumentWith(snakes, null),
     });
   });
 
@@ -275,6 +303,16 @@ describe('upgradeAndValidate', () => {
     ['a celebrated reward that is not a text', 'profiles.0.celebratedRewards', [1]],
     ['missing saved games', 'profiles.0.savedGames', undefined],
     ['a missing snakes entry', snakes, undefined],
+    ['a missing goose entry', goose, undefined],
+    ['one goose seat', goose, { size: 'small', seats: [guest], positions: [1], resting: [false], turn: 0, winner: null }],
+    ['a goose game without resting seats', `${goose}.resting`, undefined],
+    ['fewer resting flags than seats', `${goose}.resting`, [false]],
+    ['a resting flag that is not a boolean', `${goose}.resting.0`, 0],
+    ['a goose before the board', `${goose}.positions.0`, 0],
+    ['a goose beyond the small board', `${goose}.positions.0`, 22],
+    ['a goose beyond the large board', goose, { size: 'large', seats: [guest, guest], positions: [1, 64], resting: [false, false], turn: 0, winner: null }],
+    ['a goose turn beyond the seats', `${goose}.turn`, 2],
+    ['a resting goose winner', `${goose}.winner`, 1],
     ['an invalid creation date', 'profiles.0.createdAt', 'yesterday'],
     ['missing settings', 'settings', undefined],
     ['a muted flag that is not a boolean', 'settings.muted', 'no'],
@@ -313,14 +351,17 @@ describe('upgradeAndValidate', () => {
     expect(upgradeAndValidate(createDocumentWith(path, value))).toEqual({ status: 'invalid' });
   });
 
-  it.each<[string, string, unknown, AppData['profiles'][number]['savedGames']]>([
-    ['a broken snakes game', `${snakes}.turn`, 9, { snakes: null, memory: createProfile('first').savedGames.memory }],
-    ['a broken memory game', `${memory}.cards`, ['cat'], { snakes: createProfile('first').savedGames.snakes, memory: null }],
-    ['a snakes game of the wrong shape', snakes, 'lost', { snakes: null, memory: createProfile('first').savedGames.memory }],
-    ['a memory game of the wrong shape', memory, [], { snakes: createProfile('first').savedGames.snakes, memory: null }],
-    ['missing saved games', 'profiles.0.savedGames', undefined, { snakes: null, memory: null }],
-    ['saved games that are not a record', 'profiles.0.savedGames', 'lost', { snakes: null, memory: null }],
-  ])('keeps every child when one saved game is broken: %s', (_, path, value, savedGames) => {
+  it.each<[string, string, unknown, Partial<AppData['profiles'][number]['savedGames']>]>([
+    ['a broken snakes game', `${snakes}.turn`, 9, { snakes: null }],
+    ['a broken goose game', `${goose}.resting`, [true], { goose: null }],
+    ['a broken memory game', `${memory}.cards`, ['cat'], { memory: null }],
+    ['a snakes game of the wrong shape', snakes, 'lost', { snakes: null }],
+    ['a goose game of the wrong shape', goose, 7, { goose: null }],
+    ['a memory game of the wrong shape', memory, [], { memory: null }],
+    ['missing saved games', 'profiles.0.savedGames', undefined, { snakes: null, goose: null, memory: null }],
+    ['saved games that are not a record', 'profiles.0.savedGames', 'lost', { snakes: null, goose: null, memory: null }],
+  ])('keeps every child when one saved game is broken: %s', (_, path, value, dropped) => {
+    const first = createProfile('first');
     const second = createProfile('second');
     const raw = createDocumentWith(path, value) as AppData;
     raw.profiles.push(second);
@@ -328,7 +369,7 @@ describe('upgradeAndValidate', () => {
     expect(upgradeAndValidate(raw)).toEqual({ status: 'invalid' });
     expect(upgradeAndValidate(raw, { canDropBrokenGames: true })).toEqual({
       status: 'ok',
-      data: { ...createDocument(), profiles: [{ ...createProfile('first'), savedGames }, second] },
+      data: { ...createDocument(), profiles: [{ ...first, savedGames: { ...first.savedGames, ...dropped } }, second] },
     });
   });
 

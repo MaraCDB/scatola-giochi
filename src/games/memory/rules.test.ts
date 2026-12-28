@@ -35,7 +35,7 @@ function countByItem(dealt: readonly ItemId[]): number[] {
 
 function isValidSavedGame(game: MemoryState): boolean {
   const profile = createProfile({ name: 'Sofia', avatar: 'cat', startStyle: 'tin' }, new Date('2026-12-26'));
-  const document = { ...emptyAppData(), profiles: [{ ...profile, savedGames: { snakes: null, memory: game } }] };
+  const document = { ...emptyAppData(), profiles: [{ ...profile, savedGames: { snakes: null, goose: null, memory: game } }] };
   return upgradeAndValidate(document).status === 'ok';
 }
 

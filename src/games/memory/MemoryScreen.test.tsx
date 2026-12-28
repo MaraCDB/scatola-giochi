@@ -48,7 +48,7 @@ function stubOrientation(isPortraitAtStart: boolean) {
 }
 
 function renderGame(initial: MemoryState, storage: Storage = localStorage) {
-  saveData({ profiles: [{ ...anna, savedGames: { snakes: null, memory: initial } }] });
+  saveData({ profiles: [{ ...anna, savedGames: { snakes: null, goose: null, memory: initial } }] });
   const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
   const onLeave = vi.fn();
   const random = createSequence(2026);
@@ -355,7 +355,7 @@ describe('Memory in the app', () => {
   });
 
   async function openBox(memory: MemoryState | null = null) {
-    saveData({ profiles: [{ ...anna, savedGames: { snakes: null, memory } }] });
+    saveData({ profiles: [{ ...anna, savedGames: { snakes: null, goose: null, memory } }] });
     time = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => time);
     renderApp();

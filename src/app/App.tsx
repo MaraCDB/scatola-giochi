@@ -114,7 +114,7 @@ function Screens() {
 
   function openBox(id: string, isReplacing = false) {
     store.update((data) => {
-      let opened = finishGame(finishGame(data, id, 'snakes'), id, 'memory');
+      let opened = GAME_IDS.reduce((current, game) => finishGame(current, id, game), data);
       if (import.meta.env.DEV && !starredIds.current.has(id)) {
         starredIds.current.add(id);
         opened = withDevStars(opened, id, window.location.search);

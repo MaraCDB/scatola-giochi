@@ -17,7 +17,7 @@ function createGameAt(position: number): SnakesState {
 
 function isValidSavedGame(game: SnakesState): boolean {
   const profile = createProfile({ name: 'Sofia', avatar: 'cat', startStyle: 'tin' }, new Date('2026-12-26'));
-  const document = { ...emptyAppData(), profiles: [{ ...profile, savedGames: { snakes: game, memory: null } }] };
+  const document = { ...emptyAppData(), profiles: [{ ...profile, savedGames: { snakes: game, goose: null, memory: null } }] };
   return upgradeAndValidate(document).status === 'ok';
 }
 

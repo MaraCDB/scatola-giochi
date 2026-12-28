@@ -56,6 +56,12 @@
   container-type: size;
 }
 
+.game-board-area > .path-board {
+  --edge: 3px;
+  width: min(100cqw - 2 * var(--edge), (100cqh - 2 * var(--edge)) * var(--board-ratio));
+  box-shadow: 0 0 0 var(--edge) var(--board-edge), 0 5px 4px 2px #0005, 0 10px 14px 2px #0004;
+}
+
 .game-side {
   display: flex;
   grid-area: side;
@@ -75,10 +81,15 @@
 }
 
 .turn-row > li {
+  position: relative;
   display: grid;
   place-items: center;
   width: 64px;
   height: 64px;
+}
+
+.turn-row .resting-mark {
+  font-size: 14px;
 }
 
 @container stage (min-width: 700px) and (min-height: 700px) {

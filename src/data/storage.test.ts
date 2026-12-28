@@ -53,7 +53,7 @@ describe('loadAppData', () => {
 
   it('keeps every child when one saved game is broken', () => {
     const [profile] = makeProfiles('Anna');
-    const broken = { ...profile, savedGames: { snakes: { size: 'huge' }, memory: null } };
+    const broken = { ...profile, savedGames: { snakes: { size: 'huge' }, goose: null, memory: null } };
     localStorage.setItem(DATA_KEY, JSON.stringify({ ...emptyAppData(), profiles: [broken] }));
 
     expect(loadAppData(localStorage)).toEqual({

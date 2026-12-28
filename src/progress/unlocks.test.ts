@@ -19,15 +19,17 @@ describe('unlocked', () => {
       backgrounds: ['plain'],
       boxStyles: ['cardboard'],
       sheets: [],
-      sizes: { snakes: ['small'], memory: ['small'] },
+      sizes: { snakes: ['small'], goose: ['small'], memory: ['small'] },
     });
   });
 
   it('opens the prizes of each level', () => {
     expect(unlocked({ ...atLevel(2), stars: 5 }).items).toEqual(['die', 'cat']);
-    expect(unlocked(atLevel(3)).sizes).toEqual({ snakes: ['small'], memory: ['small', 'medium'] });
+    expect(unlocked(atLevel(3)).sizes).toEqual({ snakes: ['small'], goose: ['small'], memory: ['small', 'medium'] });
     expect(unlocked(atLevel(4)).backgrounds).toEqual(['plain', 'meadow']);
     expect(unlocked(atLevel(5)).sizes.snakes).toEqual(['small', 'medium']);
+    expect(unlocked(atLevel(5)).sizes.goose).toEqual(['small', 'medium']);
+    expect(unlocked(atLevel(10)).sizes.goose).toEqual(['small', 'medium', 'large']);
     expect(unlocked(atLevel(8)).frames).toEqual(['plain', 'rope', 'dots']);
     expect(unlocked({ ...atLevel(12), secondStyle: 'tin' })).toEqual({
       items: ['die', 'cat', 'yarn', 'cow', 'dragon', 'crown', 'rocket', 'fish', 'car', 'hen', 'castle', 'rainbow'],
@@ -37,7 +39,7 @@ describe('unlocked', () => {
       backgrounds: ['plain', 'meadow', 'night'],
       boxStyles: ['cardboard', 'tin', 'print'],
       sheets: ['coloring-1', 'recipe-1', 'craft-1', 'together-1', 'coloring-2', 'recipe-2', 'craft-2', 'together-2'],
-      sizes: { snakes: ['small', 'medium', 'large'], memory: ['small', 'medium', 'large'] },
+      sizes: { snakes: ['small', 'medium', 'large'], goose: ['small', 'medium', 'large'], memory: ['small', 'medium', 'large'] },
     });
   });
 

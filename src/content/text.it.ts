@@ -1,5 +1,6 @@
 import type { SoundId } from '../audio/synth';
 import type { AvatarId, BoxStyle, ItemId } from '../data/model';
+import type { GooseSpecial } from './goose-boards';
 
 export const ITEM_NAMES: Readonly<Record<ItemId, string>> = {
   die: 'Dado',
@@ -29,6 +30,22 @@ export const STYLE_NAMES: Readonly<Record<BoxStyle, string>> = {
   print: 'Gioco stampato',
 };
 
+const GOOSE_EXCLAMATIONS: Readonly<Record<GooseSpecial['kind'], string>> = {
+  goose: 'Un’oca!',
+  bridge: 'Il ponte!',
+  barn: 'Che bel fieno!',
+  well: 'Sei nel pozzo!',
+  fence: 'Sei nel recinto!',
+  maze: 'Che labirinto!',
+  puddle: 'Splash!',
+};
+
+function gooseInstruction(special: GooseSpecial, roll: number): string {
+  if (special.kind === 'goose') return `Avanti ancora di ${roll}.`;
+  if (!('to' in special)) return 'Riposa un turno.';
+  return `${special.kind === 'bridge' ? 'Vai' : 'Torna'} alla casella ${special.to}.`;
+}
+
 export const TEXT = {
   appName: 'La scatola dei giochi',
   developmentNotice: 'Gioco in sviluppo! Se vuoi saperne di più o commissionarmene uno, vai su www.maramelchiori.it',
@@ -51,6 +68,7 @@ export const TEXT = {
   unmuteSound: 'Rimetti il suono',
   turnUpright: 'Gira il telefono in verticale',
   snakesName: 'Scale e Serpenti',
+  gooseName: 'Gioco dell’oca',
   memoryName: 'Memory',
   seatTable: 'Al tavolo',
   guest: 'Ospite',
@@ -69,6 +87,13 @@ export const TEXT = {
   turnResult: (name: string, roll: number, cell: number) => `${name} fa ${roll} e arriva alla casella ${cell}.`,
   ladderJump: (cell: number) => `Scala! Sali alla casella ${cell}.`,
   slideJump: (cell: number) => `Scivolo! Scendi alla casella ${cell}.`,
+  gooseSpecial: (special: GooseSpecial, roll: number): [exclamation: string, instruction: string] => [
+    GOOSE_EXCLAMATIONS[special.kind],
+    gooseInstruction(special, roll),
+  ],
+  arrivesAt: (cell: number) => `Arriva alla casella ${cell}.`,
+  restsTurn: (name: string) => `${name} riposa.`,
+  restingName: (name: string) => `${name} riposa`,
   gooseFinish: 'ARRIVO',
   restingMark: 'zZz',
   nextPlayer: (name: string) => `Ora gioca ${name}.`,

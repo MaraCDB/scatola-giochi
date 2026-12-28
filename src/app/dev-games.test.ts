@@ -13,10 +13,10 @@ describe('withTrialGames', () => {
   it('repeats the games in turn up to the number asked', () => {
     expect(withTrialGames(GAME_IDS, '?games=7')).toEqual([
       'snakes',
+      'goose',
       'memory',
       'snakes',
-      'memory',
-      'snakes',
+      'goose',
       'memory',
       'snakes',
     ]);

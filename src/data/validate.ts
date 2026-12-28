@@ -5,6 +5,7 @@ import {
   CURRENT_VERSION,
   FRAME_IDS,
   GAME_SIZES,
+  GOOSE_CELL_COUNTS,
   ITEM_IDS,
   MAX_NAME_LENGTH,
   MAX_PROFILES,
@@ -14,6 +15,8 @@ import {
   SLOT_COUNT,
   SNAKES_CELL_COUNTS,
   type AppData,
+  type GameSize,
+  type GooseState,
   type ItemId,
   type MemoryState,
   type Profile,
@@ -25,7 +28,7 @@ export type ValidationResult = { status: 'ok'; data: AppData } | { status: 'newe
 
 type RawRecord = Record<string, unknown>;
 
-const MIN_SNAKES_SEATS = 2;
+const MIN_RACE_SEATS = 2;
 const MIN_MEMORY_SEATS = 1;
 const MAX_FACE_UP_CARDS = 2;
 const SQUARE_BOARDS = {
@@ -38,7 +41,7 @@ function isRecord(value: unknown): value is RawRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-const VERSION_STEPS: readonly ((document: RawRecord) => RawRecord)[] = [addPawns, fitSnakesToPaths];
+const VERSION_STEPS: readonly ((document: RawRecord) => RawRecord)[] = [addPawns, fitSnakesToPaths, addGoose];
 
 function isOneOf<Option extends string>(options: readonly Option[], value: unknown): value is Option {
   return (options as readonly unknown[]).includes(value);
@@ -82,17 +85,35 @@ function isSeatList(value: unknown, minimumSeats: number): value is Seat[] {
   return isArrayOf(value, isSeat) && value.length >= minimumSeats && value.length <= MAX_SEATS;
 }
 
-function isSnakesState(value: unknown): value is SnakesState {
+function isRaceState(
+  value: unknown,
+  cellCounts: Readonly<Record<GameSize, number>>,
+): value is RawRecord & SnakesState {
   if (!isRecord(value)) return false;
   const { size, seats, positions, turn, winner } = value;
-  if (!isOneOf(GAME_SIZES, size) || !isSeatList(seats, MIN_SNAKES_SEATS)) return false;
+  if (!isOneOf(GAME_SIZES, size) || !isSeatList(seats, MIN_RACE_SEATS)) return false;
   const lastSeat = seats.length - 1;
   return (
     Array.isArray(positions) &&
     positions.length === seats.length &&
-    positions.every((position) => isIntegerBetween(position, 1, SNAKES_CELL_COUNTS[size])) &&
+    positions.every((position) => isIntegerBetween(position, 1, cellCounts[size])) &&
     isIntegerBetween(turn, 0, lastSeat) &&
     (winner === null || isIntegerBetween(winner, 0, lastSeat))
+  );
+}
+
+function isSnakesState(value: unknown): value is SnakesState {
+  return isRaceState(value, SNAKES_CELL_COUNTS);
+}
+
+function isGooseState(value: unknown): value is GooseState {
+  if (!isRaceState(value, GOOSE_CELL_COUNTS)) return false;
+  const { resting, seats, winner } = value;
+  return (
+    Array.isArray(resting) &&
+    resting.length === seats.length &&
+    resting.every((isResting) => typeof isResting === 'boolean') &&
+    (winner === null || !resting[winner])
   );
 }
 
@@ -153,6 +174,7 @@ function isProfile(value: unknown): value is Profile {
     isArrayOf(value.celebratedRewards, isText) &&
     isRecord(savedGames) &&
     (savedGames.snakes === null || isSnakesState(savedGames.snakes)) &&
+    (savedGames.goose === null || isGooseState(savedGames.goose)) &&
     (savedGames.memory === null || isMemoryState(savedGames.memory)) &&
     isDateText(value.createdAt)
   );
@@ -161,12 +183,13 @@ function isProfile(value: unknown): value is Profile {
 function dropBrokenGames(profile: unknown): unknown {
   if (!isRecord(profile)) return profile;
   const savedGames = isRecord(profile.savedGames) ? profile.savedGames : {};
-  const { snakes, memory } = savedGames;
+  const { snakes, goose, memory } = savedGames;
   return {
     ...profile,
     savedGames: {
       ...savedGames,
       snakes: isSnakesState(snakes) ? snakes : null,
+      goose: isGooseState(goose) ? goose : null,
       memory: isMemoryState(memory) ? memory : null,
     },
   };
@@ -215,6 +238,15 @@ function withProfilePathPositions(profile: unknown): unknown {
 
 function fitSnakesToPaths(document: RawRecord): RawRecord {
   return { ...changeProfiles(document, withProfilePathPositions), version: 3 };
+}
+
+function withEmptyGooseSlot(profile: unknown): unknown {
+  if (!isRecord(profile) || !isRecord(profile.savedGames)) return profile;
+  return { ...profile, savedGames: { ...profile.savedGames, goose: null } };
+}
+
+function addGoose(document: RawRecord): RawRecord {
+  return { ...changeProfiles(document, withEmptyGooseSlot), version: 4 };
 }
 
 function dropBrokenLastProfile(document: RawRecord): RawRecord {

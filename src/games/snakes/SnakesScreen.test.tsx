@@ -38,7 +38,7 @@ function renderGame(initial: SnakesState, ...rolls: number[]) {
 }
 
 function renderGameOn(storage: Storage, initial: SnakesState, ...rolls: number[]) {
-  saveData({ profiles: [{ ...anna, savedGames: { snakes: initial, memory: null } }] });
+  saveData({ profiles: [{ ...anna, savedGames: { snakes: initial, goose: null, memory: null } }] });
   const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
   const onLeave = vi.fn();
   const random = () => ((rolls.shift() ?? 1) - 0.5) / 6;

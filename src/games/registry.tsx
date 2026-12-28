@@ -2,6 +2,9 @@ import type { ComponentType, JSX } from 'preact';
 import { TEXT } from '../content/text.it';
 import type { BoxStyle, GameId, GameSize, GameStates, Seat } from '../data/model';
 import { Artwork } from '../ui/Artwork';
+import { GooseBoard } from './goose/GooseBoard';
+import { GooseScreen } from './goose/GooseScreen';
+import { createGoose } from './goose/rules';
 import { CardFace } from './memory/MemoryCard';
 import { MemoryPicture } from './memory/MemoryPicture';
 import { MemoryScreen } from './memory/MemoryScreen';
@@ -50,6 +53,23 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
       </>
     ),
     Screen: SnakesScreen,
+  },
+  goose: {
+    title: TEXT.gooseName,
+    seatPicture: 'pawn',
+    sizeLabels: TEXT.boardSizes,
+    create: createGoose,
+    sizePicture: (size) => <GooseBoard size={size} />,
+    savedPicture: (saved) => (
+      <GooseBoard size={saved.size} seats={saved.seats} positions={saved.positions} restingSeats={saved.resting} />
+    ),
+    packageColors: { light: '#f9ccd3', strong: '#c64b66' },
+    packagePicture: () => (
+      <span class="package-board">
+        <GooseBoard size="small" />
+      </span>
+    ),
+    Screen: GooseScreen,
   },
   memory: {
     title: TEXT.memoryName,

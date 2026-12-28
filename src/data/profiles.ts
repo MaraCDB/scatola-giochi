@@ -32,7 +32,7 @@ export function createProfile(input: { name: string; avatar: 'cat' | 'cow'; star
     stars: 0,
     celebratedLevel: 1,
     celebratedRewards: [],
-    savedGames: { snakes: null, memory: null },
+    savedGames: { snakes: null, goose: null, memory: null },
     createdAt: now.toISOString(),
   };
 }

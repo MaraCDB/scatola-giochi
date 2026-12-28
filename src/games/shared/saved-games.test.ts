@@ -11,7 +11,7 @@ import { buildSeats } from './seats';
 
 const [anna, bruno] = makeProfiles('Anna', 'Bruno');
 const oldGame = createSnakes('large', buildSeats('snakes', anna, [], [], false));
-const annaWithGame: Profile = { ...anna, savedGames: { snakes: oldGame, memory: null } };
+const annaWithGame: Profile = { ...anna, savedGames: { snakes: oldGame, goose: null, memory: null } };
 const data = { ...emptyAppData(), profiles: [anna, bruno] };
 
 const readSavedSnakes = (profileIndex: number) =>
@@ -41,7 +41,7 @@ describe('saveGame', () => {
     const withBoth = saveGame(saveGame(data, anna.id, 'snakes', oldGame), anna.id, 'memory', memory);
     const changed = saveGame(withBoth, anna.id, 'snakes', newGame);
 
-    expect(changed.profiles[0].savedGames).toEqual({ snakes: newGame, memory });
+    expect(changed.profiles[0].savedGames).toEqual({ snakes: newGame, goose: null, memory });
     expect(changed.profiles[1]).toBe(bruno);
   });
 
@@ -61,7 +61,7 @@ describe('guarded writes of a saved game', () => {
   const otherGame = createSnakes('small', oldGame.seats);
 
   function storeHolding(savedGame: typeof oldGame | null) {
-    saveData({ profiles: [{ ...anna, savedGames: { snakes: savedGame, memory: null } }, bruno] });
+    saveData({ profiles: [{ ...anna, savedGames: { snakes: savedGame, goose: null, memory: null } }, bruno] });
     return createStore(localStorage);
   }
 

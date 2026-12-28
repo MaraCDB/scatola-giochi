@@ -21,7 +21,6 @@ import { Die } from '../shared/Die';
 import { rollDie } from '../shared/die-roll';
 import { createSnakes, playTurn, type Move } from './rules';
 import { SnakesBoard } from './SnakesBoard';
-import './snakes-screen.css';
 
 const ROLL_MS = 500;
 const STEP_MS = 250;

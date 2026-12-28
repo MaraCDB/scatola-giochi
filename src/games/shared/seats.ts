@@ -2,7 +2,7 @@ import { AVATAR_NAMES, TEXT } from '../../content/text.it';
 import { AVATAR_IDS, MAX_SEATS, type AvatarId, type GameId, type Profile, type Seat } from '../../data/model';
 import { findFreePawn } from './pawns';
 
-export const HAS_ROBOT: Readonly<Record<GameId, boolean>> = { snakes: true, memory: false };
+export const HAS_ROBOT: Readonly<Record<GameId, boolean>> = { snakes: true, goose: true, memory: false };
 
 export type GuestLook = Pick<Seat, 'avatar' | 'pawn'>;
 

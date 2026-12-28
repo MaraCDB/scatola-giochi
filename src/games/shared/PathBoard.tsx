@@ -5,6 +5,7 @@ import type { Seat } from '../../data/model';
 import { SeatDisc } from './SeatDisc';
 import { SeatPawn } from './SeatPawn';
 import './path-board.css';
+import './resting-mark.css';
 
 export interface Point {
   x: number;

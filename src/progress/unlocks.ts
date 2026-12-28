@@ -55,6 +55,6 @@ export function unlocked(profile: Profile): Unlocked {
       ? [...chosenStyles, ...BOX_STYLES.filter((style) => !chosenStyles.includes(style))]
       : chosenStyles,
     sheets: idsOf('sheet'),
-    sizes: { snakes: sizesOf('snakes'), memory: sizesOf('memory') },
+    sizes: { snakes: sizesOf('snakes'), goose: sizesOf('goose'), memory: sizesOf('memory') },
   };
 }

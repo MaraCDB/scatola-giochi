@@ -33,7 +33,7 @@ describe('createProfile', () => {
       stars: 0,
       celebratedLevel: 1,
       celebratedRewards: [],
-      savedGames: { snakes: null, memory: null },
+      savedGames: { snakes: null, goose: null, memory: null },
       createdAt: '2026-12-25T10:00:00.000Z',
     });
   });

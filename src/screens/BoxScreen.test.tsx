@@ -44,6 +44,7 @@ describe('BoxScreen', () => {
 
     expect(inside.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
       TEXT.snakesName,
+      TEXT.gooseName,
       TEXT.memoryName,
     ]);
   });

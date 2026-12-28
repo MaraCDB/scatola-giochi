@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyAppData, type AppData, type MemoryState, type Seat, type SnakesState } from '../data/model';
+import { emptyAppData, type AppData, type GameSize, type MemoryState, type Seat, type SnakesState } from '../data/model';
 import { makeProfiles } from '../test/render-app';
 import { finishGame } from './finish-game';
 
@@ -14,7 +14,7 @@ function snakesWon(seats: Seat[], winner: number | null = 0): SnakesState {
 }
 
 function withSaved(savedGames: Partial<AppData['profiles'][number]['savedGames']>): AppData {
-  const owner = { ...anna, savedGames: { snakes: null, memory: null, ...savedGames } };
+  const owner = { ...anna, savedGames: { snakes: null, goose: null, memory: null, ...savedGames } };
   return { ...emptyAppData(), profiles: [owner, bruno, carla] };
 }
 
@@ -66,6 +66,19 @@ describe('finishGame', () => {
     };
 
     expect(starsOf(finishGame(withSaved({ memory }), anna.id, 'memory'))).toEqual([2, 2, 0]);
+  });
+
+  it.each<[GameSize, number]>([
+    ['small', 1],
+    ['medium', 2],
+    ['large', 3],
+  ])('gives the stars of a won %s goose game once', (size, stars) => {
+    const goose = { ...snakesWon([annaSeat, brunoSeat, botSeat], 2), size, resting: [false, false, false] };
+    const once = finishGame(withSaved({ goose }), anna.id, 'goose');
+
+    expect(starsOf(once)).toEqual([stars, stars, 0]);
+    expect(once.profiles[0].savedGames.goose).toBeNull();
+    expect(finishGame(once, anna.id, 'goose')).toBe(once);
   });
 
   it('skips a profile that was deleted', () => {

@@ -5,6 +5,7 @@ import { isMemoryFinished } from '../games/memory/rules';
 
 const IS_FINISHED: { readonly [Game in GameId]: (state: GameStates[Game]) => boolean } = {
   snakes: (state) => state.winner !== null,
+  goose: (state) => state.winner !== null,
   memory: isMemoryFinished,
 };
 
