@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { TEXT } from '../../content/text.it';
 import type { Seat } from '../../data/model';
 import { SeatDisc } from './SeatDisc';
 import { SeatPawn } from './SeatPawn';
@@ -29,6 +30,7 @@ export type PawnMotion = { seat: number; durationMs: number; jumpFrom?: number }
 
 const FOOT_POSITION = 0.82;
 const DISC_SIZE = 0.54;
+const RESTING_TEXT_SIZE = 0.26;
 const DISC_PLACES: Readonly<Record<number, readonly (readonly [x: number, y: number])[]>> = {
   2: [[-0.2, -0.12], [0.2, 0.12]],
   3: [[-0.21, -0.17], [0.21, -0.17], [0, 0.19]],
@@ -77,13 +79,15 @@ type BoardPawnProps = {
   groupSize: number;
   motion?: PawnMotion;
   hasArrived: boolean;
+  isResting?: boolean;
 };
 
-function BoardPawn({ shape, seats, index, cell, place, groupSize, motion, hasArrived }: BoardPawnProps) {
+function BoardPawn({ shape, seats, index, cell, place, groupSize, motion, hasArrived, isResting }: BoardPawnProps) {
   const element = useRef<HTMLSpanElement>(null);
   const jumpFrom = shape.jumpPoint ? motion?.jumpFrom : undefined;
   const durationMs = motion?.durationMs;
   const placement = placeOnCell(shape, cell, place, groupSize);
+  const showsRestingMark = isResting && groupSize === 1;
 
   useLayoutEffect(() => {
     if (jumpFrom === undefined || durationMs === undefined) return;
@@ -106,6 +110,7 @@ function BoardPawn({ shape, seats, index, cell, place, groupSize, motion, hasArr
       data-moving={motion ? true : undefined}
       data-jumping={jumpFrom === undefined ? undefined : true}
       data-arrived={hasArrived ? true : undefined}
+      data-resting={showsRestingMark ? true : undefined}
       style={{
         left: toPercent(placement.left),
         top: toPercent(placement.top),
@@ -119,6 +124,14 @@ function BoardPawn({ shape, seats, index, cell, place, groupSize, motion, hasArr
       ) : (
         <SeatDisc seats={seats} index={index} />
       )}
+      {showsRestingMark && (
+        <span
+          class="resting-mark"
+          style={{ '--resting-size': `${((RESTING_TEXT_SIZE * shape.cellWidth) / shape.pawnSize) * 100}cqi` }}
+        >
+          {TEXT.restingMark}
+        </span>
+      )}
     </span>
   );
 }
@@ -130,14 +143,16 @@ type PathBoardProps = {
   positions?: number[];
   motion?: PawnMotion;
   arrivedSeat?: number;
+  restingSeats?: boolean[];
 };
 
 /**
  * Drawing of a path, given as children, and the players on its cells: a whole pawn when alone on a cell, a disc with the
  * initial when the cell is shared. The pawn of `motion` is drawn whole, above the others, and leaves the group of its
- * cell. Discs need the store, for the names of the profiles. Decorative.
+ * cell. A whole pawn of `restingSeats` has a sleeping mark beside it. Discs need the store, for the names of the
+ * profiles. Decorative.
  */
-export function PathBoard({ shape, children, seats = [], positions = [], motion, arrivedSeat }: PathBoardProps) {
+export function PathBoard({ shape, children, seats = [], positions = [], motion, arrivedSeat, restingSeats }: PathBoardProps) {
   const groupOf = (index: number) =>
     index === motion?.seat
       ? [index]
@@ -159,6 +174,7 @@ export function PathBoard({ shape, children, seats = [], positions = [], motion,
             groupSize={group.length}
             motion={index === motion?.seat ? motion : undefined}
             hasArrived={index === arrivedSeat}
+            isResting={restingSeats?.[index]}
           />
         );
       })}

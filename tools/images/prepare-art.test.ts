@@ -5,12 +5,15 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_DRAWING } from '../../src/content/farm-boards.ts';
+import { GOOSE_DRAWING } from '../../src/content/goose-boards.ts';
+import { FIGURE_IDS } from '../../src/data/model.ts';
 import { alphaBounds } from './keying.ts';
 import { prepareBackground, prepareCutout, prepareFolder, prepareLineArt } from './prepare-art.ts';
 import { readRgba } from './sharp-io.ts';
 
 const MAGENTA = '#ff00ff';
 const BOARD_FOLDER = join('src', 'assets', 'art', 'board');
+const FIGURE_FOLDER = join('src', 'assets', 'art', 'figure');
 
 function block(width: number, height: number, background: string) {
   return { create: { width, height, channels: 3 as const, background } };
@@ -88,13 +91,23 @@ describe('prepareBackground', () => {
 describe('board pictures', () => {
   it('have the size of the drawing and weigh at most 150 KB', async () => {
     const files = (await readdir(BOARD_FOLDER)).filter((file) => file.endsWith('.webp'));
-    expect(files).toHaveLength(3);
+    expect(files).toHaveLength(4);
     for (const file of files) {
       const picture = await readFile(join(BOARD_FOLDER, file));
       const { width, height } = await sharp(picture).metadata();
-      expect({ file, width, height }).toEqual({ file, ...BOARD_DRAWING });
+      const drawing = file === 'goose-farm.webp' ? GOOSE_DRAWING : BOARD_DRAWING;
+      expect({ file, width, height }).toEqual({ file, ...drawing });
       expect(picture.length).toBeLessThanOrEqual(150_000);
     }
+  });
+});
+
+describe('figure pictures', () => {
+  it.each(FIGURE_IDS)('has a transparent %s of at most 40 KB', async (id) => {
+    const picture = await readFile(join(FIGURE_FOLDER, `${id}.webp`));
+    const { rgba } = await readRgba(picture);
+    expect(rgba.some((value, offset) => offset % 4 === 3 && value === 0)).toBe(true);
+    expect(picture.length).toBeLessThanOrEqual(40_000);
   });
 });
 
@@ -213,6 +226,24 @@ describe('prepareFolder', () => {
     expect(await prepareFolder(source, output)).toEqual([]);
     expect(warn.mock.calls).toEqual([[expect.stringContaining(join(source, 'item', 'die.webp'))]]);
     warn.mockRestore();
+  });
+
+  it('trims a figure and fits it in 400x400 without ever enlarging it', async () => {
+    const figure = (width: number, height: number) =>
+      sharp({ create: { width: width + 40, height: height + 40, channels: 4, background: '#00000000' } })
+        .composite([{ input: block(width, height, '#3a2018'), left: 20, top: 20 }])
+        .png()
+        .toBuffer();
+    await mkdir(join(source, 'figure'), { recursive: true });
+    await writeFile(join(source, 'figure', 'coop.png'), await figure(600, 500));
+    await writeFile(join(source, 'figure', 'well.png'), await figure(100, 120));
+
+    await prepareFolder(source, output);
+
+    const coop = await readOutput('figure', 'coop');
+    expect([coop.width, coop.height]).toEqual([400, 333]);
+    const well = await readOutput('figure', 'well');
+    expect([well.width, well.height]).toEqual([100, 120]);
   });
 
   it('chooses the preparation from the kind and the id', async () => {

@@ -68,6 +68,8 @@ export const TEXT = {
   turnResult: (name: string, roll: number, cell: number) => `${name} fa ${roll} e arriva alla casella ${cell}.`,
   ladderJump: (cell: number) => `Scala! Sali alla casella ${cell}.`,
   slideJump: (cell: number) => `Scivolo! Scendi alla casella ${cell}.`,
+  gooseFinish: 'ARRIVO',
+  restingMark: 'zZz',
   nextPlayer: (name: string) => `Ora gioca ${name}.`,
   congratulations: (names: string[]) => `Congratulazioni, ${new Intl.ListFormat('it').format(names)}!`,
   robotWon: 'Ha vinto il robot!',

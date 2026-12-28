@@ -65,5 +65,15 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-2
 | Tabellone fattoria da 40 caselle | `src/assets/art/board/farm-small.webp` |
 | Tabellone fattoria da 60 caselle, due scale spostate nel codice, oggetti di Mara aggiunti nel codice | `src/assets/art/board/farm-medium.webp` |
 | Tabellone fattoria da 80 caselle, oggetti di Mara aggiunti nel codice | `src/assets/art/board/farm-large.webp` |
+| Fattoria del gioco dell’oca (sfondo) | `src/assets/art/board/goose-farm.webp` |
+| Ochetta (casella dell’oca) | `src/assets/art/figure/goose.webp` |
+| Mamma oca | `src/assets/art/figure/mother-goose.webp` |
+| Pollaio | `src/assets/art/figure/coop.webp` |
+| Ponte | `src/assets/art/figure/bridge.webp` |
+| Pozzanghera | `src/assets/art/figure/puddle.webp` |
+| Fienile | `src/assets/art/figure/barn.webp` |
+| Labirinto | `src/assets/art/figure/maze.webp` |
+| Pozzo | `src/assets/art/figure/well.webp` |
+| Recinto | `src/assets/art/figure/fence.webp` |
 
 Il codice di ritaglio in `tools/images/` è ripreso e adattato da KoKiWord.

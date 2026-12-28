@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { AVATAR_IDS, BACKGROUND_IDS, BOARD_IDS, ITEM_IDS, PAWN_FIGURES, SHEET_IDS } from '../../src/data/model.ts';
+import { AVATAR_IDS, BACKGROUND_IDS, BOARD_IDS, FIGURE_IDS, ITEM_IDS, PAWN_FIGURES, SHEET_IDS } from '../../src/data/model.ts';
 import { alphaBounds, estimateBackground, keyMagenta, removeMagentaSpill, removeMagentaTint } from './keying.ts';
 import { fromRgba, readRgba } from './sharp-io.ts';
 import { isNearWhite, keyWhite } from './white-keying.ts';
@@ -14,6 +14,9 @@ const CUTOUT_WEBP = { quality: 90, smartSubsample: true };
 const BACKGROUND_MAX_BYTES = 150_000;
 const BACKGROUND_MAX_SIDE = 1600;
 const BACKGROUND_MIN_QUALITY = 50;
+const FIGURE_SIDE = 400;
+const FIGURE_MAX_BYTES = 40_000;
+const FIGURE_MIN_QUALITY = 50;
 const A4_WIDTH = 1240;
 const A4_HEIGHT = 1754;
 const LINE_THRESHOLD = 160;
@@ -32,7 +35,15 @@ const UNSUPPORTED_IMAGE_EXTENSIONS = ['.webp', '.gif', '.avif', '.bmp', '.tif', 
 const DEFAULT_SOURCE_FOLDER = join('..', '_materiale', 'lab', 'scatola-dei-giochi', 'sorgenti');
 const OUTPUT_FOLDER = join('src', 'assets', 'art');
 
-const ART_IDS = { item: ITEM_IDS, avatar: AVATAR_IDS, pawn: PAWN_FIGURES, background: BACKGROUND_IDS, sheet: SHEET_IDS, board: BOARD_IDS };
+const ART_IDS = {
+  item: ITEM_IDS,
+  avatar: AVATAR_IDS,
+  pawn: PAWN_FIGURES,
+  background: BACKGROUND_IDS,
+  sheet: SHEET_IDS,
+  board: BOARD_IDS,
+  figure: FIGURE_IDS,
+};
 
 type ArtKind = keyof typeof ART_IDS;
 type Original = { kind: ArtKind; id: string; file: string };
@@ -114,6 +125,25 @@ export async function prepareBackground(input: Buffer): Promise<Buffer> {
 }
 
 /**
+ * Trims the empty border of an already transparent drawing and fits it in 400x400, keeping its proportions and never
+ * enlarging it, as a transparent webp of at most 40 KB.
+ */
+export async function prepareFigure(input: Buffer): Promise<Buffer> {
+  const image = await readRgba(input);
+  const bounds = alphaBounds(image.rgba, image.width, image.height);
+  if (!bounds) throw new Error('No subject found: the whole image is transparent.');
+  const trimmed = await fromRgba(image)
+    .extract(bounds)
+    .resize(FIGURE_SIDE, FIGURE_SIDE, { fit: 'inside', withoutEnlargement: true })
+    .png()
+    .toBuffer();
+  for (let quality = CUTOUT_WEBP.quality; ; quality -= 10) {
+    const output = await sharp(trimmed).webp({ ...CUTOUT_WEBP, quality }).toBuffer();
+    if (output.length <= FIGURE_MAX_BYTES || quality <= FIGURE_MIN_QUALITY) return output;
+  }
+}
+
+/**
  * Converts a drawing to pure black lines on a white A4 portrait page.
  */
 export async function prepareLineArt(input: Buffer): Promise<Buffer> {
@@ -169,6 +199,7 @@ async function prepareOriginal({ kind, id }: Original, input: Buffer): Promise<{
 function preparePicture(kind: ArtKind, id: string, input: Buffer): Promise<Buffer> {
   if (kind === 'background' || kind === 'board') return prepareBackground(input);
   if (kind === 'sheet') return prepareLineArt(input);
+  if (kind === 'figure') return prepareFigure(input);
   return prepareCutout(input, id === 'rainbow' ? 'white' : 'magenta');
 }
 

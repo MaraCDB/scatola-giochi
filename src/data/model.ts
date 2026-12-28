@@ -7,7 +7,8 @@ export const BACKGROUND_IDS = ['plain', 'meadow', 'night'] as const;
 export const GAME_IDS = ['snakes', 'memory'] as const;
 export const GAME_SIZES = ['small', 'medium', 'large'] as const;
 export const SHEET_IDS = ['coloring-1', 'coloring-2', 'recipe-1', 'recipe-2', 'craft-1', 'craft-2', 'together-1', 'together-2'] as const;
-export const BOARD_IDS = ['farm-small', 'farm-medium', 'farm-large'] as const;
+export const BOARD_IDS = ['farm-small', 'farm-medium', 'farm-large', 'goose-farm'] as const;
+export const FIGURE_IDS = ['goose', 'mother-goose', 'coop', 'bridge', 'puddle', 'barn', 'maze', 'well', 'fence'] as const;
 
 export type BoxStyle = (typeof BOX_STYLES)[number];
 export type ItemId = (typeof ITEM_IDS)[number];
@@ -20,6 +21,7 @@ export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 export type GameSize = (typeof GAME_SIZES)[number];
 export type SheetId = (typeof SHEET_IDS)[number];
 export type BoardId = (typeof BOARD_IDS)[number];
+export type FigureId = (typeof FIGURE_IDS)[number];
 
 export const PAWN_IDS: readonly PawnId[] = (['wood', 'silver'] as const).flatMap((material) =>
   PAWN_FIGURES.map((figure) => `${material}-${figure}` as const),
@@ -51,6 +53,7 @@ export const SLOT_COUNT = 6;
 export const MAX_NAME_LENGTH = 20;
 export const DEFAULT_VOLUME = 0.7;
 export const SNAKES_CELL_COUNTS: Readonly<Record<GameSize, number>> = { small: 40, medium: 60, large: 80 };
+export const GOOSE_CELL_COUNTS: Readonly<Record<GameSize, number>> = { small: 21, medium: 42, large: 63 };
 export const MEMORY_CARD_COUNTS: Readonly<Record<GameSize, number>> = { small: 6, medium: 12, large: 16 };
 
 /**

@@ -1,0 +1,52 @@
+.goose-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #6b3a14;
+  font-family: Grandstander, system-ui, sans-serif;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.goose-shadow {
+  fill: #3c2a10;
+  fill-opacity: 0.28;
+}
+
+.goose-cell,
+.goose-sign rect {
+  stroke: #a8713a;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.goose-cell[data-tone='even'] {
+  fill: #fff3d2;
+}
+
+.goose-cell[data-tone='odd'] {
+  fill: #fbdfa9;
+}
+
+.goose-cell[data-tone='goose'] {
+  fill: #c3e6f5;
+}
+
+.goose-cell[data-tone='special'] {
+  fill: #f8c0b8;
+}
+
+.goose-cell[data-tone='finish'] {
+  fill: #ffd23f;
+}
+
+.goose-sign rect {
+  fill: #fff6dc;
+}
+
+.goose-number-special {
+  stroke: #fff;
+  stroke-opacity: 0.85;
+  paint-order: stroke;
+}

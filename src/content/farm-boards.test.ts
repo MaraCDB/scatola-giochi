@@ -25,7 +25,7 @@ function distanceFromLine(point: DrawingPoint, start: DrawingPoint, end: Drawing
 
 describe('FARM_BOARDS', () => {
   it('has one picture for each size', () => {
-    expect(GAME_SIZES.map((size) => FARM_BOARDS[size].picture)).toEqual([...BOARD_IDS]);
+    expect(GAME_SIZES.map((size) => FARM_BOARDS[size].picture)).toEqual(BOARD_IDS.filter((id) => id.startsWith('farm-')));
   });
 
   describe.each(GAME_SIZES)('the %s board', (size) => {
