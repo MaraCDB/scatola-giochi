@@ -80,7 +80,8 @@
   box-sizing: border-box;
   top: 4%;
   left: 0;
-  width: 92%;
+  width: 83%;
+  aspect-ratio: auto;
   border: 2cqw solid #fff;
   border-radius: 4cqw;
   box-shadow: 0 3px 5px #0005;

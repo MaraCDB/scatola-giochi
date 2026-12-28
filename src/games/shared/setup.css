@@ -171,6 +171,11 @@
   width: calc(var(--columns) * (var(--card-side) + 2px) - 2px);
 }
 
+.board-choice .snakes-board {
+  width: auto;
+  height: 100%;
+}
+
 .board-choice > .child-button[aria-disabled='true'] {
   border-color: color-mix(in srgb, currentcolor 45%, transparent);
   opacity: 1;
@@ -240,7 +245,8 @@
 
 .resume-picture > .snakes-board {
   flex: none;
-  width: calc(var(--picture-size) - 22px);
+  width: auto;
+  height: calc(var(--picture-size) - 22px);
 }
 
 .resume-picture > .memory-picture {
@@ -547,11 +553,6 @@
   .setup-screen .board-choice > .child-button {
     width: auto;
     height: var(--board);
-  }
-
-  .setup-screen .board-choice .snakes-board {
-    width: auto;
-    height: 100%;
   }
 
   .setup-screen .board-choice .memory-picture {
