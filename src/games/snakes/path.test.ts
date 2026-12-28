@@ -21,7 +21,7 @@ describe('cellCenter', () => {
 
 describe('jumpPoint', () => {
   it('is halfway along a straight jump at t = 0.5', () => {
-    expectSamePoint(jumpPoint('small', 3, 0.5), { x: 447.5 / 950, y: 831 / 1056 });
+    expectSamePoint(jumpPoint('small', 11, 0.5), { x: 550 / 950, y: 644 / 1056 });
   });
 
   it.each(GAME_SIZES)('starts and ends every jump of the %s board on the centres of its cells', (size) => {
