@@ -28,6 +28,13 @@
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
+  animation: special-card-in 150ms ease-out;
+}
+
+@keyframes special-card-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .special-card > .artwork {

@@ -55,6 +55,11 @@ async function tap(name: string) {
   await fireEvent.click(screen.getByRole('button', { name }));
 }
 
+async function tapCard() {
+  time += 1000;
+  await fireEvent.click(card()!);
+}
+
 async function wait(milliseconds: number) {
   for (let elapsed = 0; elapsed < milliseconds; elapsed += TICK_MS) await act(() => {
     vi.advanceTimersByTime(TICK_MS);
@@ -220,7 +225,7 @@ describe('GooseScreen', () => {
     await tap(TEXT.rollDie);
     await wait(1250);
 
-    await fireEvent.click(card()!);
+    await tapCard();
 
     expect(card()).toBeNull();
     await wait(500);
@@ -235,6 +240,7 @@ describe('GooseScreen', () => {
     await tap(TEXT.rollDie);
     await wait(1500);
     const sheet = card()!;
+    time += 1000;
 
     await act(() => {
       sheet.click();
@@ -250,6 +256,7 @@ describe('GooseScreen', () => {
     await tap(TEXT.rollDie);
     await wait(2650);
     const sheet = card()!;
+    time += 1000;
 
     await act(() => {
       vi.advanceTimersByTime(50);
@@ -258,6 +265,42 @@ describe('GooseScreen', () => {
 
     expect(count(played(), 'step')).toBe(5);
     expect(pawnCells()).toEqual([6, 1]);
+  });
+
+  it('closes only one of two pictures in a row on a double tap, with reduced motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    renderGame(againstGuest, 4);
+    await tap(TEXT.rollDie);
+    const firstCard = document.querySelector('.special-card');
+
+    await tapCard();
+    time += 200;
+    await fireEvent.click(card()!);
+
+    expect(pawnCells()).toEqual([9, 1]);
+    expect(card()).toBeTruthy();
+    expect(document.querySelector('.special-card')).not.toBe(firstCard);
+    await wait(1150);
+    expect(card()).toBeTruthy();
+    await wait(50);
+    expect(card()).toBeNull();
+    expect(pawnCells()).toEqual([13, 1]);
+  });
+
+  it('keeps the picture while the page is hidden, then shows it for its whole time', async () => {
+    renderGame(beforeTheBarn, 3);
+    await tap(TEXT.rollDie);
+    await wait(1250);
+
+    await setVisibility('hidden');
+    await wait(6000);
+    expect(card()).toBeTruthy();
+    await setVisibility('visible');
+    await wait(1950);
+    expect(card()).toBeTruthy();
+    await wait(50);
+
+    expect(card()).toBeNull();
   });
 
   it('ignores the die while a picture is shown', async () => {
@@ -312,6 +355,7 @@ describe('GooseScreen', () => {
     renderGame(annaResting, 4);
 
     expect(isDieUsable()).toBe(false);
+    expect(announcement()).toBe(TEXT.restsTurn('Anna'));
     await tap(TEXT.rollDie);
     expect(saved()).toEqual(annaResting);
     await wait(1100);
@@ -319,7 +363,7 @@ describe('GooseScreen', () => {
     await wait(100);
 
     expect(saved()).toMatchObject({ positions: [11, 1], resting: [false, false], turn: 1 });
-    expect(announcement()).toBe(`Anna riposa. ${TEXT.nextPlayer(TEXT.guest)}`);
+    expect(announcement()).toBe(TEXT.nextPlayer(TEXT.guest));
     expect(turnRowMarks()).toHaveLength(0);
     expect(isDieUsable()).toBe(true);
   });
@@ -327,11 +371,14 @@ describe('GooseScreen', () => {
   it('passes two resting seats one after the other', async () => {
     renderGame({ ...annaResting, resting: [true, true] });
 
+    expect(announcement()).toBe(TEXT.restsTurn('Anna'));
     await wait(1200);
     expect(saved()).toMatchObject({ resting: [false, true], turn: 1 });
+    expect(announcement()).toBe(TEXT.restsTurn(TEXT.guest));
     await wait(1200);
 
     expect(saved()).toMatchObject({ resting: [false, false], turn: 0 });
+    expect(announcement()).toBe(TEXT.nextPlayer('Anna'));
     expect(isDieUsable()).toBe(true);
   });
 
@@ -341,11 +388,14 @@ describe('GooseScreen', () => {
     await finishTurn();
     await tap(TEXT.rollDie);
     await finishTurn();
+    expect(announcement()).toBe(`${TEXT.turnResult(TEXT.guest, 1, 2)} ${TEXT.restsTurn('Anna')}`);
     cleanup();
 
     renderGame(saved()!);
+    expect(announcement()).toBe(TEXT.restsTurn('Anna'));
     await wait(1200);
     expect(saved()).toMatchObject({ positions: [11, 2], resting: [false, false], turn: 1 });
+    expect(announcement()).toBe(TEXT.nextPlayer(TEXT.guest));
     cleanup();
 
     renderGame(saved()!, 1);
@@ -411,7 +461,7 @@ describe('GooseScreen', () => {
 
     await wait(1200);
 
-    expect(announcement()).toBe(`Anna riposa. ${TEXT.nextPlayer(TEXT.guest)}`);
+    expect(announcement()).toBe(TEXT.nextPlayer(TEXT.guest));
     expect(isDieUsable()).toBe(true);
   });
 

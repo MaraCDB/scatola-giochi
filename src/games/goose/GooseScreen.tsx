@@ -94,9 +94,11 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
   const nameOf = (seat: number, state = game) => seatName(state.seats, seat, store.get().profiles);
 
   function stateNews(state: GooseState): string {
-    return state.winner === null
-      ? TEXT.nextPlayer(nameOf(state.turn, state))
-      : `${gameResult(state.seats, [state.winner], store.get().profiles)} ${TEXT.starsWon(GAME_STARS.goose[state.size])}`;
+    if (state.winner !== null) {
+      return `${gameResult(state.seats, [state.winner], store.get().profiles)} ${TEXT.starsWon(GAME_STARS.goose[state.size])}`;
+    }
+    const turnText = state.resting[state.turn] ? TEXT.restsTurn : TEXT.nextPlayer;
+    return turnText(nameOf(state.turn, state));
   }
 
   function show(state: GooseState) {
@@ -195,7 +197,7 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
       return;
     }
     setGame(next);
-    setMessage(`${TEXT.restsTurn(nameOf(game.turn))} ${stateNews(next)}`);
+    setMessage(stateNews(next));
     setStage(stageOf(next));
   }
 
@@ -223,7 +225,11 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
     setMessage(stateNews(game));
   }, []);
 
-  useTimeout(() => moving && advance(moving), moving ? stageDuration(moving) : null, stage);
+  const moveOn = () => moving && advance(moving);
+  const stageMs = moving ? stageDuration(moving) : null;
+  const isShowing = moving?.name === 'showing';
+  useTimeout(moveOn, isShowing ? null : stageMs, stage);
+  useVisibleTimeout(moveOn, isShowing ? stageMs : null, stage);
   useVisibleTimeout(skipRestingSeat, isResting ? RESTING_WAIT_MS : null, stage);
   useVisibleTimeout(roll, isBotTurn ? BOT_WAIT_MS : null, stage);
 
@@ -263,6 +269,7 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
             />
             {moving?.name === 'showing' && (
               <SpecialCard
+                key={moving.leg}
                 special={moving.move.legs[moving.leg].special!}
                 roll={moving.move.roll}
                 onClose={() => advance(moving)}
