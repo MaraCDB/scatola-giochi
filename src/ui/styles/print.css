@@ -9,7 +9,7 @@
   --f2: #1f5fd0;
   --radius: 0px;
   --box-shadow: 0 0 0 4px #141414, 9px 9px 0 4px #141414;
-  --inside: #fff;
+  --inside: radial-gradient(circle, #a9cbff 0 3.5px, #a9cbff00 4px) 0 0 / 18px 18px, #dcebff;
   --inside-shadow: 0 0 0 4px #141414;
   --slot: #fff;
   --slot-border: 3px solid #141414;
