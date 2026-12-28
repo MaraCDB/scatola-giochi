@@ -96,4 +96,11 @@ describe('seat pictures', () => {
     expect(new Set(gradientIds).size).toBe(4);
     expect(bases.map((base) => base.querySelector('path')!.getAttribute('fill'))).toEqual(gradientIds.map((id) => `url(#${id})`));
   });
+
+  it('casts one ground shadow, painted under the base', () => {
+    const { container } = render(<SeatPawn seat={seats[1]} index={0} picture="pawn" />);
+
+    expect(container.querySelectorAll('.seat-shadow')).toHaveLength(1);
+    expect(container.querySelector('.seat-shadow')!.nextElementSibling!.tagName).toBe('path');
+  });
 });

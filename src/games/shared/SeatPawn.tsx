@@ -33,6 +33,7 @@ const BASE_BOTTOM = 104.8;
 const BASE_DEPTH = 11;
 const BASE_TILT = 0.33;
 const OUTLINE_MARGIN = 1;
+const SHADOW_SHIFT = { x: 3, y: 3 };
 
 const plateOf = (pawn: PawnId) => PAWN_PLATES[pawn.split('-')[1] as PawnFigure];
 const toFramePercent = (length: number) => `${(length / FRAME) * 100}%`;
@@ -66,6 +67,16 @@ function Base({ index, plate, hasTopFace, isCropped }: BaseProps) {
           <stop offset="1" stop-color={edge} />
         </linearGradient>
       </defs>
+      {!isCropped && (
+        <ellipse
+          class="seat-shadow"
+          cx={centerX + SHADOW_SHIFT.x}
+          cy={centerY + BASE_DEPTH + SHADOW_SHIFT.y}
+          rx={radiusX}
+          ry={radiusY}
+          fill="#0005"
+        />
+      )}
       <path d={outline} fill={`url(#${gradientId})`} stroke="#141414" stroke-width="1.5" />
       {hasTopFace && (
         <ellipse cx={centerX} cy={centerY} rx={radiusX} ry={radiusY} fill={face} stroke="#141414" stroke-width="1.5" />
