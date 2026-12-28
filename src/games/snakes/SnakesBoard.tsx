@@ -27,7 +27,7 @@ const GRID_OFFSETS = [
 const JUMP_KEYFRAMES = 16;
 const JUMP_SETTLE_MS = 50;
 const DEPTH_STEPS = 1000;
-const MOVING_PAWN_DEPTH = DEPTH_STEPS + 1;
+const TOP_DEPTH = DEPTH_STEPS + 1;
 
 function cornerOfPawn({ x, y }: Point, pawnSize: number): { left: number; top: number } {
   return { left: x - pawnSize / 2, top: y - (FOOT_LIFT + 0.5) * pawnSize * WIDTH_TO_HEIGHT };
@@ -94,7 +94,7 @@ function BoardPawn({ size, seat, index, cell, placement, motion, hasArrived }: B
         left: toPercent(placement.left),
         top: toPercent(placement.top),
         width: toPercent(placement.size),
-        zIndex: motion ? MOVING_PAWN_DEPTH : placement.depth,
+        zIndex: motion || hasArrived ? TOP_DEPTH : placement.depth,
         transitionDuration: motion ? `${motion.durationMs}ms` : undefined,
       }}
     >

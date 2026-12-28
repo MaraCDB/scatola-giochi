@@ -114,6 +114,7 @@ describe('SnakesBoard', () => {
     expect(mover.style.transitionDuration).toBe('');
     expect(parseFloat(mover.style.width)).toBeCloseTo(6.2);
     expect(mover.dataset.arrived).toBe('true');
+    expect(Number(mover.style.zIndex)).toBeGreaterThan(Number(pawnElements(container)[1].style.zIndex));
   });
 
   it('draws the moving pawn alone and does not count it in the group', () => {
@@ -134,6 +135,12 @@ describe('SnakesBoard', () => {
 
     expect(lower).toBeGreaterThan(higher);
     expect(lowerSecond).toBeGreaterThan(higherFirst);
+  });
+
+  it('compares the feet of a lone pawn and of a pair, not their upper edges', () => {
+    const [lone, ...pair] = depths([5, 4, 4]);
+
+    expect(lone).toBeGreaterThan(Math.max(...pair));
   });
 
   it.each([3, 4])('paints the front row of %i pawns in one cell above the back row', (count) => {
