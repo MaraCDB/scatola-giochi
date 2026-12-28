@@ -1,9 +1,10 @@
-import { useLayoutEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { GAME_STARS } from '../../content/rewards';
 import { TEXT } from '../../content/text.it';
 import type { BoxStyle, GooseState } from '../../data/model';
 import { useStore } from '../../data/store-context';
 import { Hint } from '../../ui/Hint';
+import { prefersReducedMotion } from '../../ui/reduced-motion';
 import { useIdleHint } from '../../ui/use-idle-hint';
 import { useTimeout, useVisibleTimeout } from '../../ui/use-timeout';
 import { useTapSettle } from '../../ui/useTapSettle';
@@ -19,13 +20,35 @@ import { gameResult, seatName } from '../shared/seats';
 import { TurnRow } from '../shared/TurnRow';
 import { GooseBoard } from './GooseBoard';
 import { createGoose, passTurn, playTurn, type GooseMove, type Leg } from './rules';
+import { SpecialCard } from './SpecialCard';
 
+const ROLL_MS = 500;
+const STEP_MS = 250;
+const JUMP_MS = 700;
+const CARD_MS = 2000;
+const GOOSE_CARD_MS = 1200;
 const LANDED_MS = 500;
 const RESTING_WAIT_MS = 1200;
 const BOT_WAIT_MS = 900;
 const FIRST_FACE = 6;
 
-type Stage = { name: 'waiting' } | { name: 'over' } | { name: 'landed'; move: GooseMove };
+type MovingStage = {
+  name: 'rolling' | 'walking' | 'jumping' | 'showing' | 'landed';
+  move: GooseMove;
+  leg: number;
+  step: number;
+  cell: number;
+};
+
+type Stage = { name: 'waiting' } | { name: 'over' } | MovingStage;
+
+function stageDuration({ name, move, leg }: MovingStage): number {
+  if (name === 'rolling') return ROLL_MS;
+  if (name === 'walking') return STEP_MS;
+  if (name === 'jumping') return JUMP_MS;
+  if (name === 'landed') return LANDED_MS;
+  return move.legs[leg].special?.kind === 'goose' ? GOOSE_CARD_MS : CARD_MS;
+}
 
 const stageOf = (game: GooseState): Stage => ({ name: game.winner === null ? 'waiting' : 'over' });
 const endOf = (leg: Leg) => leg.path.at(-1);
@@ -39,7 +62,8 @@ type GooseScreenProps = {
 };
 
 /**
- * A game of the goose from the saved state on. Every turn, a skipped one too, is saved before it is shown, a resting
+ * A game of the goose from the saved state on. Every turn, a skipped one too, is saved before it is shown. The pawn
+ * walks and jumps leg by leg, with the picture of each special cell it stops on, which a tap closes early. A resting
  * seat passes by itself, and the game stays on screen after its last turn has removed the saved one. `onLeave` is
  * called at most once.
  */
@@ -51,6 +75,8 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
   const [message, setMessage] = useState('');
   const { isBusy, hasLeft, leaveOnce } = useGameGuards(onLeave);
   const playSound = useShownSound();
+  const advancedStage = useRef<MovingStage | null>(null);
+  const moving = 'move' in stage ? stage : undefined;
   const view = stage.name === 'over' ? 'over' : 'play';
   const focusTarget = useViewFocus(view);
   const isLeftoverTap = useTapSettle(view);
@@ -58,7 +84,13 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
   const isBotTurn = stage.name === 'waiting' && !isResting && game.seats[game.turn].kind === 'bot';
   const isPersonTurn = stage.name === 'waiting' && !isResting && !isBotTurn;
   const isHintShown = useIdleHint(isPersonTurn);
-  const activeSeat = stage.name === 'landed' ? stage.move.seat : game.turn;
+  const activeSeat = moving ? moving.move.seat : game.turn;
+  const shownPositions = moving
+    ? game.positions.map((position, seat) => (seat === moving.move.seat ? moving.cell : position))
+    : game.positions;
+  const shownResting = moving
+    ? game.resting.map((isSeatResting, seat) => isSeatResting && seat !== moving.move.seat)
+    : game.resting;
   const nameOf = (seat: number, state = game) => seatName(state.seats, seat, store.get().profiles);
 
   function stateNews(state: GooseState): string {
@@ -96,6 +128,46 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
     if (game.winner !== null) playSound('applause');
   }
 
+  function walk(current: MovingStage, step: number) {
+    playSound('step');
+    setStage({ ...current, name: 'walking', step, cell: current.move.legs[current.leg].path[step] });
+  }
+
+  function startLeg(current: MovingStage, leg: number) {
+    const next = current.move.legs[leg];
+    if (!next) {
+      setStage({ ...current, name: 'landed' });
+    } else if (prefersReducedMotion() || next.path.length === 0) {
+      if (!next.isJump) playSound('step');
+      finishLeg({ ...current, leg });
+    } else if (next.isJump) {
+      setStage({ ...current, name: 'jumping', leg, cell: next.path[0] });
+    } else {
+      walk({ ...current, leg }, 0);
+    }
+  }
+
+  function finishLeg(current: MovingStage) {
+    const leg = current.move.legs[current.leg];
+    const ended = { ...current, cell: endOf(leg) ?? current.cell };
+    if (!leg.special) {
+      startLeg(ended, ended.leg + 1);
+      return;
+    }
+    playSound('pop');
+    setStage({ ...ended, name: 'showing' });
+  }
+
+  function advance(from: MovingStage) {
+    if (hasLeft.current || advancedStage.current === from) return;
+    advancedStage.current = from;
+    if (from.name === 'rolling') startLeg(from, 0);
+    else if (from.name === 'showing') startLeg(from, from.leg + 1);
+    else if (from.name === 'landed') endTurn(from.move);
+    else if (from.name === 'walking' && from.step + 1 < from.move.legs[from.leg].path.length) walk(from, from.step + 1);
+    else finishLeg(from);
+  }
+
   function roll() {
     if (isBusy.current || hasLeft.current || stage.name !== 'waiting' || isResting) return;
     const value = rollDie(random);
@@ -109,8 +181,9 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
     setGame(next);
     setFace(value);
     playSound('die');
-    playSound('step');
-    setStage({ name: 'landed', move });
+    const rolling: MovingStage = { name: 'rolling', move, leg: 0, step: 0, cell: game.positions[move.seat] };
+    if (prefersReducedMotion()) startLeg(rolling, 0);
+    else setStage(rolling);
   }
 
   function skipRestingSeat() {
@@ -150,7 +223,7 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
     setMessage(stateNews(game));
   }, []);
 
-  useTimeout(() => stage.name === 'landed' && endTurn(stage.move), stage.name === 'landed' ? LANDED_MS : null, stage);
+  useTimeout(() => moving && advance(moving), moving ? stageDuration(moving) : null, stage);
   useVisibleTimeout(skipRestingSeat, isResting ? RESTING_WAIT_MS : null, stage);
   useVisibleTimeout(roll, isBotTurn ? BOT_WAIT_MS : null, stage);
 
@@ -179,15 +252,27 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
             <GooseBoard
               size={game.size}
               seats={game.seats}
-              positions={game.positions}
-              restingSeats={game.resting}
-              arrivedSeat={stage.name === 'landed' ? stage.move.seat : undefined}
+              positions={shownPositions}
+              restingSeats={shownResting}
+              motion={
+                moving && moving.name !== 'landed'
+                  ? { seat: moving.move.seat, durationMs: moving.name === 'jumping' ? JUMP_MS : STEP_MS }
+                  : undefined
+              }
+              arrivedSeat={moving?.name === 'landed' ? moving.move.seat : undefined}
             />
+            {moving?.name === 'showing' && (
+              <SpecialCard
+                special={moving.move.legs[moving.leg].special!}
+                roll={moving.move.roll}
+                onClose={() => advance(moving)}
+              />
+            )}
           </div>
           <div class="game-side">
-            <TurnRow seats={game.seats} activeSeat={activeSeat} picture="pawn" resting={game.resting} />
+            <TurnRow seats={game.seats} activeSeat={activeSeat} picture="pawn" resting={shownResting} />
             <div class="die-place">
-              <Die face={face} isUsable={isPersonTurn} isRolling={false} onRoll={tapDie} />
+              <Die face={face} isUsable={isPersonTurn} isRolling={moving?.name === 'rolling'} onRoll={tapDie} />
               {isHintShown && <Hint />}
             </div>
           </div>

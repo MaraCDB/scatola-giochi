@@ -1,0 +1,43 @@
+.special-sheet {
+  position: absolute;
+  inset: 0;
+  place-self: stretch;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.special-frame {
+  --edge: 3px;
+  display: grid;
+  place-items: center;
+  width: min(100cqw - 2 * var(--edge), (100cqh - 2 * var(--edge)) * var(--board-ratio));
+  aspect-ratio: var(--board-ratio);
+  container-type: size;
+}
+
+.special-card {
+  width: 80cqw;
+  padding: 3cqw;
+  border: 3px solid #141414;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 8px 20px #0006;
+  color: #141414;
+  font-size: max(18px, 7.8cqw);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.special-card > .artwork {
+  height: 34cqh;
+}
+
+.special-card > p {
+  margin: 3cqw 0 0;
+}
+
+.special-card span {
+  display: block;
+}

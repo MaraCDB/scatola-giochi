@@ -48,6 +48,7 @@
 }
 
 .game-board-area {
+  position: relative;
   display: grid;
   grid-area: board;
   place-items: center;
@@ -89,6 +90,8 @@
 }
 
 .turn-row .resting-mark {
+  top: -4px;
+  left: -6px;
   font-size: 14px;
 }
 

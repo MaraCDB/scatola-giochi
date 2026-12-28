@@ -68,6 +68,19 @@ const die = () => screen.getByRole('button', { name: TEXT.rollDie });
 const isDieUsable = () => die().getAttribute('aria-disabled') !== 'true';
 const announcement = () => document.querySelector('[aria-live="polite"]')!.textContent;
 const turnRowMarks = () => document.querySelectorAll('.turn-row .resting-mark');
+const boardMarks = () => document.querySelectorAll('.board-pawn .resting-mark');
+const card = () => document.querySelector<HTMLElement>('.special-sheet');
+const movingPawn = () => document.querySelector<HTMLElement>('.board-pawn[data-moving]');
+const count = (sounds: string[], sound: string) => sounds.filter((id) => id === sound).length;
+
+async function finishTurn() {
+  const before = announcement();
+  for (let ticks = 0; ticks < 400 && announcement() === before; ticks += 1) await wait(TICK_MS);
+}
+
+const advance = (milliseconds: number) => act(() => {
+  vi.advanceTimersByTime(milliseconds);
+});
 
 describe('GooseScreen', () => {
   beforeEach(() => {
@@ -79,21 +92,27 @@ describe('GooseScreen', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     localStorage.clear();
   });
 
-  it('saves the turn and lands the pawn at once', async () => {
-    renderGame(againstGuest, 1);
+  it('saves the turn before the first step, then walks and ends the turn', async () => {
+    const { played } = renderGame(againstGuest, 1);
 
     await tap(TEXT.rollDie);
 
     expect(saved()).toMatchObject({ positions: [2, 1], turn: 1 });
-    expect(pawnCells()).toEqual([2, 1]);
+    expect(pawnCells()).toEqual([1, 1]);
     expect(die().getAttribute('data-face')).toBe('1');
     expect(isDieUsable()).toBe(false);
     await wait(500);
+    expect(pawnCells()).toEqual([2, 1]);
+    await wait(700);
+    expect(isDieUsable()).toBe(false);
+    await wait(50);
     expect(announcement()).toBe(`${TEXT.turnResult('Anna', 1, 2)} ${TEXT.nextPlayer(TEXT.guest)}`);
     expect(isDieUsable()).toBe(true);
+    expect(played()).toEqual(['die', 'step']);
   });
 
   it('uses the phrases of each special cell', () => {
@@ -116,40 +135,177 @@ describe('GooseScreen', () => {
     ]);
   });
 
-  it('tells a chain of geese, with the first stop and every arrival', async () => {
-    renderGame(againstGuest, 4);
+  it('shows the goose at each goose it stops on and walks on', async () => {
+    const { played } = renderGame(againstGuest, 4);
 
     await tap(TEXT.rollDie);
-    await wait(500);
+    await wait(1500);
 
-    const goose = 'Un’oca! Avanti ancora di 4.';
+    expect(pawnCells()).toEqual([5, 1]);
+    expect(card()!.textContent).toBe('Un’oca!Avanti ancora di 4.');
+    expect(movingPawn()!.getAttribute('data-cell')).toBe('5');
+    await wait(1150);
+    expect(card()).toBeTruthy();
+    await wait(50);
+    expect(card()).toBeNull();
+    await wait(750);
+    expect(pawnCells()).toEqual([9, 1]);
+    await wait(250);
+    expect(card()).toBeTruthy();
+    await wait(1200);
+    await wait(1000);
     expect(pawnCells()).toEqual([13, 1]);
+    expect(card()).toBeNull();
+    await finishTurn();
+
+    const walk = ['step', 'step', 'step', 'step'];
+    const goose = 'Un’oca! Avanti ancora di 4.';
+    expect(played()).toEqual(['die', ...walk, 'pop', ...walk, 'pop', ...walk]);
     expect(announcement()).toBe(
       `Anna fa 4 e arriva alla casella 5. ${goose} Arriva alla casella 9. ${goose} Arriva alla casella 13. Ora gioca Ospite.`,
     );
   });
 
-  it('tells the jump of the bridge without a second arrival', async () => {
+  it('shows the bridge, then jumps straight to its end', async () => {
     renderGame(againstGuest, 5);
 
     await tap(TEXT.rollDie);
-    await wait(500);
+    await wait(1750);
+    expect(pawnCells()).toEqual([6, 1]);
+    expect(card()!.textContent).toBe('Il ponte!Vai alla casella 12.');
+    await wait(2000);
 
+    expect(card()).toBeNull();
+    expect(pawnCells()).toEqual([12, 1]);
+    expect(movingPawn()!.style.transitionDuration).toBe('700ms');
+    await wait(700);
+    expect(movingPawn()).toBeNull();
+    await finishTurn();
     expect(announcement()).toBe(
       'Anna fa 5 e arriva alla casella 6. Il ponte! Vai alla casella 12. Ora gioca Ospite.',
     );
   });
 
-  it('marks a resting seat in the turn row', async () => {
-    renderGame(beforeTheBarn, 3);
+  it('hides the mark of the mover until its turn ends, and keeps that of a seat already resting', async () => {
+    renderGame({ ...beforeTheBarn, resting: [false, true] }, 3);
 
     await tap(TEXT.rollDie);
-    await wait(500);
+    await wait(1250);
 
-    expect(saved()).toMatchObject({ positions: [11, 1], resting: [true, false], turn: 1 });
+    expect(saved()).toMatchObject({ positions: [11, 1], resting: [true, true], turn: 1 });
+    expect(card()).toBeTruthy();
     expect(turnRowMarks()).toHaveLength(1);
+    expect(boardMarks()).toHaveLength(1);
+    expect(screen.getByRole('img', { name: 'Anna' })).toBeTruthy();
+    await finishTurn();
+    expect(turnRowMarks()).toHaveLength(2);
+    expect(boardMarks()).toHaveLength(2);
     expect(screen.getByRole('img', { name: 'Anna riposa' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: TEXT.guest })).toBeTruthy();
+  });
+
+  it('closes the picture of the barn after two seconds', async () => {
+    renderGame(beforeTheBarn, 3);
+    await tap(TEXT.rollDie);
+    await wait(1250);
+
+    await advance(1999);
+    expect(card()).toBeTruthy();
+    await advance(1);
+
+    expect(card()).toBeNull();
+  });
+
+  it('closes the picture on a tap and goes on with the game', async () => {
+    renderGame(beforeTheBarn, 3);
+    await tap(TEXT.rollDie);
+    await wait(1250);
+
+    await fireEvent.click(card()!);
+
+    expect(card()).toBeNull();
+    await wait(500);
+    expect(announcement()).toBe(
+      `Anna fa 3 e arriva alla casella 11. Che bel fieno! Riposa un turno. ${TEXT.nextPlayer(TEXT.guest)}`,
+    );
+    expect(isDieUsable()).toBe(true);
+  });
+
+  it('moves one step on when the picture is tapped twice', async () => {
+    const { played } = renderGame(againstGuest, 4);
+    await tap(TEXT.rollDie);
+    await wait(1500);
+    const sheet = card()!;
+
+    await act(() => {
+      sheet.click();
+      sheet.click();
+    });
+
+    expect(count(played(), 'step')).toBe(5);
+    expect(pawnCells()).toEqual([6, 1]);
+  });
+
+  it('moves one step on when the picture is tapped as its time ends', async () => {
+    const { played } = renderGame(againstGuest, 4);
+    await tap(TEXT.rollDie);
+    await wait(2650);
+    const sheet = card()!;
+
+    await act(() => {
+      vi.advanceTimersByTime(50);
+      sheet.click();
+    });
+
+    expect(count(played(), 'step')).toBe(5);
+    expect(pawnCells()).toEqual([6, 1]);
+  });
+
+  it('ignores the die while a picture is shown', async () => {
+    renderGame(againstGuest, 4, 2);
+    await tap(TEXT.rollDie);
+    await wait(1500);
+    const afterRoll = saved();
+
+    expect(isDieUsable()).toBe(false);
+    await tap(TEXT.rollDie);
+
+    expect(saved()).toEqual(afterRoll);
+    expect(card()).toBeTruthy();
+  });
+
+  it('leaves once during a picture, with no timer left behind', async () => {
+    const { onLeave, played } = renderGame(againstGuest, 4);
+    await tap(TEXT.rollDie);
+    await wait(1500);
+
+    await tap(TEXT.backToBox);
+    await tap(TEXT.backToBox);
+    const soundsAtLeaving = played();
+    await wait(5000);
+
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(played()).toEqual(soundsAtLeaving);
+    cleanup();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('goes straight to the end of each leg with reduced motion, with the same pictures', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { played } = renderGame(againstGuest, 4);
+
+    await tap(TEXT.rollDie);
+
+    expect(pawnCells()).toEqual([5, 1]);
+    expect(card()).toBeTruthy();
+    await wait(1200);
+    expect(pawnCells()).toEqual([9, 1]);
+    expect(card()).toBeTruthy();
+    await wait(1200);
+    expect(pawnCells()).toEqual([13, 1]);
+    expect(card()).toBeNull();
+    expect(played()).toEqual(['die', 'step', 'pop', 'step', 'pop', 'step']);
+    await wait(500);
+    expect(isDieUsable()).toBe(true);
   });
 
   it('passes a resting seat by itself, without the die and without the hint', async () => {
@@ -182,9 +338,9 @@ describe('GooseScreen', () => {
   it('skips one turn only when the game is closed and opened again', async () => {
     renderGame(beforeTheBarn, 3);
     await tap(TEXT.rollDie);
-    await wait(500);
+    await finishTurn();
     await tap(TEXT.rollDie);
-    await wait(500);
+    await finishTurn();
     cleanup();
 
     renderGame(saved()!);
@@ -196,7 +352,7 @@ describe('GooseScreen', () => {
     await wait(5000);
     expect(saved()).toMatchObject({ resting: [false, false], turn: 1 });
     await tap(TEXT.rollDie);
-    await wait(500);
+    await finishTurn();
 
     expect(isDieUsable()).toBe(true);
     expect(announcement()).toBe(`${TEXT.turnResult(TEXT.guest, 1, 3)} ${TEXT.nextPlayer('Anna')}`);
@@ -278,17 +434,19 @@ describe('GooseScreen', () => {
     expect(played()).toEqual([]);
   });
 
-  it('ends the game, gives the stars once and starts again', async () => {
-    const { played } = renderGame({ ...againstGuest, positions: [18, 1] }, 3);
+  it('walks to the last cell when the roll passes it, gives the stars once and starts again', async () => {
+    const { played } = renderGame({ ...againstGuest, positions: [18, 1] }, 6);
 
     await tap(TEXT.rollDie);
     expect(saved()).toBeNull();
     expect(storedProfile().stars).toBe(1);
-    await wait(500);
+    await wait(1000);
+    expect(pawnCells()).toEqual([21, 1]);
+    await finishTurn();
 
     const result = `${TEXT.congratulations(['Anna'])} ${TEXT.starsWon(1)}`;
-    expect(announcement()).toBe(`${TEXT.turnResult('Anna', 3, 21)} ${result}`);
-    expect(played()).toEqual(['die', 'step', 'applause']);
+    expect(announcement()).toBe(`${TEXT.turnResult('Anna', 6, 21)} ${result}`);
+    expect(played()).toEqual(['die', 'step', 'step', 'step', 'applause']);
     expect(screen.getByRole('heading', { name: TEXT.congratulations(['Anna']) })).toBeTruthy();
 
     await tap(TEXT.playAgain);
@@ -302,7 +460,7 @@ describe('GooseScreen', () => {
     renderGame({ ...againstGuest, positions: [21, 1] }, 2);
 
     await tap(TEXT.rollDie);
-    await wait(500);
+    await finishTurn();
 
     expect(saved()).toBeNull();
     expect(announcement()).toBe(
