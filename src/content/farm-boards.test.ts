@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_IDS, GAME_SIZES, type GameSize } from '../data/model';
-import { BOARD_DRAWING, FARM_BOARDS } from './farm-boards';
+import { BOARD_DRAWING, FARM_BOARDS, type DrawingPoint } from './farm-boards';
 
 const EXPECTED_COUNTS: Record<GameSize, number> = { small: 40, medium: 60, large: 80 };
 
@@ -9,6 +9,19 @@ const EXPECTED_JUMPS: Record<GameSize, Record<number, number>> = {
   medium: { 2: 18, 6: 12, 24: 38, 26: 35, 45: 58, 16: 3, 33: 29, 40: 22, 54: 49, 56: 47 },
   large: { 3: 20, 9: 13, 25: 44, 51: 66, 53: 64, 68: 72, 17: 6, 37: 32, 40: 30, 42: 27, 60: 56, 78: 62 },
 };
+
+const MIN_CELL_STEP = 55;
+const MAX_CELL_STEP = 110;
+const MAX_BEND_DISTANCE = 70;
+
+const distanceBetween = ([fromX, fromY]: DrawingPoint, [toX, toY]: DrawingPoint) => Math.hypot(toX - fromX, toY - fromY);
+
+function distanceFromLine(point: DrawingPoint, start: DrawingPoint, end: DrawingPoint): number {
+  const [deltaX, deltaY] = [end[0] - start[0], end[1] - start[1]];
+  const along = ((point[0] - start[0]) * deltaX + (point[1] - start[1]) * deltaY) / (deltaX ** 2 + deltaY ** 2);
+  const share = Math.min(1, Math.max(0, along));
+  return distanceBetween(point, [start[0] + deltaX * share, start[1] + deltaY * share]);
+}
 
 describe('FARM_BOARDS', () => {
   it('has one picture for each size', () => {
@@ -35,6 +48,23 @@ describe('FARM_BOARDS', () => {
 
     it('bends only the lines of its jumps', () => {
       expect(Object.keys(bends).filter((from) => !(from in jumps))).toEqual([]);
+    });
+
+    it('keeps neighbouring cells about one tile apart', () => {
+      const steps = cells.slice(1).map((cell, index) => distanceBetween(cells[index], cell));
+
+      expect(steps.filter((step) => step < MIN_CELL_STEP || step > MAX_CELL_STEP)).toEqual([]);
+    });
+
+    it('bends every jump close to the straight line between its cells', () => {
+      const strays = Object.entries(bends).flatMap(([from, points]) =>
+        points.filter(
+          (point) =>
+            distanceFromLine(point, cells[Number(from) - 1], cells[jumps[Number(from)] - 1]) > MAX_BEND_DISTANCE,
+        ),
+      );
+
+      expect(strays).toEqual([]);
     });
   });
 });

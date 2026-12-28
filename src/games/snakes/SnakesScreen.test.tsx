@@ -239,6 +239,18 @@ describe('SnakesScreen', () => {
     expectOnCell(keyframes[16], 'small', 12);
   });
 
+  it('goes up a ladder of the large board along its own drawing', async () => {
+    const animate = watchAnimate();
+    renderGame({ ...againstGuest, size: 'large' }, 2);
+    await tap(TEXT.rollDie);
+
+    await wait(1000);
+
+    const [keyframes] = animate.mock.calls[0];
+    expectOnCell(keyframes[0], 'large', 3);
+    expectOnCell(keyframes[16], 'large', 20);
+  });
+
   it('goes down a slide along its bend', async () => {
     const animate = watchAnimate();
     renderGame({ ...againstGuest, positions: [31, 1] }, 2);

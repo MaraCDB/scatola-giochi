@@ -146,6 +146,26 @@ describe('upgradeAndValidate', () => {
     });
   });
 
+  it('keeps the silver pawns of a version 2 document', () => {
+    const withSilverPawns = (document: unknown) =>
+      createDocumentWith(
+        `${snakes}.seats.0.pawn`,
+        'silver-cat',
+        createDocumentWith('profiles.0.pawn', 'silver-cat', document),
+      );
+
+    expect(upgradeAndValidate(withSilverPawns({ ...createDocument(), version: 2 }))).toEqual({
+      status: 'ok',
+      data: withSilverPawns(createDocument()),
+    });
+  });
+
+  it('does not move a saved large game of the current version a second time', () => {
+    const createLargeDocument = () => createDocumentWith(snakes, createSnakesEntry('large', [79, 80]));
+
+    expect(upgradeAndValidate(createLargeDocument())).toEqual({ status: 'ok', data: createLargeDocument() });
+  });
+
   it.each<[GameSize, number[], number[]]>([
     ['medium', [48, 64], [45, 60]],
     ['large', [99, 100], [79, 80]],
