@@ -32,6 +32,7 @@ export type Seat =
   | { kind: 'guest' | 'bot'; avatar: AvatarId; pawn: PawnId };
 export interface SnakesState { size: GameSize; seats: Seat[]; positions: number[]; turn: number; winner: number | null }
 export interface MemoryState { size: GameSize; seats: Seat[]; cards: ItemId[]; matchedBy: (number | null)[]; faceUp: number[]; turn: number }
+export interface GooseState { size: GameSize; seats: Seat[]; positions: number[]; resting: boolean[]; turn: number; winner: number | null }
 export interface GameStates { snakes: SnakesState; memory: MemoryState }
 export type GameId = keyof GameStates;
 export type Slots = readonly (ItemId | null)[];

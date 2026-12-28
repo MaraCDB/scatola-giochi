@@ -3,7 +3,8 @@ import { emptyAppData, GAME_SIZES, type Seat, type SnakesState } from '../../dat
 import { createProfile } from '../../data/profiles';
 import { upgradeAndValidate } from '../../data/validate';
 import { createSequence } from '../../test/random-sequence';
-import { createSnakes, playTurn, rollDie } from './rules';
+import { rollDie } from '../shared/die-roll';
+import { createSnakes, playTurn } from './rules';
 
 const seats: Seat[] = [
   { kind: 'guest', avatar: 'cat', pawn: 'silver-cat' },
@@ -19,17 +20,6 @@ function isValidSavedGame(game: SnakesState): boolean {
   const document = { ...emptyAppData(), profiles: [{ ...profile, savedGames: { snakes: game, memory: null } }] };
   return upgradeAndValidate(document).status === 'ok';
 }
-
-describe('rollDie', () => {
-  it.each([
-    [0, 1],
-    [0.17, 2],
-    [0.5, 4],
-    [0.999999, 6],
-  ])('turns %f into %i', (value, face) => {
-    expect(rollDie(() => value)).toBe(face);
-  });
-});
 
 describe('createSnakes', () => {
   it('puts every seat on the first cell and starts from the first one', () => {

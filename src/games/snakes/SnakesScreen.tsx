@@ -18,7 +18,8 @@ import { saveRematch, saveTurn, type TurnConflict } from '../shared/saved-games'
 import { gameResult, seatName } from '../shared/seats';
 import { TurnRow } from '../shared/TurnRow';
 import { Die } from '../shared/Die';
-import { createSnakes, playTurn, rollDie, type Move } from './rules';
+import { rollDie } from '../shared/die-roll';
+import { createSnakes, playTurn, type Move } from './rules';
 import { SnakesBoard } from './SnakesBoard';
 import './snakes-screen.css';
 

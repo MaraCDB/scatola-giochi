@@ -1,6 +1,5 @@
 import { FARM_BOARDS } from '../../content/farm-boards';
 import { SNAKES_CELL_COUNTS, type GameSize, type Seat, type SnakesState } from '../../data/model';
-import type { Random } from '../shared/random';
 
 export interface Jump {
   from: number;
@@ -15,15 +14,7 @@ export interface Move {
   jump: Jump | null;
 }
 
-const DIE_FACES = 6;
 const START_CELL = 1;
-
-/**
- * Rolls a die from 1 to 6, given a random source that returns values from 0 up to, but not including, 1.
- */
-export function rollDie(random: Random): number {
-  return 1 + Math.floor(random() * DIE_FACES);
-}
 
 /**
  * Creates a new game, with every seat on the first cell and the first seat to play.
