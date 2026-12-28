@@ -3,40 +3,22 @@
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 950 / 1056;
+  border-radius: 4px;
+  background: #a8cf57;
 }
 
-.snakes-board > svg {
+.snakes-board > .artwork {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 4px;
 }
 
-.snakes-board .ladder {
-  fill: none;
-  stroke: #8a5523;
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-
-.snakes-board .snake path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.snakes-board .cell-number {
-  fill: #141414;
-  stroke: #fff6dc;
-  stroke-width: 0.9;
-  paint-order: stroke;
-  font: 700 4px system-ui, sans-serif;
-}
-
 .board-pawn {
   position: absolute;
-  transition-property: left, top, width, height;
+  aspect-ratio: 1;
+  transition-property: left, top, width;
   transition-duration: 200ms;
   transition-timing-function: linear;
 }
@@ -46,7 +28,7 @@
   z-index: 1;
 }
 
-.board-pawn[data-sliding] {
+.board-pawn[data-jumping] {
   transition-property: none;
 }
 

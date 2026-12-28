@@ -28,12 +28,17 @@ type RawRecord = Record<string, unknown>;
 const MIN_SNAKES_SEATS = 2;
 const MIN_MEMORY_SEATS = 1;
 const MAX_FACE_UP_CARDS = 2;
+const SQUARE_BOARDS = {
+  small: { lastCell: 36, ratio: 1 },
+  medium: { lastCell: 64, ratio: 60 / 64 },
+  large: { lastCell: 100, ratio: 80 / 100 },
+};
 
 function isRecord(value: unknown): value is RawRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-const VERSION_STEPS: readonly ((document: RawRecord) => RawRecord)[] = [addPawns];
+const VERSION_STEPS: readonly ((document: RawRecord) => RawRecord)[] = [addPawns, fitSnakesToPaths];
 
 function isOneOf<Option extends string>(options: readonly Option[], value: unknown): value is Option {
   return (options as readonly unknown[]).includes(value);
@@ -190,6 +195,26 @@ function withProfilePawns(profile: unknown): unknown {
 
 function addPawns(document: RawRecord): RawRecord {
   return { ...changeProfiles(document, withProfilePawns), version: 2 };
+}
+
+function withPathPositions(state: unknown): unknown {
+  if (!isRecord(state) || !isOneOf(GAME_SIZES, state.size) || !Array.isArray(state.positions)) return state;
+  const { lastCell, ratio } = SQUARE_BOARDS[state.size];
+  const positions = state.positions.map((position) => {
+    if (!Number.isInteger(position)) return position;
+    return (position as number) > lastCell ? 0 : Math.round((position as number) * ratio);
+  });
+  return { ...state, positions };
+}
+
+function withProfilePathPositions(profile: unknown): unknown {
+  if (!isRecord(profile) || !isRecord(profile.savedGames)) return profile;
+  const { savedGames } = profile;
+  return { ...profile, savedGames: { ...savedGames, snakes: withPathPositions(savedGames.snakes) } };
+}
+
+function fitSnakesToPaths(document: RawRecord): RawRecord {
+  return { ...changeProfiles(document, withProfilePathPositions), version: 3 };
 }
 
 function dropBrokenLastProfile(document: RawRecord): RawRecord {

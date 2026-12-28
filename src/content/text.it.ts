@@ -67,7 +67,7 @@ export const TEXT = {
   playAgain: 'Gioca ancora',
   turnResult: (name: string, roll: number, cell: number) => `${name} fa ${roll} e arriva alla casella ${cell}.`,
   ladderJump: (cell: number) => `Scala! Sale alla casella ${cell}.`,
-  snakeJump: (cell: number) => `Serpente! Scivola alla casella ${cell}.`,
+  slideJump: (cell: number) => `Scivolo! Scendi alla casella ${cell}.`,
   nextPlayer: (name: string) => `Ora gioca ${name}.`,
   winnerNews: (name: string) => `Ha vinto ${name}. Applausi per tutti!`,
   starsWon: (stars: number) => (stars === 1 ? 'Una stella in più!' : `${stars} stelle in più!`),

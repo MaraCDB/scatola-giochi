@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emptyAppData, type AppData } from './model';
+import { CURRENT_VERSION, emptyAppData, type AppData } from './model';
 import { loadAppData, openStorage, saveAppData } from './storage';
 import { makeProfiles } from '../test/render-app';
 
@@ -67,7 +67,7 @@ describe('loadAppData', () => {
   it.each([
     ['broken JSON', '{"version":'],
     ['wrong content', '{"version":1}'],
-    ['a newer version', '{"version":2}'],
+    ['a newer version', `{"version":${CURRENT_VERSION + 1}}`],
     ['an empty text', ''],
   ])('keeps a copy of an unreadable document: %s', (_, text) => {
     localStorage.setItem(DATA_KEY, text);

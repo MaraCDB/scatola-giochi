@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyAppData, type AppData, type Profile } from './model';
+import { CURRENT_VERSION, emptyAppData, type AppData, type GameSize, type Profile } from './model';
 import { upgradeAndValidate } from './validate';
 
 function createProfile(id: string): Profile {
@@ -68,6 +68,14 @@ const snakes = 'profiles.0.savedGames.snakes';
 const memory = 'profiles.0.savedGames.memory';
 const guest = { kind: 'guest', avatar: 'cat', pawn: 'wood-cat' };
 
+function createSnakesEntry(size: unknown, positions: unknown, winner: number | null = null): unknown {
+  return { ...createProfile('first').savedGames.snakes, size, positions, winner };
+}
+
+function createVersion2Document(entry: unknown): unknown {
+  return createDocumentWith(snakes, entry, { ...createDocument(), version: 2 });
+}
+
 describe('upgradeAndValidate', () => {
   it('accepts a full document', () => {
     const document = createDocument();
@@ -83,7 +91,7 @@ describe('upgradeAndValidate', () => {
     ['a second style', 'profiles.0.secondStyle', 'print'],
     ['no saved games', 'profiles.0.savedGames', { snakes: null, memory: null }],
     ['a game without winner', `${snakes}.winner`, null],
-    ['the last cell of the large board', snakes, { size: 'large', seats: [guest, guest], positions: [1, 100], turn: 1, winner: null }],
+    ['the last cell of the large board', snakes, { size: 'large', seats: [guest, guest], positions: [1, 80], turn: 1, winner: null }],
     ['a memory game of one player', memory, { size: 'small', seats: [guest], cards: ['cat', 'cat', 'die', 'die', 'cow', 'cow'], matchedBy: [null, null, null, null, null, null], faceUp: [0, 1], turn: 0 }],
     ['the lowest volume', 'settings.volume', 0],
     ['the highest volume', 'settings.volume', 1],
@@ -105,11 +113,68 @@ describe('upgradeAndValidate', () => {
   });
 
   it('reports a newer version', () => {
-    expect(upgradeAndValidate(createDocumentWith('version', 3))).toEqual({ status: 'newer' });
+    expect(upgradeAndValidate(createDocumentWith('version', CURRENT_VERSION + 1))).toEqual({ status: 'newer' });
   });
 
   it('upgrades a version 1 document with a pawn for every profile and saved seat', () => {
     expect(upgradeAndValidate(createVersion1Document())).toEqual({ status: 'ok', data: createDocument() });
+  });
+
+  it.each<[GameSize, number[], number[]]>([
+    ['small', [1, 36], [1, 36]],
+    ['medium', [48, 64], [45, 60]],
+    ['medium', [1, 63], [1, 59]],
+    ['large', [99, 100], [79, 80]],
+  ])('moves a saved %s game of version 2 from %j to %j', (size, before, after) => {
+    expect(upgradeAndValidate(createVersion2Document(createSnakesEntry(size, before)))).toEqual({
+      status: 'ok',
+      data: createDocumentWith(snakes, createSnakesEntry(size, after)),
+    });
+  });
+
+  it('keeps a won game won, on the last cell of its new board', () => {
+    expect(upgradeAndValidate(createVersion2Document(createSnakesEntry('medium', [64, 12], 0)))).toEqual({
+      status: 'ok',
+      data: createDocumentWith(snakes, createSnakesEntry('medium', [60, 11], 0)),
+    });
+  });
+
+  it('keeps a child without a saved game of version 2', () => {
+    expect(upgradeAndValidate(createVersion2Document(null))).toEqual({
+      status: 'ok',
+      data: createDocumentWith(snakes, null),
+    });
+  });
+
+  it.each<[GameSize, number[], number[]]>([
+    ['medium', [48, 64], [45, 60]],
+    ['large', [99, 100], [79, 80]],
+  ])('takes a version 1 %s game through both steps', (size, before, after) => {
+    const raw = createDocumentWith(`${snakes}.positions`, before, createVersion1Document());
+
+    expect(upgradeAndValidate(createDocumentWith(`${snakes}.size`, size, raw))).toEqual({
+      status: 'ok',
+      data: createDocumentWith(snakes, createSnakesEntry(size, after, 1)),
+    });
+  });
+
+  it.each<[string, unknown, unknown]>([
+    ['a position before the board', 'medium', [0, 1]],
+    ['a position beyond the old medium board', 'medium', [65, 1]],
+    ['a position beyond the old small board', 'small', [37, 1]],
+    ['a position beyond the old large board', 'large', [101, 1]],
+    ['a fractional position', 'medium', [12.5, 1]],
+    ['positions that are not a list', 'medium', 'lost'],
+    ['an unknown size', 'huge', [1, 1]],
+    ['a size that cannot become a text', { toString: 1, valueOf: 1 }, [1, 1]],
+  ])('keeps wrong data of version 2 wrong without throwing: %s', (_, size, positions) => {
+    const raw = createVersion2Document(createSnakesEntry(size, positions));
+
+    expect(upgradeAndValidate(raw)).toEqual({ status: 'invalid' });
+    expect(upgradeAndValidate(raw, { canDropBrokenGames: true })).toEqual({
+      status: 'ok',
+      data: createDocumentWith(snakes, null),
+    });
   });
 
   it.each<[string, string, unknown]>([
@@ -204,7 +269,7 @@ describe('upgradeAndValidate', () => {
     ['a profile seat without id', `${snakes}.seats.0.profileId`, undefined],
     ['fewer positions than seats', `${snakes}.positions`, [1]],
     ['a position before the board', `${snakes}.positions.0`, 0],
-    ['a position beyond the board', `${snakes}.positions.0`, 37],
+    ['a position beyond the board', `${snakes}.positions.0`, 41],
     ['a snakes turn beyond the seats', `${snakes}.turn`, 2],
     ['a winner beyond the seats', `${snakes}.winner`, 2],
     ['an unknown memory size', `${memory}.size`, 'huge'],

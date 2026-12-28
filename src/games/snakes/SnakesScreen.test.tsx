@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { SoundContext } from '../../audio/sound-context';
 import { TEXT } from '../../content/text.it';
-import type { SnakesState } from '../../data/model';
+import type { GameSize, SnakesState } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
 import { createStore } from '../../data/store';
 import { StoreContext } from '../../data/store-context';
@@ -10,6 +10,7 @@ import { makeFullStorage, makeProfiles, renderWithStore, saveData } from '../../
 import { PauseContext } from '../../ui/pause';
 import { saveGame } from '../shared/saved-games';
 import { createSnakes } from './rules';
+import { placePawn } from './SnakesBoard';
 import { SnakesScreen } from './SnakesScreen';
 
 const TICK_MS = 50;
@@ -75,6 +76,25 @@ const die = () => screen.getByRole('button', { name: TEXT.rollDie });
 const isDieUsable = () => die().getAttribute('aria-disabled') !== 'true';
 const announcement = () => document.querySelector('[aria-live="polite"]')!.textContent;
 const finger = () => document.querySelector('.hint');
+
+function watchAnimate() {
+  const animate = vi.fn<(keyframes: Keyframe[], options: KeyframeAnimationOptions) => { cancel: () => void }>(() => ({
+    cancel: vi.fn(),
+  }));
+  Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
+  onTestFinished(() => {
+    delete (HTMLElement.prototype as { animate?: unknown }).animate;
+  });
+  return animate;
+}
+
+const toPoint = ({ left, top }: Keyframe) => ({ x: parseFloat(String(left)), y: parseFloat(String(top)) });
+
+function expectOnCell(keyframe: Keyframe, size: GameSize, cell: number) {
+  const { left, top } = placePawn(size, cell, 0, 1);
+  expect(toPoint(keyframe).x).toBeCloseTo(left * 100);
+  expect(toPoint(keyframe).y).toBeCloseTo(top * 100);
+}
 
 describe('SnakesScreen', () => {
   beforeEach(() => {
@@ -197,30 +217,72 @@ describe('SnakesScreen', () => {
     const { played } = renderGame(againstGuest, 2);
     await tap(TEXT.rollDie);
     await wait(1000);
-    expect(pawnCells()).toEqual([14, 1]);
+    expect(pawnCells()).toEqual([12, 1]);
 
     await wait(700 + 500);
 
-    expect(announcement()).toContain(`${TEXT.turnResult('Anna', 2, 3)} ${TEXT.ladderJump(14)}`);
+    expect(announcement()).toContain(`${TEXT.turnResult('Anna', 2, 3)} ${TEXT.ladderJump(12)}`);
     expect(played()).toEqual(['die', 'step', 'step']);
   });
 
-  it('slides down a snake along its curve', async () => {
-    const animate = vi.fn(() => ({ cancel: vi.fn() }));
-    Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
-    onTestFinished(() => {
-      delete (HTMLElement.prototype as { animate?: unknown }).animate;
-    });
-    renderGame({ ...againstGuest, positions: [15, 1] }, 2);
+  it('goes up a ladder along its drawing, from cell to cell', async () => {
+    const animate = watchAnimate();
+    renderGame(againstGuest, 2);
     await tap(TEXT.rollDie);
 
     await wait(1000);
 
-    expect(document.querySelector('[data-sliding]')!.getAttribute('data-cell')).toBe('6');
+    expect(animate).toHaveBeenCalledWith(expect.any(Array), { duration: 650, easing: 'linear' });
+    const [keyframes] = animate.mock.calls[0];
+    expect(keyframes).toHaveLength(17);
+    expectOnCell(keyframes[0], 'small', 3);
+    expectOnCell(keyframes[16], 'small', 12);
+  });
+
+  it('goes down a slide along its bend', async () => {
+    const animate = watchAnimate();
+    renderGame({ ...againstGuest, positions: [31, 1] }, 2);
+    await tap(TEXT.rollDie);
+
+    await wait(1000);
+
+    expect(document.querySelector('[data-jumping]')!.getAttribute('data-cell')).toBe('16');
     expect(animate).toHaveBeenCalledWith(expect.any(Array), { duration: 850, easing: 'ease-in' });
+    const [keyframes] = animate.mock.calls[0];
+    expect(keyframes).toHaveLength(17);
+    expectOnCell(keyframes[0], 'small', 33);
+    expectOnCell(keyframes[16], 'small', 16);
+    const [first, last] = [toPoint(keyframes[0]), toPoint(keyframes[16])];
+    const distances = keyframes.map((keyframe) => {
+      const { x, y } = toPoint(keyframe);
+      const cross = (last.x - first.x) * (y - first.y) - (last.y - first.y) * (x - first.x);
+      return Math.abs(cross) / Math.hypot(last.x - first.x, last.y - first.y);
+    });
+    expect(Math.max(...distances)).toBeGreaterThan(1);
     await wait(900 + 500);
-    expect(document.querySelector('[data-sliding]')).toBeNull();
-    expect(announcement()).toContain(TEXT.snakeJump(6));
+    expect(document.querySelector('[data-jumping]')).toBeNull();
+    expect(announcement()).toContain(TEXT.slideJump(16));
+  });
+
+  it('reaches the end of a slide and plays on where the browser cannot animate', async () => {
+    renderGame({ ...againstGuest, positions: [11, 1] }, 2);
+    await tap(TEXT.rollDie);
+
+    await wait(2500);
+
+    expect(pawnCells()).toEqual([2, 1]);
+    expect(isDieUsable()).toBe(true);
+  });
+
+  it('goes straight to the foot of a slide with reduced motion', async () => {
+    preferReducedMotion();
+    const animate = watchAnimate();
+    renderGame({ ...againstGuest, positions: [11, 1] }, 2);
+
+    await tap(TEXT.rollDie);
+
+    expect(pawnCells()).toEqual([2, 1]);
+    expect(animate).not.toHaveBeenCalled();
   });
 
   it('shows the hint after five seconds and hides it on touch', async () => {
@@ -247,7 +309,7 @@ describe('SnakesScreen', () => {
   });
 
   it('crowns the winner and clears the saved game', async () => {
-    const { played } = renderGame({ ...againstGuest, positions: [35, 1] }, 1);
+    const { played } = renderGame({ ...againstGuest, positions: [39, 1] }, 1);
 
     await tap(TEXT.rollDie);
     expect(saved()).toBeNull();
@@ -263,7 +325,7 @@ describe('SnakesScreen', () => {
   });
 
   it('ends the game of a pawn saved on the last cell without winner', async () => {
-    renderGame({ ...againstGuest, positions: [36, 1] }, 3);
+    renderGame({ ...againstGuest, positions: [40, 1] }, 3);
 
     await tap(TEXT.rollDie);
     await wait(1000);
@@ -273,7 +335,7 @@ describe('SnakesScreen', () => {
   });
 
   it('shows the end of a saved game that already has a winner, in silence', async () => {
-    const { played } = renderGame({ ...againstGuest, positions: [1, 36], turn: 1, winner: 1 });
+    const { played } = renderGame({ ...againstGuest, positions: [1, 40], turn: 1, winner: 1 });
 
     await wait(1000);
 
@@ -283,7 +345,7 @@ describe('SnakesScreen', () => {
   });
 
   it('saves a new game on play again', async () => {
-    renderGame({ ...againstGuest, positions: [35, 1] }, 1);
+    renderGame({ ...againstGuest, positions: [39, 1] }, 1);
     await tap(TEXT.rollDie);
     await wait(1250);
 
@@ -296,7 +358,7 @@ describe('SnakesScreen', () => {
   });
 
   it('ignores the taps left over from the last turn when the game ends', async () => {
-    const { onLeave } = renderGame({ ...againstGuest, positions: [35, 1] }, 1);
+    const { onLeave } = renderGame({ ...againstGuest, positions: [39, 1] }, 1);
     await tap(TEXT.rollDie);
     await wait(1250);
 
@@ -395,7 +457,7 @@ describe('SnakesScreen', () => {
   });
 
   it('takes a game started elsewhere instead of overwriting it on play again', async () => {
-    renderGame({ ...againstGuest, positions: [35, 1] }, 1);
+    renderGame({ ...againstGuest, positions: [39, 1] }, 1);
     await tap(TEXT.rollDie);
     await wait(1250);
     const elsewhere = { ...againstBot, positions: [8, 3] };
@@ -409,7 +471,7 @@ describe('SnakesScreen', () => {
   });
 
   it('starts again from a saved game that already has a winner', async () => {
-    renderGame({ ...againstGuest, positions: [1, 36], turn: 1, winner: 1 });
+    renderGame({ ...againstGuest, positions: [1, 40], turn: 1, winner: 1 });
 
     await tap(TEXT.playAgain);
 
@@ -434,7 +496,7 @@ describe('SnakesScreen', () => {
     await tap(TEXT.rollDie);
     await wait(2500);
 
-    expect(pawnCells()).toEqual([5, 14]);
+    expect(pawnCells()).toEqual([5, 12]);
     expect(isDieUsable()).toBe(true);
     expect(onLeave).not.toHaveBeenCalled();
   });

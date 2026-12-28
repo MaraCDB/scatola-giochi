@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSoundPlayer } from '../audio/sound-player';
 import { renderSound, SOUND_IDS } from '../audio/synth';
 import { AVATAR_NAMES, PREVIEW_TEXT, SOUND_PREVIEW_TEXT, STYLE_NAMES, TEXT } from '../content/text.it';
-import type { AppData } from '../data/model';
+import { CURRENT_VERSION, type AppData } from '../data/model';
 import { DATA_KEY } from '../data/storage';
 import { makeFakeAudio } from '../test/fake-audio';
 import { stubMedia } from '../test/media';
@@ -88,7 +88,7 @@ describe('App', () => {
 
   it('keeps the unreadable warning out of the box', async () => {
     const { store } = await openBoxOfAnna();
-    localStorage.setItem(DATA_KEY, '{"version":2}');
+    localStorage.setItem(DATA_KEY, `{"version":${CURRENT_VERSION + 1}}`);
 
     await act(() => store.update((data) => data));
 
@@ -266,7 +266,7 @@ describe('the way into a game', () => {
       { kind: 'profile', profileId: player.id, avatar: 'cat', pawn: 'wood-cat' },
       { kind: 'bot', avatar: 'cow', pawn: 'wood-cow' },
     ]);
-    const { tap } = await openBox({ ...saved, positions: [35, 1] });
+    const { tap } = await openBox({ ...saved, positions: [39, 1] });
     await tap(TEXT.snakesName);
     await tap(TEXT.resumeGame);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });

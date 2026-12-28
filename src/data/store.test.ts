@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emptyAppData, type AppData } from './model';
+import { CURRENT_VERSION, emptyAppData, type AppData } from './model';
 import { DATA_KEY } from './storage';
 import { createStore } from './store';
 
 const BROKEN_KEY_PREFIX = 'la-scatola-dei-giochi:broken-';
-const NEWER_DOCUMENT = '{"version":2}';
+const NEWER_DOCUMENT = `{"version":${CURRENT_VERSION + 1}}`;
 const EXPORT_DATE = '2026-12-26T10:00:00.000Z';
 
 const mute = (data: AppData): AppData => ({ ...data, settings: { ...data.settings, muted: true } });

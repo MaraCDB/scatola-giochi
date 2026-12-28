@@ -1,11 +1,11 @@
-import { BOARDS } from '../../content/boards';
+import { FARM_BOARDS } from '../../content/farm-boards';
 import { SNAKES_CELL_COUNTS, type GameSize, type Seat, type SnakesState } from '../../data/model';
 import type { Random } from '../shared/random';
 
 export interface Jump {
   from: number;
   to: number;
-  kind: 'ladder' | 'snake';
+  kind: 'ladder' | 'slide';
 }
 
 export interface Move {
@@ -33,8 +33,8 @@ export function createSnakes(size: GameSize, seats: Seat[]): SnakesState {
 }
 
 function findJump(size: GameSize, cell: number): Jump | null {
-  const to = BOARDS[size].jumps[cell];
-  return to === undefined ? null : { from: cell, to, kind: to > cell ? 'ladder' : 'snake' };
+  const to = FARM_BOARDS[size].jumps[cell];
+  return to === undefined ? null : { from: cell, to, kind: to > cell ? 'ladder' : 'slide' };
 }
 
 /**

@@ -3,7 +3,7 @@
 }
 
 .game-board-area > .snakes-board {
-  width: min(100cqw, 100cqh);
+  width: min(100cqw, 100cqh * 950 / 1056);
 }
 
 .die-place {

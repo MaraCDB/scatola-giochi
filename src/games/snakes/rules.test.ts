@@ -49,23 +49,23 @@ describe('playTurn', () => {
     const { state, move } = playTurn(createGameAt(1), 2);
 
     expect(move.path).toEqual([2, 3]);
-    expect(move.jump).toEqual({ from: 3, to: 14, kind: 'ladder' });
-    expect(state.positions).toEqual([14, 1]);
+    expect(move.jump).toEqual({ from: 3, to: 12, kind: 'ladder' });
+    expect(state.positions).toEqual([12, 1]);
   });
 
-  it('slides down a snake', () => {
-    const { state, move } = playTurn(createGameAt(15), 2);
+  it('goes down a slide', () => {
+    const { state, move } = playTurn(createGameAt(11), 2);
 
-    expect(move.path).toEqual([16, 17]);
-    expect(move.jump).toEqual({ from: 17, to: 6, kind: 'snake' });
-    expect(state.positions).toEqual([6, 1]);
+    expect(move.path).toEqual([12, 13]);
+    expect(move.jump).toEqual({ from: 13, to: 2, kind: 'slide' });
+    expect(state.positions).toEqual([2, 1]);
   });
 
   it('wins without the exact number', () => {
-    const { state, move } = playTurn(createGameAt(35), 5);
+    const { state, move } = playTurn(createGameAt(39), 5);
 
-    expect(move.path).toEqual([36]);
-    expect(state).toMatchObject({ positions: [36, 1], winner: 0, turn: 0 });
+    expect(move.path).toEqual([40]);
+    expect(state).toMatchObject({ positions: [40, 1], winner: 0, turn: 0 });
   });
 
   it('passes the turn after a six', () => {
@@ -80,7 +80,7 @@ describe('playTurn', () => {
   });
 
   it('ignores turns after the win', () => {
-    const won = playTurn(createGameAt(35), 1).state;
+    const won = playTurn(createGameAt(39), 1).state;
     const { state, move } = playTurn(won, 3);
 
     expect(state).toBe(won);

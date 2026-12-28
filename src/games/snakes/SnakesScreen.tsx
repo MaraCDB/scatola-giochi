@@ -24,7 +24,7 @@ import './snakes-screen.css';
 const ROLL_MS = 500;
 const STEP_MS = 250;
 const LADDER_MS = 700;
-const SNAKE_MS = 900;
+const SLIDE_MS = 900;
 const LANDED_MS = 500;
 const BOT_WAIT_MS = 900;
 const FIRST_FACE = 6;
@@ -38,7 +38,7 @@ type MovingStage =
 type Stage = { name: 'waiting' } | { name: 'over' } | MovingStage;
 
 function jumpDuration(move: Move): number {
-  return move.jump?.kind === 'ladder' ? LADDER_MS : SNAKE_MS;
+  return move.jump?.kind === 'ladder' ? LADDER_MS : SLIDE_MS;
 }
 
 function stageDuration(stage: MovingStage): number {
@@ -51,8 +51,7 @@ function pawnMotion(stage: Stage): PawnMotion | undefined {
   if (stage.name === 'rolling' || stage.name === 'walking') return { seat: stage.move.seat, durationMs: STEP_MS };
   if (stage.name !== 'jumping') return undefined;
   const { seat, jump } = stage.move;
-  const snake = jump?.kind === 'snake' ? { head: jump.from, tail: jump.to } : undefined;
-  return { seat, durationMs: jumpDuration(stage.move), snake };
+  return { seat, durationMs: jumpDuration(stage.move), jumpFrom: jump?.from };
 }
 
 function shownPositions(positions: number[], stage: Stage): number[] {
@@ -121,7 +120,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   function turnNews({ move, from }: Moving): string {
     const landing = move.path.at(-1) ?? from;
     const news = [TEXT.turnResult(nameOf(move.seat), move.roll, landing)];
-    if (move.jump) news.push(TEXT[move.jump.kind === 'ladder' ? 'ladderJump' : 'snakeJump'](move.jump.to));
+    if (move.jump) news.push(TEXT[move.jump.kind === 'ladder' ? 'ladderJump' : 'slideJump'](move.jump.to));
     news.push(stateNews(game));
     return news.join(' ');
   }
@@ -228,7 +227,6 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
               positions={shownPositions(game.positions, stage)}
               motion={pawnMotion(stage)}
               arrivedSeat={stage.name === 'landed' ? stage.move.seat : undefined}
-              numbered
             />
           </div>
           <div class="game-side">

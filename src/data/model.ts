@@ -42,15 +42,15 @@ export interface Profile {
   savedGames: { [Game in GameId]: GameStates[Game] | null };
   createdAt: string;
 }
-export interface AppData { version: 2; profiles: Profile[]; settings: { muted: boolean; volume: number }; lastExportAt: string | null; lastProfileId?: string }
+export interface AppData { version: 3; profiles: Profile[]; settings: { muted: boolean; volume: number }; lastExportAt: string | null; lastProfileId?: string }
 
-export const CURRENT_VERSION: AppData['version'] = 2;
+export const CURRENT_VERSION: AppData['version'] = 3;
 export const MAX_PROFILES = 6;
 export const MAX_SEATS = 4;
 export const SLOT_COUNT = 6;
 export const MAX_NAME_LENGTH = 20;
 export const DEFAULT_VOLUME = 0.7;
-export const SNAKES_CELL_COUNTS: Readonly<Record<GameSize, number>> = { small: 36, medium: 64, large: 100 };
+export const SNAKES_CELL_COUNTS: Readonly<Record<GameSize, number>> = { small: 40, medium: 60, large: 80 };
 export const MEMORY_CARD_COUNTS: Readonly<Record<GameSize, number>> = { small: 6, medium: 12, large: 16 };
 
 /**
