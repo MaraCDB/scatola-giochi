@@ -114,9 +114,9 @@ Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a cheerful
 Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a cheerful light beige rabbit character standing upright on two legs, waving one paw, long ears with peach inside, cream white belly, orange overalls, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
 ```
 
-## Pedine di metallo
+## Pedine
 
-Le pedine di Scale e Serpenti. Serve solo la versione d'argento: quella d'oro la ricava il codice. Sono fatte tutte e otto (`sorgenti/pawn/`). Se ne rifai una, deve somigliare alle altre: peltro anticato, vista di tre quarti, base tonda e sottile, fondo magenta pieno.
+Le pedine di Scale e Serpenti. Serve solo la versione d'argento: quella di legno la ricava il codice. Sono fatte tutte e otto (`sorgenti/pawn/`). Se ne rifai una, deve somigliare alle altre: peltro anticato, vista di tre quarti, base tonda e sottile, fondo magenta pieno.
 
 ### Gatto — `pawn/cat`
 

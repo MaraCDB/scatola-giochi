@@ -23,7 +23,7 @@ describe('createProfile', () => {
       id: expect.stringMatching(/^[0-9a-f]{32}$/),
       name: 'Sofia',
       avatar: 'cat',
-      pawn: 'silver-cat',
+      pawn: 'wood-cat',
       startStyle: 'cardboard',
       secondStyle: null,
       boxStyle: 'cardboard',
@@ -39,7 +39,7 @@ describe('createProfile', () => {
   });
 
   it('starts with the pawn of the chosen avatar', () => {
-    expect(createProfile({ name: 'Sofia', avatar: 'cow', startStyle: 'tin' }, now).pawn).toBe('silver-cow');
+    expect(createProfile({ name: 'Sofia', avatar: 'cow', startStyle: 'tin' }, now).pawn).toBe('wood-cow');
   });
 
   it('creates a profile that passes validation', () => {

@@ -22,7 +22,7 @@ export function createProfile(input: { name: string; avatar: 'cat' | 'cow'; star
     id: createId(),
     name,
     avatar: input.avatar,
-    pawn: `silver-${input.avatar}`,
+    pawn: `wood-${input.avatar}`,
     startStyle: input.startStyle,
     secondStyle: null,
     boxStyle: input.startStyle,

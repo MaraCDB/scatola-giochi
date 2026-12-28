@@ -55,18 +55,18 @@ describe('Artwork', () => {
   });
 
   it.each([
-    { id: 'gold-cat', metal: 'gold', figureKind: 'item', figure: 'cat' },
-    { id: 'silver-rabbit', metal: 'silver', figureKind: 'avatar', figure: 'rabbit' },
-  ])('tints the picture of the figure for the pawn $id without a file', ({ id, metal, figureKind, figure }) => {
+    { id: 'wood-cat', material: 'wood', figureKind: 'item', figure: 'cat' },
+    { id: 'silver-rabbit', material: 'silver', figureKind: 'avatar', figure: 'rabbit' },
+  ])('tints the picture of the figure for the pawn $id without a file', ({ id, material, figureKind, figure }) => {
     const pawn = renderArtwork(<Artwork kind="pawn" id={id} />);
 
-    expect([pawn.getAttribute('data-kind'), pawn.getAttribute('data-metal')]).toEqual(['pawn', metal]);
+    expect([pawn.getAttribute('data-kind'), pawn.getAttribute('data-material')]).toEqual(['pawn', material]);
     expect(pawn.firstElementChild!.getAttribute('data-kind')).toBe(figureKind);
     expect(artUrl).toHaveBeenLastCalledWith(figureKind, figure);
   });
 
   it('keeps the label and the silhouette of a pawn on its outer element', () => {
-    render(<Artwork kind="pawn" id="gold-cow" label="Mucca" silhouette />);
+    render(<Artwork kind="pawn" id="wood-cow" label="Mucca" silhouette />);
     const pawn = screen.getByRole('img', { name: 'Mucca' });
 
     expect(pawn.hasAttribute('data-silhouette')).toBe(true);
@@ -79,7 +79,7 @@ describe('Artwork', () => {
 
     const pawn = renderArtwork(<Artwork kind="pawn" id="silver-hen" />);
 
-    expect([pawn.tagName, pawn.getAttribute('data-kind'), pawn.getAttribute('data-metal')]).toEqual(['IMG', 'pawn', null]);
+    expect([pawn.tagName, pawn.getAttribute('data-kind'), pawn.getAttribute('data-material')]).toEqual(['IMG', 'pawn', null]);
   });
 
   it.each([undefined, '/cat.webp'])('marks a silhouette with image %s', (url) => {

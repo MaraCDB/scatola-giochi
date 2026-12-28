@@ -123,23 +123,25 @@ describe('prepareFolder', () => {
     expect(await readdir(join(output, 'item'))).toEqual(['cat.webp']);
   });
 
-  it('writes a silver and a golden picture', async () => {
+  it('writes a silver and a wooden picture', async () => {
     await mkdir(join(source, 'pawn'), { recursive: true });
     await writeFile(join(source, 'pawn', 'hen.jpeg'), await subjectOn(MAGENTA, '#b0b4b8'));
 
     const written = await prepareFolder(source, output);
 
     expect(written.map(({ file }) => file)).toEqual(
-      ['silver-hen', 'gold-hen'].map((id) => join(output, 'pawn', `${id}.webp`)),
+      ['silver-hen', 'wood-hen'].map((id) => join(output, 'pawn', `${id}.webp`)),
     );
     const silver = await readOutput('pawn', 'silver-hen');
-    const gold = await readOutput('pawn', 'gold-hen');
+    const wood = await readOutput('pawn', 'wood-hen');
     const centre = (256 * 512 + 256) * 4;
-    const [red, green, blue] = gold.rgba.slice(centre, centre + 3);
+    const [red, green, blue] = wood.rgba.slice(centre, centre + 3);
     expect(red - green).toBeGreaterThan(20);
-    expect(green - blue).toBeGreaterThan(40);
+    expect(green - blue).toBeGreaterThan(20);
     expect(Math.abs(silver.rgba[centre] - silver.rgba[centre + 2])).toBeLessThan(20);
-    expect([alphaAt(gold, 0, 0), alphaAt(gold, 256, 256)]).toEqual([0, 255]);
+    const grain = new Set(Array.from({ length: 60 }, (_, step) => wood.rgba[centre + step * 4]));
+    expect(Math.max(...grain) - Math.min(...grain)).toBeGreaterThan(5);
+    expect([alphaAt(wood, 0, 0), alphaAt(wood, 256, 256)]).toEqual([0, 255]);
   });
 
   it('removes the magenta left inside a pawn and keeps it inside another picture', async () => {

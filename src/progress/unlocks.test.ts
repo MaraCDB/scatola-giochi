@@ -4,8 +4,8 @@ import { unlocked } from './unlocks';
 
 const [anna] = makeProfiles('Anna');
 const LEVEL_TOTALS = [0, 2, 6, 12, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170];
-const SILVER_PAWNS_BY_LEVEL_12 = ['cat', 'cow', 'car', 'hen', 'rocket', 'rabbit', 'castle', 'dragon'].map(
-  (figure) => `silver-${figure}`,
+const WOODEN_PAWNS_BY_LEVEL_12 = ['cat', 'cow', 'car', 'hen', 'rocket', 'rabbit', 'castle', 'dragon'].map(
+  (figure) => `wood-${figure}`,
 );
 const atLevel = (level: number) => ({ ...anna, stars: LEVEL_TOTALS[level - 1] });
 
@@ -14,7 +14,7 @@ describe('unlocked', () => {
     expect(unlocked(anna)).toEqual({
       items: ['die'],
       avatars: ['cat', 'cow'],
-      pawns: ['silver-cat', 'silver-cow'],
+      pawns: ['wood-cat', 'wood-cow'],
       frames: ['plain'],
       backgrounds: ['plain'],
       boxStyles: ['cardboard'],
@@ -32,7 +32,7 @@ describe('unlocked', () => {
     expect(unlocked({ ...atLevel(12), secondStyle: 'tin' })).toEqual({
       items: ['die', 'cat', 'yarn', 'cow', 'dragon', 'crown', 'rocket', 'fish', 'car', 'hen', 'castle', 'rainbow'],
       avatars: ['cat', 'cow', 'dragon', 'rabbit'],
-      pawns: SILVER_PAWNS_BY_LEVEL_12,
+      pawns: WOODEN_PAWNS_BY_LEVEL_12,
       frames: ['plain', 'rope', 'dots'],
       backgrounds: ['plain', 'meadow', 'night'],
       boxStyles: ['cardboard', 'tin', 'print'],
@@ -41,19 +41,20 @@ describe('unlocked', () => {
     });
   });
 
-  it('gives a silver pawn on even levels up to 12', () => {
+  it('gives a wooden pawn on even levels up to 12', () => {
     const owned = Array.from({ length: 12 }, (_, index) => unlocked(atLevel(index + 1)).pawns.length);
 
     expect(owned).toEqual([2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8]);
-    expect(unlocked(atLevel(12)).pawns).toEqual(SILVER_PAWNS_BY_LEVEL_12);
+    expect(unlocked(atLevel(12)).pawns).toEqual(WOODEN_PAWNS_BY_LEVEL_12);
   });
 
-  it('gives a golden pawn from 13 to 20', () => {
-    const golden = (level: number) => unlocked(atLevel(level)).pawns.filter((pawn) => pawn.startsWith('gold-'));
-    const allGolden = SILVER_PAWNS_BY_LEVEL_12.map((pawn) => pawn.replace('silver', 'gold'));
+  it('gives a silver pawn from 13 to 20', () => {
+    const silver = (level: number) => unlocked(atLevel(level)).pawns.filter((pawn) => pawn.startsWith('silver-'));
+    const allSilver = WOODEN_PAWNS_BY_LEVEL_12.map((pawn) => pawn.replace('wood', 'silver'));
 
-    expect(golden(12)).toEqual([]);
-    for (let level = 13; level <= 20; level++) expect(golden(level)).toEqual(allGolden.slice(0, level - 12));
+    expect(silver(12)).toEqual([]);
+    expect(unlocked(atLevel(13)).pawns).toEqual([...WOODEN_PAWNS_BY_LEVEL_12, 'silver-cat']);
+    for (let level = 13; level <= 20; level++) expect(silver(level)).toEqual(allSilver.slice(0, level - 12));
   });
 
   it('holds the third box until the second is chosen', () => {

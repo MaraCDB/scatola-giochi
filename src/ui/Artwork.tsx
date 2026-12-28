@@ -1,4 +1,4 @@
-import type { PawnFigure, PawnMetal } from '../data/model';
+import type { PawnFigure, PawnMaterial } from '../data/model';
 import { artUrl, type ArtKind } from './art-images';
 import { DRAFT_ART, PLACEHOLDER_ART, SHEET_PLACEHOLDER, UNKNOWN_PLACEHOLDER } from './draft-art';
 import './styles/base.css';
@@ -7,7 +7,7 @@ type ArtworkProps = { kind: ArtKind; id: string; label?: string; silhouette?: bo
 
 /**
  * Picture of an item, avatar, pawn, background or sheet: the webp file when present, otherwise a drawing made in code.
- * A pawn without its file is the picture of its figure, tinted with its metal. Without a label it is decorative and
+ * A pawn without its file is the picture of its figure, tinted with its material. Without a label it is decorative and
  * hidden from screen readers.
  */
 export function Artwork({ kind, id, label, silhouette }: ArtworkProps) {
@@ -21,9 +21,9 @@ export function Artwork({ kind, id, label, silhouette }: ArtworkProps) {
   if (url) return <img {...shared} class="artwork" src={url} alt={label ?? ''} />;
   if (kind === 'background') return <span {...shared} class="artwork scene" data-scene={id} />;
   if (kind === 'pawn') {
-    const [metal, figure] = id.split('-') as [PawnMetal, PawnFigure];
+    const [material, figure] = id.split('-') as [PawnMaterial, PawnFigure];
     return (
-      <span {...shared} class="artwork" data-metal={metal}>
+      <span {...shared} class="artwork" data-material={material}>
         <Artwork kind={figure === 'rabbit' ? 'avatar' : 'item'} id={figure} />
       </span>
     );

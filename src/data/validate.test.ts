@@ -7,7 +7,7 @@ function createProfile(id: string): Profile {
     id,
     name: 'Sofia',
     avatar: 'cat',
-    pawn: 'silver-cat',
+    pawn: 'wood-cat',
     startStyle: 'tin',
     secondStyle: null,
     boxStyle: 'tin',
@@ -21,8 +21,8 @@ function createProfile(id: string): Profile {
       snakes: {
         size: 'small',
         seats: [
-          { kind: 'profile', profileId: id, avatar: 'cat', pawn: 'silver-cat' },
-          { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' },
+          { kind: 'profile', profileId: id, avatar: 'cat', pawn: 'wood-cat' },
+          { kind: 'bot', avatar: 'cow', pawn: 'wood-cow' },
         ],
         positions: [1, 36],
         turn: 0,
@@ -31,8 +31,8 @@ function createProfile(id: string): Profile {
       memory: {
         size: 'small',
         seats: [
-          { kind: 'profile', profileId: id, avatar: 'cat', pawn: 'silver-cat' },
-          { kind: 'guest', avatar: 'dragon', pawn: 'silver-dragon' },
+          { kind: 'profile', profileId: id, avatar: 'cat', pawn: 'wood-cat' },
+          { kind: 'guest', avatar: 'dragon', pawn: 'wood-dragon' },
         ],
         cards: ['cat', 'die', 'cat', 'die', 'cow', 'cow'],
         matchedBy: [0, null, 0, null, null, null],
@@ -66,7 +66,7 @@ function createDocumentWith(path: string, value: unknown, document: unknown = cr
 
 const snakes = 'profiles.0.savedGames.snakes';
 const memory = 'profiles.0.savedGames.memory';
-const guest = { kind: 'guest', avatar: 'cat', pawn: 'silver-cat' };
+const guest = { kind: 'guest', avatar: 'cat', pawn: 'wood-cat' };
 
 describe('upgradeAndValidate', () => {
   it('accepts a full document', () => {
@@ -139,7 +139,7 @@ describe('upgradeAndValidate', () => {
 
   it.each<[string, string, unknown]>([
     ['a profile with an unknown pawn', 'profiles.0.pawn', 'silver-wolf'],
-    ['a profile with a pawn of an unknown metal', 'profiles.0.pawn', 'bronze-cat'],
+    ['a profile with a pawn of an unknown material', 'profiles.0.pawn', 'gold-cat'],
     ['a profile without pawn', 'profiles.0.pawn', undefined],
     ['a seat with an unknown pawn', `${snakes}.seats.0.pawn`, 'silver-wolf'],
     ['a seat without pawn', `${memory}.seats.1.pawn`, undefined],
@@ -147,8 +147,8 @@ describe('upgradeAndValidate', () => {
     expect(upgradeAndValidate(createDocumentWith(path, value))).toEqual({ status: 'invalid' });
   });
 
-  it('accepts a golden pawn', () => {
-    expect(upgradeAndValidate(createDocumentWith('profiles.0.pawn', 'gold-dragon')).status).toBe('ok');
+  it('accepts a silver pawn', () => {
+    expect(upgradeAndValidate(createDocumentWith('profiles.0.pawn', 'silver-dragon')).status).toBe('ok');
   });
 
   it.each<[string, unknown]>([

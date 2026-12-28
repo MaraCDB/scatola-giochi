@@ -45,21 +45,21 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-2
 | Drago che saluta (avatar) | `src/assets/art/avatar/dragon.webp` |
 | Coniglio che saluta (avatar) | `src/assets/art/avatar/rabbit.webp` |
 | Gallina d'argento (pedina) | `src/assets/art/pawn/silver-hen.webp` |
-| Gallina d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-hen.webp` |
+| Gallina di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-hen.webp` |
 | Gatto d'argento (pedina) | `src/assets/art/pawn/silver-cat.webp` |
-| Gatto d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-cat.webp` |
+| Gatto di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-cat.webp` |
 | Mucca d'argento (pedina) | `src/assets/art/pawn/silver-cow.webp` |
-| Mucca d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-cow.webp` |
+| Mucca di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-cow.webp` |
 | Automobile d'argento (pedina) | `src/assets/art/pawn/silver-car.webp` |
-| Automobile d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-car.webp` |
+| Automobile di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-car.webp` |
 | Razzo d'argento (pedina) | `src/assets/art/pawn/silver-rocket.webp` |
-| Razzo d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-rocket.webp` |
+| Razzo di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-rocket.webp` |
 | Coniglio d'argento (pedina) | `src/assets/art/pawn/silver-rabbit.webp` |
-| Coniglio d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-rabbit.webp` |
+| Coniglio di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-rabbit.webp` |
 | Castello d'argento (pedina) | `src/assets/art/pawn/silver-castle.webp` |
-| Castello d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-castle.webp` |
+| Castello di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-castle.webp` |
 | Drago d'argento (pedina) | `src/assets/art/pawn/silver-dragon.webp` |
-| Drago d'oro (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/gold-dragon.webp` |
+| Drago di legno (pedina), ricavata nel codice da quella d'argento | `src/assets/art/pawn/wood-dragon.webp` |
 | Prato (sfondo) | `src/assets/art/background/meadow.webp` |
 | Notte (sfondo) | `src/assets/art/background/night.webp` |
 

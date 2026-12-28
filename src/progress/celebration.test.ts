@@ -17,9 +17,9 @@ describe('pendingCelebration', () => {
 
   it('lists every level passed together', () => {
     expect(listed({ ...anna, stars: 12 })).toEqual([
-      [2, ['item:cat', 'sheet:coloring-1', 'pawn:silver-car']],
+      [2, ['item:cat', 'sheet:coloring-1', 'pawn:wood-car']],
       [3, ['item:yarn', 'size:memory:medium', 'frame:rope']],
-      [4, ['item:cow', 'sheet:recipe-1', 'background:meadow', 'pawn:silver-hen']],
+      [4, ['item:cow', 'sheet:recipe-1', 'background:meadow', 'pawn:wood-hen']],
     ]);
   });
 
@@ -28,7 +28,7 @@ describe('pendingCelebration', () => {
 
     expect(marked).toMatchObject({
       celebratedLevel: 2,
-      celebratedRewards: ['item:cat', 'sheet:coloring-1', 'pawn:silver-car'],
+      celebratedRewards: ['item:cat', 'sheet:coloring-1', 'pawn:wood-car'],
     });
     expect(listed(marked).map(([level]) => level)).toEqual([3]);
   });
@@ -55,10 +55,10 @@ describe('pendingCelebration', () => {
     expect(listed({ ...seen, secondStyle: 'tin' })).toEqual([[11, ['boxStyle:third']]]);
   });
 
-  it('celebrates a golden pawn at level 13', () => {
+  it('celebrates the first silver pawn at level 13', () => {
     const seen = celebrateAll({ ...anna, secondStyle: 'tin', stars: 90 });
 
-    expect(listed({ ...seen, stars: 100 })).toEqual([[13, ['pawn:gold-cat']]]);
+    expect(listed({ ...seen, stars: 100 })).toEqual([[13, ['pawn:silver-cat']]]);
   });
 
   it('celebrates level 21 without prizes', () => {

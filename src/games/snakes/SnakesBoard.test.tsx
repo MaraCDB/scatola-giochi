@@ -7,6 +7,8 @@ import { SnakesBoard, type PawnMotion } from './SnakesBoard';
 
 const RAILS_PER_LADDER = 2;
 const CELL_PERCENT = 100 / 6;
+/** Half width of the widest round base, as a share of the side of a pawn. */
+const WIDEST_BASE_HALF = 44.3 / 106;
 
 const seats: Seat[] = Array.from({ length: 4 }, () => ({ kind: 'guest', avatar: 'cat', pawn: 'silver-cat' }));
 
@@ -43,9 +45,9 @@ function expectOffsets(positions: number[], expected: [number, number][]) {
   });
 }
 
-function isOnEdge(cell: number, columns: number) {
+function isCorner(cell: number, columns: number) {
   const { row, column } = cellPosition(cell, columns);
-  return [row, column].some((line) => line === 0 || line === columns - 1);
+  return [row, column].every((line) => line === 0 || line === columns - 1);
 }
 
 describe('SnakesBoard', () => {
@@ -70,32 +72,35 @@ describe('SnakesBoard', () => {
     expect(isHead).toEqual([...Array<boolean>(snakeCount).fill(false), ...Array<boolean>(snakeCount).fill(true)]);
   });
 
-  it('stands two pawns side by side, shifted only away from the edge they touch', () => {
-    for (const { size } of renderPawns([1, 1])) expect(size).toBeCloseTo(0.7 * CELL_PERCENT);
+  it('stands two pawns side by side on the floor of the cell', () => {
+    for (const { size } of renderPawns([1, 1])) expect(size).toBeCloseTo(0.6 * CELL_PERCENT);
     expectOffsets(
       [1, 1],
       [
-        [-0.15, 0],
-        [0.35, 0],
+        [-0.248, 0.195],
+        [0.248, 0.195],
       ],
     );
   });
 
-  it('keeps four pawns on a corner cell inside the board, on a grid', () => {
-    for (const { left, top, size } of renderPawns([1, 1, 1, 1])) {
-      expect(size).toBeCloseTo(0.7 * CELL_PERCENT);
-      expect(left).toBeGreaterThanOrEqual(-1e-9);
-      expect(top + size).toBeLessThanOrEqual(100 + 1e-9);
-    }
+  it('stands four pawns in two rows', () => {
     expectOffsets(
       [1, 1, 1, 1],
       [
-        [-0.15, -0.35],
-        [0.35, -0.35],
-        [-0.15, 0.15],
-        [0.35, 0.15],
+        [-0.248, -0.4],
+        [0.248, -0.4],
+        [-0.248, 0.195],
+        [0.248, 0.195],
       ],
     );
+  });
+
+  it.each([1, 2, 3, 4])('keeps the base of each of %i pawns inside their cell', (count) => {
+    for (const { x, y } of offsetsInCells(Array<number>(count).fill(1))) {
+      const side = count === 1 ? 1 : 0.6;
+      expect(Math.abs(x) + side * WIDEST_BASE_HALF).toBeLessThanOrEqual(0.5);
+      expect(y + side / 2).toBeLessThanOrEqual(0.5);
+    }
   });
 
   it('arranges a group by how many pawns it has, not by their seats', () => {
@@ -104,35 +109,35 @@ describe('SnakesBoard', () => {
       [
         [0, 0],
         [0, 0],
-        [-0.25, 0],
-        [0.25, 0],
+        [-0.248, 0.195],
+        [0.248, 0.195],
       ],
     );
     expectOffsets(
       [9, 8, 8, 8],
       [
         [0, 0],
-        [-0.25, -0.25],
-        [0.25, -0.25],
-        [-0.25, 0.25],
+        [-0.248, -0.4],
+        [0.248, -0.4],
+        [-0.248, 0.195],
       ],
     );
   });
 
-  it.each(GAME_SIZES)('keeps every pawn centre inside its own cell on the edges of the %s board', (size) => {
+  it.each(GAME_SIZES)('keeps every pawn centre inside its own cell in the corners of the %s board', (size) => {
     const { columns } = BOARDS[size];
-    const edgeCells = Array.from({ length: SNAKES_CELL_COUNTS[size] }, (_, index) => index + 1).filter((cell) =>
-      isOnEdge(cell, columns),
+    const cornerCells = Array.from({ length: SNAKES_CELL_COUNTS[size] }, (_, index) => index + 1).filter((cell) =>
+      isCorner(cell, columns),
     );
 
-    const distances = edgeCells.flatMap((cell) =>
+    const distances = cornerCells.flatMap((cell) =>
       [1, 2, 3, 4].flatMap((count) =>
         offsetsInCells(Array<number>(count).fill(cell), size).flatMap(({ x, y }) => [Math.abs(x), Math.abs(y)]),
       ),
     );
 
-    expect(edgeCells).toHaveLength(4 * (columns - 1));
-    expect(Math.max(...distances)).toBeLessThanOrEqual(0.35 + 1e-9);
+    expect(cornerCells).toHaveLength(4);
+    expect(Math.max(...distances)).toBeLessThanOrEqual(0.4 + 1e-9);
   });
 
   it('keeps the arriving pawn on the same element and leaves its timing to the stylesheet', () => {
@@ -153,7 +158,7 @@ describe('SnakesBoard', () => {
 
     expect(pawnElements(container)[0]).toBe(mover);
     expect(mover.style.transitionDuration).toBe('');
-    expect(parseFloat(mover.style.width)).toBeCloseTo(0.7 * CELL_PERCENT);
+    expect(parseFloat(mover.style.width)).toBeCloseTo(0.6 * CELL_PERCENT);
     expect(mover.dataset.arrived).toBe('true');
   });
 
@@ -161,10 +166,10 @@ describe('SnakesBoard', () => {
     const [mover, first, second] = renderPawns([8, 8, 8], { seat: 0, durationMs: 250 });
     const [alone] = renderPawns([8, 9], { seat: 1, durationMs: 250 });
 
-    expect(mover.size).toBeCloseTo(1.15 * CELL_PERCENT);
-    expect(first.size).toBeCloseTo(0.7 * CELL_PERCENT);
-    expect(second.size).toBeCloseTo(0.7 * CELL_PERCENT);
-    expect(alone.size).toBeCloseTo(1.15 * CELL_PERCENT);
+    expect(mover.size).toBeCloseTo(CELL_PERCENT);
+    expect(first.size).toBeCloseTo(0.6 * CELL_PERCENT);
+    expect(second.size).toBeCloseTo(0.6 * CELL_PERCENT);
+    expect(alone.size).toBeCloseTo(CELL_PERCENT);
   });
 
   it('numbers the cells only when asked', () => {

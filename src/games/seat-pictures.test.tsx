@@ -6,16 +6,17 @@ import { makeProfiles, renderWithStore } from '../test/render-app';
 import { MemoryScreen } from './memory/MemoryScreen';
 import { createMemory } from './memory/rules';
 import { GAMES } from './registry';
+import { SeatPawn } from './shared/SeatPawn';
 import { SetupScreen } from './shared/SetupScreen';
 import { createSnakes } from './snakes/rules';
 import { SnakesScreen } from './snakes/SnakesScreen';
 
 vi.mock('../ui/art-images', () => ({
-  artUrl: (kind: string, id: string) => (id === 'gold-dragon' ? undefined : `/${kind}/${id}.webp`),
+  artUrl: (kind: string, id: string) => (id === 'wood-dragon' ? undefined : `/${kind}/${id}.webp`),
 }));
 
 const [anna] = makeProfiles('Anna');
-const owner = { ...anna, pawn: 'gold-dragon' as const };
+const owner = { ...anna, pawn: 'wood-dragon' as const };
 const seats: Seat[] = [
   { kind: 'profile', profileId: owner.id, avatar: owner.avatar, pawn: owner.pawn },
   { kind: 'guest', avatar: 'cow', pawn: 'silver-hen' },
@@ -73,11 +74,26 @@ describe('seat pictures', () => {
     });
   });
 
-  it('draws the pawn chosen by the seat, golden without its file', () => {
+  it('draws the pawn chosen by the seat, wooden without its file', () => {
     const { container } = render(<>{GAMES.snakes.savedPicture(snakes)}</>);
-    const [golden, silver] = container.querySelectorAll('.seat-pawn > .artwork');
+    const [wooden, silver] = container.querySelectorAll('.seat-pawn > .artwork');
 
-    expect(golden.getAttribute('data-metal')).toBe('gold');
+    expect(wooden.getAttribute('data-material')).toBe('wood');
     expect(silver.getAttribute('src')).toContain('silver-hen');
+  });
+
+  it('stands every figure on the same round base, in the colour of the seat', () => {
+    const fourSeats: Seat[] = Array.from({ length: 4 }, () => ({ kind: 'guest', avatar: 'cow', pawn: 'silver-hen' }));
+    const { container } = render(<>{fourSeats.map((seat, index) => <SeatPawn key={index} seat={seat} index={index} picture="pawn" />)}</>);
+    const bases = [...container.querySelectorAll('.seat-base')];
+
+    const outlines = bases.map((base) => base.querySelector('path')!.getAttribute('d'));
+    const colours = bases.map((base) => base.querySelectorAll('stop')[1].getAttribute('stop-color'));
+    const gradientIds = bases.map((base) => base.querySelector('linearGradient')!.id);
+
+    expect(new Set(outlines).size).toBe(1);
+    expect(colours).toEqual(['#e2472f', '#2b7fc4', '#ffc61a', '#3f9d4f']);
+    expect(new Set(gradientIds).size).toBe(4);
+    expect(bases.map((base) => base.querySelector('path')!.getAttribute('fill'))).toEqual(gradientIds.map((id) => `url(#${id})`));
   });
 });

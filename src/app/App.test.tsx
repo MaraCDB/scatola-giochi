@@ -247,8 +247,8 @@ describe('the way into a game', () => {
   it('resumes the saved game without changing it', async () => {
     const [player] = makeProfiles('Anna');
     const saved = createSnakes('medium', [
-      { kind: 'profile', profileId: player.id, avatar: 'cat', pawn: 'silver-cat' },
-      { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' },
+      { kind: 'profile', profileId: player.id, avatar: 'cat', pawn: 'wood-cat' },
+      { kind: 'bot', avatar: 'cow', pawn: 'wood-cow' },
     ]);
     const { tap } = await openBox(saved);
     await tap(TEXT.snakesName);
@@ -263,8 +263,8 @@ describe('the way into a game', () => {
   it('keeps the game over on screen after the saved game is cleared', async () => {
     const [player] = makeProfiles('Anna');
     const saved = createSnakes('small', [
-      { kind: 'profile', profileId: player.id, avatar: 'cat', pawn: 'silver-cat' },
-      { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' },
+      { kind: 'profile', profileId: player.id, avatar: 'cat', pawn: 'wood-cat' },
+      { kind: 'bot', avatar: 'cow', pawn: 'wood-cow' },
     ]);
     const { tap } = await openBox({ ...saved, positions: [35, 1] });
     await tap(TEXT.snakesName);
@@ -286,8 +286,8 @@ describe('the way into a game', () => {
   it('closes a finished game found on opening the box and shows its stars', async () => {
     const [anna] = makeProfiles('Anna');
     const saved = createSnakes('small', [
-      { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'silver-cat' },
-      { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' },
+      { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'wood-cat' },
+      { kind: 'bot', avatar: 'cow', pawn: 'wood-cow' },
     ]);
     saveData({ profiles: [{ ...anna, savedGames: { snakes: { ...saved, winner: 0 }, memory: null } }] });
     const tap = createTapper();

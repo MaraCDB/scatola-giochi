@@ -14,43 +14,25 @@
 
 .seat-pawn > .artwork {
   position: absolute;
-  top: 18%;
-  left: 18%;
-  width: 64%;
-  height: 64%;
-}
-
-.seat-pawn[data-seat='2'] > .artwork {
-  top: 34%;
-  left: 23%;
-  width: 54%;
-  height: 54%;
+  top: var(--figure-top);
+  left: var(--figure-left);
+  width: 94.34%;
+  height: 94.34%;
 }
 
 .seat-pawn > .artwork[data-kind='pawn'] {
-  top: 10%;
-  left: 12%;
-  width: 76%;
-  height: 76%;
   filter: drop-shadow(0.75px 0 0 #141414) drop-shadow(-0.75px 0 0 #141414) drop-shadow(0 0.75px 0 #141414)
     drop-shadow(0 -0.75px 0 #141414);
 }
 
-.seat-pawn[data-seat='2'] > .artwork[data-kind='pawn'] {
-  top: 24%;
-  left: 17%;
-  width: 66%;
-  height: 66%;
-}
-
 .seat-robot {
   position: absolute;
+  top: -8%;
   right: -8%;
-  bottom: -8%;
   display: grid;
   place-items: center;
-  width: 46%;
-  height: 46%;
+  width: 40%;
+  height: 40%;
   border: 2px solid #141414;
   border-radius: 50%;
   background: #fff;

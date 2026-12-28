@@ -174,7 +174,7 @@ function changeProfiles(document: RawRecord, change: (profile: unknown) => unkno
 
 function withAvatarPawn(value: unknown): unknown {
   if (!isRecord(value) || !isOneOf(AVATAR_IDS, value.avatar)) return value;
-  return { ...value, pawn: `silver-${value.avatar}` };
+  return { ...value, pawn: `wood-${value.avatar}` };
 }
 
 function withSeatPawns(state: unknown): unknown {

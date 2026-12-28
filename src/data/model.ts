@@ -12,15 +12,15 @@ export type BoxStyle = (typeof BOX_STYLES)[number];
 export type ItemId = (typeof ITEM_IDS)[number];
 export type AvatarId = (typeof AVATAR_IDS)[number];
 export type PawnFigure = (typeof PAWN_FIGURES)[number];
-export type PawnMetal = 'silver' | 'gold';
-export type PawnId = `${PawnMetal}-${PawnFigure}`;
+export type PawnMaterial = 'wood' | 'silver';
+export type PawnId = `${PawnMaterial}-${PawnFigure}`;
 export type FrameId = (typeof FRAME_IDS)[number];
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 export type GameSize = (typeof GAME_SIZES)[number];
 export type SheetId = (typeof SHEET_IDS)[number];
 
-export const PAWN_IDS: readonly PawnId[] = (['silver', 'gold'] as const).flatMap((metal) =>
-  PAWN_FIGURES.map((figure) => `${metal}-${figure}` as const),
+export const PAWN_IDS: readonly PawnId[] = (['wood', 'silver'] as const).flatMap((material) =>
+  PAWN_FIGURES.map((figure) => `${material}-${figure}` as const),
 );
 
 export type Seat =

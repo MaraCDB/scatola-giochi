@@ -65,3 +65,10 @@
     animation: pawn-arrive 0.3s ease-out;
   }
 }
+
+.board-pawn .seat-robot {
+  top: auto;
+  right: 8%;
+  bottom: 41%;
+  border-width: 1px;
+}

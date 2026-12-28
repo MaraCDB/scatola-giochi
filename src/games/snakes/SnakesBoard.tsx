@@ -13,19 +13,21 @@ const LADDER_HALF_WIDTH = 0.22 * CELL;
 const RUNG_SPACING = 0.45 * CELL;
 const MIN_RUNGS = 3;
 const HEAD_SHIFT = 0.09 * CELL;
-const LONE_PAWN_SIZE = 1.15;
-const SHARED_PAWN_SIZE = 0.7;
-const SHARED_CELL_OFFSET = 0.25;
+const LONE_PAWN_SIZE = 1;
+const SHARED_PAWN_SIZE = 0.6;
+const SHARED_SIDE_OFFSET = 0.248;
+const FRONT_ROW_OFFSET = 0.195;
+const BACK_ROW_OFFSET = -0.4;
 const LONE_OFFSETS = [[0, 0]];
 const PAIR_OFFSETS = [
-  [-SHARED_CELL_OFFSET, 0],
-  [SHARED_CELL_OFFSET, 0],
+  [-SHARED_SIDE_OFFSET, FRONT_ROW_OFFSET],
+  [SHARED_SIDE_OFFSET, FRONT_ROW_OFFSET],
 ];
 const GRID_OFFSETS = [
-  [-SHARED_CELL_OFFSET, -SHARED_CELL_OFFSET],
-  [SHARED_CELL_OFFSET, -SHARED_CELL_OFFSET],
-  [-SHARED_CELL_OFFSET, SHARED_CELL_OFFSET],
-  [SHARED_CELL_OFFSET, SHARED_CELL_OFFSET],
+  [-SHARED_SIDE_OFFSET, BACK_ROW_OFFSET],
+  [SHARED_SIDE_OFFSET, BACK_ROW_OFFSET],
+  [-SHARED_SIDE_OFFSET, FRONT_ROW_OFFSET],
+  [SHARED_SIDE_OFFSET, FRONT_ROW_OFFSET],
 ];
 const SLIDE_KEYFRAMES = 16;
 const SLIDE_SETTLE_MS = 50;
@@ -75,7 +77,7 @@ const keepOnBoard = (center: number, reach: number) => Math.min(Math.max(center,
 
 /**
  * Square of a pawn in fractions of the board, given its place among the pawns that share its cell. Two stand side by
- * side, three or four on a grid, and the group is moved just enough to stay on the board.
+ * side, three or four in two rows, and every base stays inside the cell while the figures of the back row rise above it.
  */
 function placePawn(cell: number, columns: number, place: number, groupSize: number): PawnPlacement {
   const center = cellCenter(cell, columns);
@@ -83,11 +85,7 @@ function placePawn(cell: number, columns: number, place: number, groupSize: numb
   const size = (isAlone ? LONE_PAWN_SIZE : SHARED_PAWN_SIZE) / columns;
   const offsets = isAlone ? LONE_OFFSETS : groupSize === 2 ? PAIR_OFFSETS : GRID_OFFSETS;
   const [offsetX, offsetY] = offsets[place].map((offset) => offset / columns);
-  return {
-    left: keepOnBoard(center.x, Math.abs(offsetX) + size / 2) + offsetX - size / 2,
-    top: keepOnBoard(center.y, Math.abs(offsetY) + size / 2) + offsetY - size / 2,
-    size,
-  };
+  return { left: center.x + offsetX - size / 2, top: center.y + offsetY - size / 2, size };
 }
 
 const toPercent = (fraction: number) => `${fraction * 100}%`;

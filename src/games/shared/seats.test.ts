@@ -7,13 +7,13 @@ import { buildSeats, seatName } from './seats';
 const [anna, bruno, carla, dario, elena] = makeProfiles('Anna', 'Bruno', 'Carla', 'Dario', 'Elena');
 const kinds = (seats: ReturnType<typeof buildSeats>) => seats.map((seat) => seat.kind);
 const pawns = (seats: ReturnType<typeof buildSeats>) => seats.map((seat) => seat.pawn);
-const guestsOf = (...avatars: AvatarId[]) => avatars.map((avatar) => ({ avatar, pawn: `silver-${avatar}` as const }));
+const guestsOf = (...avatars: AvatarId[]) => avatars.map((avatar) => ({ avatar, pawn: `wood-${avatar}` as const }));
 
 describe('buildSeats', () => {
   it('adds a bot when playing snakes alone', () => {
     expect(buildSeats('snakes', anna, [], [], false)).toEqual([
       { kind: 'profile', profileId: anna.id, avatar: anna.avatar, pawn: anna.pawn },
-      { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' },
+      { kind: 'bot', avatar: 'cow', pawn: 'wood-cow' },
     ]);
   });
 
@@ -52,20 +52,20 @@ describe('buildSeats', () => {
     expect(seats.map((seat) => seat.avatar)).toEqual(['cat', 'cow', 'rabbit', 'dragon']);
   });
 
-  it('gives guests a free silver pawn', () => {
-    const cowChild = { ...bruno, avatar: 'cow' as const, pawn: 'silver-cow' as const };
+  it('gives guests a free wooden pawn', () => {
+    const cowChild = { ...bruno, avatar: 'cow' as const, pawn: 'wood-cow' as const };
 
     const seats = buildSeats('snakes', anna, [cowChild], guestsOf('cow', 'dragon'), false);
 
-    expect(pawns(seats)).toEqual(['silver-cat', 'silver-cow', 'silver-car', 'silver-dragon']);
+    expect(pawns(seats)).toEqual(['wood-cat', 'wood-cow', 'wood-car', 'wood-dragon']);
   });
 
-  it('seats a child with the pawn of the profile, and leaves the silver one to a guest', () => {
-    const goldenAnna = { ...anna, pawn: 'gold-cat' as const };
+  it('seats a child with the pawn of the profile, and leaves the wooden one to a guest', () => {
+    const silverAnna = { ...anna, pawn: 'silver-cat' as const };
 
-    const seats = buildSeats('snakes', goldenAnna, [], guestsOf('cat'), true);
+    const seats = buildSeats('snakes', silverAnna, [], guestsOf('cat'), true);
 
-    expect(pawns(seats)).toEqual(['gold-cat', 'silver-cat', 'silver-cow']);
+    expect(pawns(seats)).toEqual(['silver-cat', 'wood-cat', 'wood-cow']);
   });
 });
 

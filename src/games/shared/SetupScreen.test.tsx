@@ -109,15 +109,15 @@ describe('SetupScreen', () => {
     expect(seatedAnimals()).toEqual([animals[0], animals[staying]]);
     await tap(TEXT.startGame);
     const stayingSeat = [
-      { avatar: 'cow', pawn: 'silver-cow' },
-      { avatar: 'dragon', pawn: 'silver-car' },
+      { avatar: 'cow', pawn: 'wood-cow' },
+      { avatar: 'dragon', pawn: 'wood-car' },
     ][staying - 1];
-    expect(onStart.mock.calls[0][0]).toMatchObject([{ avatar: 'cat', pawn: 'silver-cat' }, stayingSeat]);
+    expect(onStart.mock.calls[0][0]).toMatchObject([{ avatar: 'cat', pawn: 'wood-cat' }, stayingSeat]);
   });
 
   it('moves only the guest whose animal a sibling brings, and keeps the new animal after a removal', async () => {
     const [owner, bruno] = makeProfiles('Anna', 'Bruno');
-    const { tap, onStart } = renderFamily([owner, { ...bruno, avatar: 'cow', pawn: 'silver-cow' }]);
+    const { tap, onStart } = renderFamily([owner, { ...bruno, avatar: 'cow', pawn: 'wood-cow' }]);
     await tap(TEXT.addGuest);
     await tap(TEXT.addGuest);
     const [, , secondGuest] = seatedAnimals();
@@ -131,7 +131,7 @@ describe('SetupScreen', () => {
     await tap(TEXT.startGame);
 
     expect(onStart.mock.calls[0][0].map((seat: Seat) => seat.avatar)).toEqual(['cat', 'cow', 'rabbit']);
-    expect(onStart.mock.calls[0][0].map((seat: Seat) => seat.pawn)).toEqual(['silver-cat', 'silver-cow', 'silver-hen']);
+    expect(onStart.mock.calls[0][0].map((seat: Seat) => seat.pawn)).toEqual(['wood-cat', 'wood-cow', 'wood-hen']);
   });
 
   it('disables only what would add a fifth player', async () => {

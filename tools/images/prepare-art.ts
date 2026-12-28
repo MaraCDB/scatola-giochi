@@ -18,12 +18,15 @@ const A4_WIDTH = 1240;
 const A4_HEIGHT = 1754;
 const LINE_THRESHOLD = 160;
 const MIN_MAGENTA_EXCESS = 100;
-const GOLD_STOPS = [
-  { level: 0, color: [38, 20, 4] },
-  { level: 96, color: [142, 88, 8] },
-  { level: 176, color: [222, 156, 24] },
-  { level: 255, color: [255, 232, 160] },
+const WOOD_STOPS = [
+  { level: 0, color: [52, 27, 12] },
+  { level: 70, color: [119, 71, 37] },
+  { level: 150, color: [180, 123, 74] },
+  { level: 255, color: [223, 176, 125] },
 ];
+const WOOD_GRAIN_BLUR = 3;
+const WOOD_BASE_LEVEL = 58;
+const WOOD_CONTRAST = 0.72;
 const ORIGINAL_EXTENSIONS = ['.png', '.jpg', '.jpeg'];
 const UNSUPPORTED_IMAGE_EXTENSIONS = ['.webp', '.gif', '.avif', '.bmp', '.tif', '.tiff', '.heic', '.heif', '.jfif', '.svg'];
 const DEFAULT_SOURCE_FOLDER = join('..', '_materiale', 'lab', 'scatola-dei-giochi', 'sorgenti');
@@ -64,21 +67,31 @@ export async function prepareCutout(input: Buffer, key: 'magenta' | 'white', gre
     .toBuffer();
 }
 
-function goldAt(level: number): number[] {
-  const upper = GOLD_STOPS.findIndex((stop, index) => index > 0 && level <= stop.level);
-  const from = GOLD_STOPS[upper - 1];
-  const to = GOLD_STOPS[upper];
+function woodAt(level: number): number[] {
+  const upper = WOOD_STOPS.findIndex((stop, index) => index > 0 && level <= stop.level);
+  const from = WOOD_STOPS[upper - 1];
+  const to = WOOD_STOPS[upper];
   const share = (level - from.level) / (to.level - from.level);
   return from.color.map((channel, index) => Math.round(channel + share * (to.color[index] - channel)));
 }
 
-async function prepareGoldPawn(silver: Buffer): Promise<Buffer> {
+const lightness = (rgba: Uint8Array, offset: number) =>
+  0.2126 * rgba[offset] + 0.7152 * rgba[offset + 1] + 0.0722 * rgba[offset + 2];
+
+function woodGrain(x: number, y: number): number {
+  const bend = x + 14 * Math.sin(y / 70 + x / 160) + 5 * Math.sin(y / 23);
+  return 11 * Math.sin(bend / 5.2) * Math.sin(bend / 17 + y / 190) + 6 * Math.sin(bend / 2.3 + y / 60);
+}
+
+async function prepareWoodPawn(silver: Buffer): Promise<Buffer> {
   const image = await readRgba(silver);
-  const { rgba } = image;
-  const shades = Array.from({ length: 256 }, (_, level) => goldAt(level));
+  const { rgba, width } = image;
+  const soft = await sharp(silver).ensureAlpha().blur(WOOD_GRAIN_BLUR).raw().toBuffer();
   for (let offset = 0; offset < rgba.length; offset += 4) {
-    const level = Math.round(0.2126 * rgba[offset] + 0.7152 * rgba[offset + 1] + 0.0722 * rgba[offset + 2]);
-    rgba.set(shades[level], offset);
+    const pixel = offset / 4;
+    const shade = 0.45 * lightness(rgba, offset) + 0.55 * lightness(soft, offset);
+    const level = WOOD_BASE_LEVEL + shade * WOOD_CONTRAST + woodGrain(pixel % width, Math.floor(pixel / width));
+    rgba.set(woodAt(Math.min(255, Math.max(0, level))), offset);
   }
   return fromRgba(image).webp(CUTOUT_WEBP).toBuffer();
 }
@@ -149,7 +162,7 @@ async function prepareOriginal({ kind, id }: Original, input: Buffer): Promise<{
   const silver = await prepareCutout(input, 'magenta', true);
   return [
     { name: `silver-${id}`, output: silver },
-    { name: `gold-${id}`, output: await prepareGoldPawn(silver) },
+    { name: `wood-${id}`, output: await prepareWoodPawn(silver) },
   ];
 }
 
@@ -161,7 +174,7 @@ function preparePicture(kind: ArtKind, id: string, input: Buffer): Promise<Buffe
 
 /**
  * Prepares every original found in `<sourceFolder>/<kind>/<id>.(png|jpg|jpeg)` and writes it to
- * `<outputFolder>/<kind>/<id>.webp`. A pawn gives two files, `silver-<id>.webp` and the golden `gold-<id>.webp` made
+ * `<outputFolder>/<kind>/<id>.webp`. A pawn gives two files, `silver-<id>.webp` and the wooden `wood-<id>.webp` made
  * from it. Nothing is written when a kind or an id is unknown, or when any original cannot be prepared.
  */
 export async function prepareFolder(sourceFolder: string, outputFolder: string): Promise<{ file: string; bytes: number }[]> {
