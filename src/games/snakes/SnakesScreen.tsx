@@ -14,7 +14,7 @@ import { GameFrame } from '../shared/GameFrame';
 import { GameOver } from '../shared/GameOver';
 import type { Random } from '../shared/random';
 import { saveRematch, saveTurn, type TurnConflict } from '../shared/saved-games';
-import { seatName } from '../shared/seats';
+import { gameResult, seatName } from '../shared/seats';
 import { TurnRow } from '../shared/TurnRow';
 import { Die } from './Die';
 import { createSnakes, playTurn, rollDie, type Move } from './rules';
@@ -94,7 +94,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   function stateNews(state: SnakesState): string {
     return state.winner === null
       ? TEXT.nextPlayer(nameOf(state.turn, state))
-      : `${TEXT.winnerNews(nameOf(state.winner, state))} ${TEXT.starsWon(GAME_STARS.snakes[state.size])}`;
+      : `${gameResult(state.seats, [state.winner], store.get().profiles)} ${TEXT.starsWon(GAME_STARS.snakes[state.size])}`;
   }
 
   function show(state: SnakesState) {

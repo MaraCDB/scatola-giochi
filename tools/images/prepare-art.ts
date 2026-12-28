@@ -19,10 +19,10 @@ const A4_HEIGHT = 1754;
 const LINE_THRESHOLD = 160;
 const MIN_MAGENTA_EXCESS = 100;
 const WOOD_STOPS = [
-  { level: 0, color: [52, 27, 12] },
-  { level: 70, color: [119, 71, 37] },
-  { level: 150, color: [180, 123, 74] },
-  { level: 255, color: [223, 176, 125] },
+  { level: 0, color: [30, 8, 0] },
+  { level: 70, color: [85, 43, 13] },
+  { level: 150, color: [134, 84, 41] },
+  { level: 255, color: [167, 126, 82] },
 ];
 const WOOD_GRAIN_BLUR = 3;
 const WOOD_BASE_LEVEL = 58;

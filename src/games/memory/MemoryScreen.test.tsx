@@ -270,7 +270,7 @@ describe('MemoryScreen', () => {
     await wait(50);
     expect(crownedSeats()).toEqual([true]);
     expect(played().at(-1)).toBe('applause');
-    expect(announcement()).toBe(`${TEXT.winnerNews('Anna')} ${TEXT.starsWon(1)}`);
+    expect(announcement()).toBe(`${TEXT.congratulations(['Anna'])} ${TEXT.starsWon(1)}`);
     expect(screen.getByRole('img', { name: TEXT.starsWon(1) })).toBeDefined();
     expect(JSON.parse(localStorage.getItem(DATA_KEY)!).profiles[0].stars).toBe(1);
 
@@ -301,7 +301,7 @@ describe('MemoryScreen', () => {
     await wait(900);
 
     expect(crownedSeats()).toEqual([true, true, true]);
-    const tie = TEXT.tieNews(['Anna', `${TEXT.guest} 1`, `${TEXT.guest} 2`]);
+    const tie = TEXT.congratulations(['Anna', `${TEXT.guest} 1`, `${TEXT.guest} 2`]);
     expect(announcement()).toBe(`${tie} ${TEXT.starsWon(1)}`);
   });
 

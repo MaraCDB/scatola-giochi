@@ -12,7 +12,7 @@ import { GameFrame } from '../shared/GameFrame';
 import { GameOver } from '../shared/GameOver';
 import type { Random } from '../shared/random';
 import { saveRematch, saveTurn, type TurnConflict } from '../shared/saved-games';
-import { seatName } from '../shared/seats';
+import { gameResult, seatName } from '../shared/seats';
 import { TurnRow } from '../shared/TurnRow';
 import { MemoryCard } from './MemoryCard';
 import { createMemory, flipCard, hideMismatch, isMemoryFinished, memoryWinners } from './rules';
@@ -91,10 +91,9 @@ export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   }
 
   function endGame() {
-    const winners = memoryWinners(game).map((seat) => nameOf(seat));
+    const result = gameResult(game.seats, memoryWinners(game), store.get().profiles);
     playSound('applause');
-    const winnerNews = winners.length === 1 ? TEXT.winnerNews(winners[0]) : TEXT.tieNews(winners);
-    setMessage(`${winnerNews} ${TEXT.starsWon(GAME_STARS.memory[game.size])}`);
+    setMessage(`${result} ${TEXT.starsWon(GAME_STARS.memory[game.size])}`);
     setIsOver(true);
   }
 

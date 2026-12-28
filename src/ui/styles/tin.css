@@ -30,6 +30,6 @@
   --lid-edge: inset 0 0 0 3px #e2b04a, inset 0 3px 8px #ffffff70, 0 12px 0 #7f141e;
 }
 
-[data-box-style='tin'] :is(.lid-name, .package-name, .profile-name, .profile-heading, .profile-exit) {
+[data-box-style='tin'] :is(.lid-name, .package-name, .profile-name, .profile-heading, .profile-exit, .final-heading) {
   font-weight: 800;
 }

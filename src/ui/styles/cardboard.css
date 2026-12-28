@@ -31,7 +31,7 @@
   --lid-edge: inset 0 0 0 2px #8d6336, 0 12px 0 #8d6336;
 }
 
-[data-box-style='cardboard'] :is(.lid-name, .package-name, .profile-name, .profile-heading, .profile-exit) {
+[data-box-style='cardboard'] :is(.lid-name, .package-name, .profile-name, .profile-heading, .profile-exit, .final-heading) {
   font-weight: 400;
 }
 

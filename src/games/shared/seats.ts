@@ -58,3 +58,11 @@ export function seatName(seats: readonly Seat[], index: number, profiles: readon
   const guests = seats.filter((candidate) => candidate.kind === 'guest');
   return guests.length === 1 ? TEXT.guest : `${TEXT.guest} ${guests.indexOf(seat) + 1}`;
 }
+
+/**
+ * Result of a finished game: congratulations to every winner, or the news that the robot won.
+ */
+export function gameResult(seats: readonly Seat[], winners: readonly number[], profiles: readonly Profile[]): string {
+  if (winners.some((winner) => seats[winner].kind === 'bot')) return TEXT.robotWon;
+  return TEXT.congratulations(winners.map((winner) => seatName(seats, winner, profiles)));
+}

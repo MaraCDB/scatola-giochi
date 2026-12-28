@@ -69,7 +69,9 @@ export const TEXT = {
   ladderJump: (cell: number) => `Scala! Sali alla casella ${cell}.`,
   slideJump: (cell: number) => `Scivolo! Scendi alla casella ${cell}.`,
   nextPlayer: (name: string) => `Ora gioca ${name}.`,
-  winnerNews: (name: string) => `Ha vinto ${name}. Applausi per tutti!`,
+  congratulations: (names: string[]) => `Congratulazioni, ${new Intl.ListFormat('it').format(names)}!`,
+  robotWon: 'Ha vinto il robot!',
+  anotherGame: 'Facciamo un’altra partita?',
   starsWon: (stars: number) => (stars === 1 ? 'Una stella in più!' : `${stars} stelle in più!`),
   levelStatus: (level: number, earned: number, needed: number) => `Livello ${level}. Stelle: ${earned} di ${needed}.`,
   coveredCard: (row: number, column: number) => `Carta coperta, riga ${row}, colonna ${column}`,
@@ -77,7 +79,6 @@ export const TEXT = {
   turnedCard: (item: string) => `${item}.`,
   pairFound: 'Coppia!',
   playsAgain: (name: string) => `${name} gioca ancora.`,
-  tieNews: (names: string[]) => `Hanno vinto ${new Intl.ListFormat('it').format(names)}. Applausi per tutti!`,
   storageProblems: {
     'not-saved': 'Attenzione: su questo dispositivo non si riesce a salvare. Chiudendo l’app le novità andranno perse.',
     unreadable: 'Attenzione: i dati salvati non si leggono. Ne è stata tenuta una copia e si riparte da capo.',
