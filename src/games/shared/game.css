@@ -107,6 +107,14 @@
   background: var(--sheet, #fff);
 }
 
+.final-scene ~ .game-over .final-sheet {
+  background: color-mix(in srgb, var(--sheet, #fff) 65%, transparent);
+}
+
+.final-scene ~ .game-over .final-next {
+  background: none;
+}
+
 .final-heading {
   margin: 0;
   font-size: var(--heading-size);

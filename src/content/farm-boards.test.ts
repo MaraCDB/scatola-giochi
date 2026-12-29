@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD_IDS, GAME_SIZES, type GameSize } from '../data/model';
+import { GAME_SIZES, type GameSize } from '../data/model';
 import { BOARD_DRAWING, FARM_BOARDS, type DrawingPoint } from './farm-boards';
 
 const EXPECTED_COUNTS: Record<GameSize, number> = { small: 40, medium: 60, large: 80 };
@@ -25,7 +25,7 @@ function distanceFromLine(point: DrawingPoint, start: DrawingPoint, end: Drawing
 
 describe('FARM_BOARDS', () => {
   it('has one picture for each size', () => {
-    expect(GAME_SIZES.map((size) => FARM_BOARDS[size].picture)).toEqual(BOARD_IDS.filter((id) => id.startsWith('farm-')));
+    expect(GAME_SIZES.map((size) => FARM_BOARDS[size].picture)).toEqual(GAME_SIZES.map((size) => `farm-${size}`));
   });
 
   describe.each(GAME_SIZES)('the %s board', (size) => {
