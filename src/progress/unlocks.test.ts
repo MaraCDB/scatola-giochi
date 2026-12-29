@@ -105,6 +105,7 @@ describe('box styles', () => {
   });
 
   it('opens the third box at level 11', () => {
+    expect(levelsOf({ ...tinAt(10), secondStyle: 'print' })).toEqual([undefined, 11, undefined]);
     expect(levelsOf({ ...tinAt(11), secondStyle: 'print' })).toEqual([undefined, undefined, undefined]);
   });
 

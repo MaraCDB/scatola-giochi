@@ -37,7 +37,8 @@ function DragPicture({ item, x, y }: { item: ItemId; x: number; y: number }) {
 
 /**
  * The six favourite places as buttons on the chosen background. A filled place can be dragged onto another one, and a
- * change of the places while dragging cancels the drag. While an item waits for a place they all wobble.
+ * change of the places while dragging cancels the drag. While an item waits for a place they all wobble and no drag
+ * starts.
  */
 export function SlotGrid({ slots, background, held, isWaiting, onPress, onDragStart, onDrop }: SlotGridProps) {
   const { dragged, slotHandlers, cancel } = useSlotDrag(onDrop, onDragStart);
@@ -66,7 +67,7 @@ export function SlotGrid({ slots, background, held, isWaiting, onPress, onDragSt
               aria-label={itemId ? ITEM_NAMES[itemId] : TEXT.emptySlot}
               aria-pressed={itemId ? held === index : undefined}
               onClick={() => onPress(index)}
-              onPointerDown={itemId ? onPointerDown : undefined}
+              onPointerDown={itemId && !isWaiting ? onPointerDown : undefined}
               {...handlers}
             >
               {itemId && dragged?.index !== index ? <Artwork kind="item" id={itemId} /> : <Icon name="plus" />}

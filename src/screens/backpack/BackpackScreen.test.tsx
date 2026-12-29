@@ -44,12 +44,26 @@ const shelfItem = (name: string) =>
 const status = () => backpack().querySelector('.backpack-mine > [role="status"]')!.textContent;
 const fullSlots = ['die', 'cat', 'yarn', 'cow', 'dragon', 'rocket'] as const;
 
+function stubPointerOver(index: number) {
+  HTMLElement.prototype.setPointerCapture = vi.fn();
+  document.elementFromPoint = () => places()[index];
+}
+
+async function slide(place: Element) {
+  await fireEvent.pointerDown(place, { pointerId: 1, button: 0, clientX: 0, clientY: 0 });
+  await fireEvent.pointerMove(place, { pointerId: 1, clientX: 20, clientY: 0 });
+}
+
+const release = (place: Element) => fireEvent.pointerUp(place, { pointerId: 1, clientX: 20, clientY: 0 });
+
 describe('BackpackScreen', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     window.history.replaceState(null, '', '/');
     localStorage.clear();
+    Reflect.deleteProperty(HTMLElement.prototype, 'setPointerCapture');
+    Reflect.deleteProperty(document, 'elementFromPoint');
   });
 
   it('opens from the profile and goes back to the open box without the lid motion', async () => {
@@ -298,22 +312,35 @@ describe('BackpackScreen', () => {
     expect(savedProfile().slots).toEqual(fullSlots);
   });
 
-  it('saves a dragged item and drops the wait', async () => {
-    HTMLElement.prototype.setPointerCapture = vi.fn();
-    document.elementFromPoint = () => places()[1];
+  it('saves a dragged item and drops the place in hand', async () => {
+    stubPointerOver(1);
     const { tap } = await openBackpack({ stars: STARS_FOR_LEVEL[6], slots: fullSlots });
-    await tap(shelfItem(ITEM_NAMES.crown));
-    await fireEvent.pointerDown(places()[0], { pointerId: 1, button: 0, clientX: 0, clientY: 0 });
-    await fireEvent.pointerMove(places()[0], { pointerId: 1, clientX: 20, clientY: 0 });
+    await tap(places()[2]);
+    await slide(places()[0]);
 
-    expect(status()).toBe('');
+    expect(places()[2].getAttribute('aria-pressed')).toBe('false');
 
-    await fireEvent.pointerUp(places()[0], { pointerId: 1, clientX: 20, clientY: 0 });
+    await release(places()[0]);
 
     expect(savedProfile().slots).toEqual(['cat', 'die', 'yarn', 'cow', 'dragon', 'rocket']);
-    expect(places()[0].getAttribute('aria-pressed')).toBe('false');
-    Reflect.deleteProperty(HTMLElement.prototype, 'setPointerCapture');
-    Reflect.deleteProperty(document, 'elementFromPoint');
+  });
+
+  it('starts no drag while an item waits', async () => {
+    stubPointerOver(1);
+    const { tap } = await openBackpack({ stars: STARS_FOR_LEVEL[6], slots: fullSlots });
+    await tap(shelfItem(ITEM_NAMES.crown));
+    await slide(places()[0]);
+
+    expect(backpack().querySelector('.drag-picture')).toBeNull();
+
+    await release(places()[0]);
+
+    expect(status()).toBe(TEXT.slotsFull);
+    expect(savedProfile().slots).toEqual(fullSlots);
+
+    await fireEvent.click(places()[0], { detail: 1 });
+
+    expect(savedProfile().slots).toEqual(['crown', 'cat', 'yarn', 'cow', 'dragon', 'rocket']);
   });
 
   it('does not select a locked item', async () => {

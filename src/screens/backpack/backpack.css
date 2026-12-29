@@ -351,6 +351,7 @@
   color: #141414;
   font: inherit;
   cursor: pointer;
+  box-shadow: var(--rest-shadow, 0 0 #0000);
 }
 
 .backpack .prize[data-waiting],
@@ -358,7 +359,6 @@
   --rest-shadow: 0 0 0 3px #fff;
   border-color: #141414;
   background: #ffe27a;
-  box-shadow: var(--rest-shadow);
 }
 
 .backpack .heart {

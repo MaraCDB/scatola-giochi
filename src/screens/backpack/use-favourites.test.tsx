@@ -20,7 +20,11 @@ function setup(...filled: ItemId[]) {
       time += after;
       now().tapItem(item);
     });
-  const tapSlot = (index: number) => act(() => now().tapSlot(index));
+  const tapSlot = (index: number, after = 1000) =>
+    act(() => {
+      time += after;
+      now().tapSlot(index);
+    });
   return { now, tapItem, tapSlot, onEmptySlot };
 }
 
@@ -73,7 +77,7 @@ describe('useFavourites', () => {
     await tapItem('die');
 
     expect(now().waiting).toBeNull();
-    expect(now().slots).toEqual([null, ...FULL.slice(1)]);
+    expect(now().slots).toEqual(FULL);
   });
 
   it('never puts the waiting item in two places', async () => {
@@ -126,6 +130,39 @@ describe('useFavourites', () => {
     expect(onEmptySlot).toHaveBeenCalledOnce();
     expect(now().held).toBeNull();
     expect(now().slots).toEqual(['die', null, null, null, null, null]);
+  });
+
+  it('forgets the place in hand when its item changes', async () => {
+    const { now, tapSlot } = setup(...FULL);
+    await tapSlot(0);
+    const elsewhere: Slots = ['rocket', ...FULL.slice(1)];
+    await act(() => now().setSlots(elsewhere));
+
+    expect(now().held).toBeNull();
+
+    await tapSlot(1);
+
+    expect(now().held).toBe(1);
+    expect(now().slots).toEqual(elsewhere);
+  });
+
+  it('counts a double tap on a place once', async () => {
+    const { now, tapItem, tapSlot } = setup(...FULL);
+    await tapItem('rocket');
+    await tapSlot(2);
+    await tapSlot(2, 300);
+
+    expect(now().slots).toEqual(['die', 'cat', 'rocket', 'cow', 'dragon', 'crown']);
+    expect(now().held).toBeNull();
+
+    await tapSlot(4);
+    await tapSlot(4, 300);
+
+    expect(now().held).toBe(4);
+
+    await tapSlot(4, 200);
+
+    expect(now().held).toBeNull();
   });
 
   it('counts a double tap once', async () => {
