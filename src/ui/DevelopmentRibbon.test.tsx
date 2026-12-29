@@ -20,6 +20,12 @@ describe('DevelopmentRibbon', () => {
     expect(sentences.every(({ textContent }) => textContent === SENTENCE)).toBe(true);
   });
 
+  it('keeps the notice and the address when the invitation is left out', () => {
+    ribbon.querySelectorAll('.development-invitation').forEach((invitation) => invitation.remove());
+
+    expect(ribbon.querySelector('p')!.textContent).toBe('Gioco in sviluppo! www.maramelchiori.it');
+  });
+
   it('offers nothing to tap, so that a child stays in the game', () => {
     expect(ribbon.querySelector('a, button, [tabindex]')).toBeNull();
   });

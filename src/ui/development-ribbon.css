@@ -6,6 +6,7 @@
   color: #fff;
   font: 600 14px/22px 'Grandstander', system-ui, sans-serif;
   text-align: center;
+  white-space: nowrap;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -16,6 +17,12 @@
 
 .development-ribbon [aria-hidden] {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 759px) {
+  .development-invitation {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -29,7 +36,6 @@
   .development-ribbon [aria-hidden] {
     display: block;
     padding: 5px 24px;
-    white-space: nowrap;
   }
 
   @media (hover: hover) {
@@ -43,4 +49,14 @@
   to {
     transform: translateX(calc(-100% / var(--copies)));
   }
+}
+
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  .development-ribbon {
+    display: none;
+  }
+}
+
+:root:fullscreen .development-ribbon {
+  display: none;
 }

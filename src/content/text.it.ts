@@ -48,7 +48,9 @@ function gooseInstruction(special: GooseSpecial, roll: number): string {
 
 export const TEXT = {
   appName: 'La scatola dei giochi',
-  developmentNotice: 'Gioco in sviluppo! Se vuoi saperne di più o commissionarmene uno, vai su www.maramelchiori.it',
+  developmentNotice: 'Gioco in sviluppo!',
+  developmentInvitation: 'Se vuoi saperne di più o commissionarmene uno, vai su',
+  developmentSite: 'www.maramelchiori.it',
   nameQuestion: 'Chi gioca?',
   nameLabel: 'Nome del bambino',
   next: 'Avanti',
