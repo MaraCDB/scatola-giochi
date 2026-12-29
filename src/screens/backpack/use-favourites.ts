@@ -7,9 +7,9 @@ const DOUBLE_TAP_MS = 400;
 /**
  * Taps on the items and on the six places, where a double tap counts once. A tap on an item gives or takes its heart;
  * with a full box the item is left `waiting` for the place to change, and a tap on it or on an item with a heart only
- * drops the wait. A tap on a filled place takes it in hand (`held`, as long as it keeps the same item) and the next place
- * swaps with it, while an empty one with nothing in hand calls `onEmptySlot`. `cancel`, also called by Escape, drops
- * what is waiting or held. `onChange` applies a change to the saved places.
+ * drops the wait. A tap on a filled place takes it in hand (`held`, as long as it keeps the same item) and the next
+ * place swaps with it, while an empty one with nothing in hand calls `onEmptySlot`. `cancel`, also called by Escape,
+ * drops what is waiting or held. `onChange` applies a change to the saved places.
  */
 export function useFavourites(
   slots: Slots,
