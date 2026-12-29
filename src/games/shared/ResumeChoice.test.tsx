@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEXT } from '../../content/text.it';
-import type { GameId, GameStates } from '../../data/model';
+import type { BoxStyle, GameId, GameStates } from '../../data/model';
 import { createSequence } from '../../test/random-sequence';
 import { createTapper, makeProfiles, renderWithStore, saveData } from '../../test/render-app';
 import { createGoose } from '../goose/rules';
@@ -18,7 +18,7 @@ const SAVED_GAMES: { [Game in GameId]: GameStates[Game] } = {
   memory: createMemory('small', buildSeats('memory', anna, added), createSequence(2026)),
 };
 
-function renderChoice(game: GameId) {
+function renderChoice(game: GameId, boxStyle: BoxStyle = anna.boxStyle) {
   const onResume = vi.fn();
   const onNew = vi.fn();
   const tap = createTapper();
@@ -26,7 +26,7 @@ function renderChoice(game: GameId) {
   renderWithStore(
     <ResumeChoice
       game={game}
-      boxStyle={anna.boxStyle}
+      boxStyle={boxStyle}
       saved={SAVED_GAMES[game]}
       onResume={onResume}
       onNew={onNew}
@@ -48,6 +48,16 @@ describe.each(['snakes', 'goose', 'memory'] as const)('ResumeChoice at %s', (gam
     const card = screen.getByRole('button', { name: TEXT.resumeGame });
 
     expect([...card.querySelectorAll('.seat-name')].map((name) => name.textContent)).toEqual(['Anna', 'Bruno']);
+  });
+
+  it('lays the title, the card and the new game inside the box of the owner', () => {
+    renderChoice(game, 'print');
+
+    const box = document.querySelector<HTMLElement>('.box')!;
+
+    expect(box.dataset.boxStyle).toBe('print');
+    expect(box.querySelectorAll('.screen-title, .saved-card, .new-game-button')).toHaveLength(3);
+    expect(box.querySelectorAll('.screen-header button')).toHaveLength(2);
   });
 
   it('resumes from anywhere on the card, and starts anew from the button below', async () => {

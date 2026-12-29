@@ -152,6 +152,19 @@ describe('SetupScreen', () => {
     expect(isRestInert()).toEqual([false, false]);
   });
 
+  it('keeps title, choices and play inside the box of the owner, with the chooser over the whole screen', async () => {
+    const [anna] = makeProfiles('Anna');
+    const { tap } = renderFamily([{ ...anna, boxStyle: 'print' }]);
+    const box = document.querySelector<HTMLElement>('.box')!;
+
+    await tap(freeSeats()[0]);
+
+    expect(box.dataset.boxStyle).toBe('print');
+    expect(box.querySelectorAll('.screen-title, .seat-table, .size-choice, .play-button')).toHaveLength(4);
+    expect(box.querySelectorAll('.screen-header button')).toHaveLength(2);
+    expect(box.contains(chooser())).toBe(false);
+  });
+
   it.each([
     { game: 'snakes', pawns: 1 },
     { game: 'memory', pawns: 0 },
