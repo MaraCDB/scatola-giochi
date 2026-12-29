@@ -248,6 +248,15 @@ describe('prepareFolder', () => {
     expect([well.width, well.height]).toEqual([100, 120]);
   });
 
+  it('cuts a sign out of the magenta', async () => {
+    await addOriginal('sign', 'backpack.png');
+
+    await prepareFolder(source, output);
+
+    const sign = await readOutput('sign', 'backpack');
+    expect([sign.width, sign.height, alphaAt(sign, 0, 0), alphaAt(sign, 256, 256)]).toEqual([512, 512, 0, 255]);
+  });
+
   it('chooses the preparation from the kind and the id', async () => {
     await addOriginal('item', 'cat.png');
     await addOriginal('item', 'rainbow.png', '#ffffff');

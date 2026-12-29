@@ -28,17 +28,27 @@ function FilledSlot({ itemId, isLeftoverTap }: { itemId: ItemId; isLeftoverTap()
   );
 }
 
-type ProfilePanelProps = { profile: Profile; isLeftoverTap(): boolean; onExit(): void; onClose(): void };
+type ProfilePanelProps = {
+  profile: Profile;
+  isLeftoverTap(): boolean;
+  onExit(): void;
+  onClose(): void;
+  onOpenBackpack(): void;
+};
 
 /**
- * The child's side of the box: face, name, level, favourite items, which play a short animation, and the way out.
- * A panel over the box, which takes the focus when it appears and is closed with `onClose`. `onExit` is called at
- * every press of the way out.
+ * The child's side of the box: face, name, level, favourite items, which play a short animation, the way to the
+ * backpack, from its button or an empty place, and the way out. A panel over the box, which takes the focus when it
+ * appears and is closed with `onClose`. `onExit` is called at every press of the way out.
  */
-export function ProfilePanel({ profile, isLeftoverTap, onExit, onClose }: ProfilePanelProps) {
+export function ProfilePanel({ profile, isLeftoverTap, onExit, onClose, onOpenBackpack }: ProfilePanelProps) {
   const panel = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => panel.current!.focus(), []);
+
+  function openBackpack() {
+    if (!isLeftoverTap()) onOpenBackpack();
+  }
 
   return (
     <aside ref={panel} class="profile-panel" aria-label={TEXT.myProfile} tabIndex={-1}>
@@ -62,12 +72,21 @@ export function ProfilePanel({ profile, isLeftoverTap, onExit, onClose }: Profil
               itemId ? (
                 <FilledSlot key={itemId} itemId={itemId} isLeftoverTap={isLeftoverTap} />
               ) : (
-                <div key={index} class="slot" role="img" aria-label={TEXT.emptySlot}>
+                <button
+                  key={index}
+                  type="button"
+                  class="slot slot-button"
+                  aria-label={TEXT.emptySlotOpensBackpack}
+                  onClick={openBackpack}
+                >
                   <Icon name="plus" />
-                </div>
+                </button>
               ),
             )}
           </div>
+          <ChildButton class="profile-backpack" label={TEXT.myBackpack} onPress={openBackpack}>
+            <Artwork kind="sign" id="backpack" />
+          </ChildButton>
         </div>
       </div>
       <ChildButton class="profile-exit" label={TEXT.leaveBox} onPress={onExit}>

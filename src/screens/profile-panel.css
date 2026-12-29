@@ -89,18 +89,31 @@
   aspect-ratio: 1;
 }
 
+.profile-collection > .profile-backpack {
+  align-self: stretch;
+  min-height: 88px;
+  padding: 4px 8px;
+  background: #ffe27a;
+}
+
+.profile-backpack > .artwork {
+  width: 76px;
+  height: 76px;
+}
+
 .profile-panel > .profile-exit {
   flex: none;
   padding: 8px 6px;
   font-size: 22px;
 }
 
-[data-box-style='print'] .profile-exit {
+[data-box-style='print'] :is(.profile-exit, .profile-backpack) {
   border-radius: 0;
 }
 
 .slot-button {
   padding: 0;
+  color: inherit;
   font: inherit;
   cursor: pointer;
 }

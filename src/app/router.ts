@@ -1,7 +1,7 @@
 import { GAME_IDS, SHEET_IDS, type GameId, type SheetId } from '../data/model';
 
 export type Screen =
-  | { name: 'picker' | 'new-profile' | 'box' | 'wardrobe' | 'drawer' | 'parents' }
+  | { name: 'picker' | 'new-profile' | 'box' | 'backpack' | 'drawer' | 'parents' }
   | { name: 'setup' | 'play'; game: GameId }
   | { name: 'sheet'; id: SheetId };
 
@@ -17,7 +17,7 @@ export interface Router {
   subscribe(listener: () => void): () => void;
 }
 
-const PLAIN_NAMES = ['picker', 'new-profile', 'box', 'wardrobe', 'drawer', 'parents'] as const;
+const PLAIN_NAMES = ['picker', 'new-profile', 'box', 'backpack', 'drawer', 'parents'] as const;
 const PICKER: Route = { screen: { name: 'picker' }, profileId: null };
 
 function asRecord(value: unknown): Record<string, unknown> {

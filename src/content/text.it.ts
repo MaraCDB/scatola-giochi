@@ -1,5 +1,5 @@
 import type { SoundId } from '../audio/synth';
-import type { AvatarId, BoxStyle, ItemId } from '../data/model';
+import type { AvatarId, BackgroundId, BoxStyle, FrameId, ItemId, PawnFigure, PawnId, PawnMaterial } from '../data/model';
 import type { GooseSpecial } from './goose-boards';
 
 export const ITEM_NAMES: Readonly<Record<ItemId, string>> = {
@@ -29,6 +29,30 @@ export const STYLE_NAMES: Readonly<Record<BoxStyle, string>> = {
   cardboard: 'Scatola di cartone',
   print: 'Gioco stampato',
 };
+
+export const FRAME_NAMES: Readonly<Record<FrameId, string>> = {
+  plain: 'Semplice',
+  rope: 'Corda',
+  dots: 'Pois',
+};
+
+export const BACKGROUND_NAMES: Readonly<Record<BackgroundId, string>> = {
+  plain: 'Semplice',
+  meadow: 'Prato',
+  night: 'Notte',
+};
+
+const PAWN_FIGURE_NAMES: Readonly<Record<PawnFigure, string>> = { ...ITEM_NAMES, ...AVATAR_NAMES };
+
+const PAWN_MATERIAL_NAMES: Readonly<Record<PawnMaterial, string>> = { wood: 'di legno', silver: 'd’argento' };
+
+/**
+ * Name of a pawn: its figure and what it is made of.
+ */
+export function pawnName(pawn: PawnId): string {
+  const [material, figure] = pawn.split('-') as [PawnMaterial, PawnFigure];
+  return `${PAWN_FIGURE_NAMES[figure]} ${PAWN_MATERIAL_NAMES[material]}`;
+}
 
 const GOOSE_EXCLAMATIONS: Readonly<Record<GooseSpecial['kind'], string>> = {
   goose: 'Un’oca!',
@@ -66,6 +90,17 @@ export const TEXT = {
   boxOf: (name: string) => `La scatola di ${name}`,
   addProfile: 'Aggiungi un bambino',
   emptySlot: 'Posto libero',
+  emptySlotOpensBackpack: 'Posto libero, apri lo zaino',
+  myBackpack: 'Il mio zaino',
+  prizeTabs: {
+    box: 'Scatole',
+    item: 'Oggetti',
+    frame: 'Cornici',
+    background: 'Sfondi',
+    avatar: 'Personaggi',
+    pawn: 'Pedine',
+  },
+  lockedPrize: (name: string, level: number) => `${name}, si vince al livello ${level}`,
   muteSound: 'Togli il suono',
   unmuteSound: 'Rimetti il suono',
   turnUpright: 'Gira il telefono in verticale',
@@ -140,7 +175,5 @@ export const PREVIEW_TEXT = {
   selected: 'in uso',
   emptySlot: TEXT.emptySlot,
   styles: STYLE_NAMES,
-  frames: { plain: 'Semplice', rope: 'Corda', dots: 'Pois' },
-  backgrounds: { plain: 'Semplice', meadow: 'Prato', night: 'Notte' },
   items: ITEM_NAMES,
 } as const;

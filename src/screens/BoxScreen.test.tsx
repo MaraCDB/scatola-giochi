@@ -16,7 +16,13 @@ const ORIENTATIONS = [
 
 function renderBox(changes: Partial<typeof profile> = {}, onPlay = vi.fn(), onLeave = vi.fn()) {
   return renderWithStore(
-    <BoxScreen profile={{ ...profile, ...changes }} games={GAME_IDS} onLeave={onLeave} onPlay={onPlay} />,
+    <BoxScreen
+      profile={{ ...profile, ...changes }}
+      games={GAME_IDS}
+      onLeave={onLeave}
+      onPlay={onPlay}
+      onOpenBackpack={vi.fn()}
+    />,
   );
 }
 

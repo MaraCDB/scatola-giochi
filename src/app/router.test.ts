@@ -45,7 +45,7 @@ describe('router', () => {
     const router = create();
     const listener = vi.fn();
     router.go({ name: 'box' }, { profileId: 'one' });
-    router.go({ name: 'wardrobe' });
+    router.go({ name: 'backpack' });
     const unsubscribe = router.subscribe(listener);
 
     const popped = waitForPopState();

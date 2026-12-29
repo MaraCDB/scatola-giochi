@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { PREVIEW_TEXT } from '../content/text.it';
+import { BACKGROUND_NAMES, FRAME_NAMES, PREVIEW_TEXT } from '../content/text.it';
 import {
   BACKGROUND_IDS,
   BOX_STYLES,
@@ -55,11 +55,11 @@ export function StylePreview() {
   return (
     <main class="style-preview">
       <h1>{PREVIEW_TEXT.title}</h1>
-      <Choices legend={PREVIEW_TEXT.frame} ids={FRAME_IDS} names={PREVIEW_TEXT.frames} selected={frame} onSelect={setFrame} />
+      <Choices legend={PREVIEW_TEXT.frame} ids={FRAME_IDS} names={FRAME_NAMES} selected={frame} onSelect={setFrame} />
       <Choices
         legend={PREVIEW_TEXT.background}
         ids={BACKGROUND_IDS}
-        names={PREVIEW_TEXT.backgrounds}
+        names={BACKGROUND_NAMES}
         selected={background}
         onSelect={setBackground}
       />

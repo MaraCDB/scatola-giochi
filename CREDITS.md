@@ -77,6 +77,7 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-2
 | Labirinto | `src/assets/art/figure/maze.webp` |
 | Pozzo | `src/assets/art/figure/well.webp` |
 | Recinto | `src/assets/art/figure/fence.webp` |
+| Zaino | `src/assets/art/sign/backpack.webp` |
 
 Il logo del Lab (`materials/brand/lab-logo.svg`) è ripreso dal sito della stessa autrice.
 

@@ -10,7 +10,7 @@ import {
   type Profile,
   type Seat,
 } from '../data/model';
-import { addProfile, createProfile, lidStyle } from '../data/profiles';
+import { addProfile, createProfile, lidStyle, updateProfile } from '../data/profiles';
 import { useAppData, useStore } from '../data/store-context';
 import { GAMES } from '../games/registry';
 import { ResumeChoice } from '../games/shared/ResumeChoice';
@@ -20,6 +20,7 @@ import { BoxLid } from '../screens/BoxLid';
 import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
 import { StorageWarning } from '../screens/StorageWarning';
+import { BackpackScreen } from '../screens/backpack/BackpackScreen';
 import { finishGame } from '../progress/finish-game';
 import { DevelopmentRibbon } from '../ui/DevelopmentRibbon';
 import { withTrialGames } from './dev-games';
@@ -139,6 +140,16 @@ function Screens() {
   }
 
   function childScreen(profile: Profile) {
+    if (screen.name === 'backpack') {
+      return (
+        <BackpackScreen
+          key={profile.id}
+          profile={profile}
+          onChange={(change) => store.update((data) => updateProfile(data, profile.id, change))}
+          onBack={() => router.back()}
+        />
+      );
+    }
     const game = 'game' in screen ? screen.game : null;
     if (!game) {
       return (
@@ -149,6 +160,7 @@ function Screens() {
           games={import.meta.env.DEV ? withTrialGames(GAME_IDS, window.location.search) : GAME_IDS}
           onLeave={() => router.back()}
           onPlay={(chosen) => router.go({ name: 'setup', game: chosen })}
+          onOpenBackpack={() => router.go({ name: 'backpack' })}
         />
       );
     }

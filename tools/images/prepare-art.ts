@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { AVATAR_IDS, BACKGROUND_IDS, BOARD_IDS, FIGURE_IDS, ITEM_IDS, PAWN_FIGURES, SHEET_IDS } from '../../src/data/model.ts';
+import { AVATAR_IDS, BACKGROUND_IDS, BOARD_IDS, FIGURE_IDS, ITEM_IDS, PAWN_FIGURES, SHEET_IDS, SIGN_IDS } from '../../src/data/model.ts';
 import { alphaBounds, estimateBackground, keyMagenta, removeMagentaSpill, removeMagentaTint } from './keying.ts';
 import { fromRgba, readRgba } from './sharp-io.ts';
 import { isNearWhite, keyWhite } from './white-keying.ts';
@@ -43,6 +43,7 @@ const ART_IDS = {
   sheet: SHEET_IDS,
   board: BOARD_IDS,
   figure: FIGURE_IDS,
+  sign: SIGN_IDS,
 };
 
 type ArtKind = keyof typeof ART_IDS;

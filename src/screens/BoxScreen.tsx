@@ -21,6 +21,7 @@ type BoxScreenProps = {
   isLeaving?: boolean;
   onLeave(): void;
   onPlay(game: GameId): void;
+  onOpenBackpack(): void;
 };
 
 /**
@@ -28,7 +29,7 @@ type BoxScreenProps = {
  * it over the box. That button, the way out and the sound are a row above the box on a portrait screen, otherwise a
  * column beside it. `onLeave` is called at most once. While `isLeaving` it is inert and the panel over the box is gone.
  */
-export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay }: BoxScreenProps) {
+export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay, onOpenBackpack }: BoxScreenProps) {
   const focusTarget = useViewFocus(profile.id);
   const isPortrait = usePortrait();
   const [isOpen, setIsOpen] = useState(false);
@@ -75,7 +76,13 @@ export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay }: BoxScr
         {TEXT.boxOf(profile.name)}
       </h1>
       {isPanelOpen && (
-        <ProfilePanel profile={profile} isLeftoverTap={isLeftoverTap} onExit={leave} onClose={close} />
+        <ProfilePanel
+          profile={profile}
+          isLeftoverTap={isLeftoverTap}
+          onExit={leave}
+          onClose={close}
+          onOpenBackpack={onOpenBackpack}
+        />
       )}
       <div class="box-stage" inert={isPanelOpen}>
         <button

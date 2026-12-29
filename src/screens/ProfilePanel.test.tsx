@@ -10,7 +10,14 @@ const isSettled = () => false;
 
 function renderPanel(props: Partial<Parameters<typeof ProfilePanel>[0]> = {}) {
   return render(
-    <ProfilePanel profile={profile} isLeftoverTap={isSettled} onExit={vi.fn()} onClose={vi.fn()} {...props} />,
+    <ProfilePanel
+      profile={profile}
+      isLeftoverTap={isSettled}
+      onExit={vi.fn()}
+      onClose={vi.fn()}
+      onOpenBackpack={vi.fn()}
+      {...props}
+    />,
   );
 }
 
@@ -27,8 +34,8 @@ describe('ProfilePanel', () => {
     expect(screen.getByRole('heading', { name: TEXT.myFavourites })).toBeDefined();
     expect(slots).toHaveLength(6);
     expect(slots[0].getAttribute('aria-label')).toBe(ITEM_NAMES.die);
-    expect(screen.getAllByRole('img', { name: TEXT.emptySlot })).toHaveLength(5);
-    expect(container.querySelectorAll('button.slot')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: TEXT.emptySlotOpensBackpack })).toHaveLength(5);
+    expect(container.querySelectorAll('button.slot')).toHaveLength(6);
   });
 
   it('plays the animation of a touched item again at every touch', async () => {
@@ -53,6 +60,23 @@ describe('ProfilePanel', () => {
     await fireEvent.click(die);
 
     expect(die.hasAttribute('data-playing')).toBe(false);
+  });
+
+  it('opens the backpack from its button and from an empty slot, but not with a leftover tap', async () => {
+    let isLeftover = true;
+    const onOpenBackpack = vi.fn();
+    renderPanel({ isLeftoverTap: () => isLeftover, onOpenBackpack });
+    const openers = [
+      screen.getByRole('button', { name: TEXT.myBackpack }),
+      screen.getAllByRole('button', { name: TEXT.emptySlotOpensBackpack })[0],
+    ];
+
+    for (const opener of openers) await fireEvent.click(opener);
+    expect(onOpenBackpack).not.toHaveBeenCalled();
+
+    isLeftover = false;
+    for (const opener of openers) await fireEvent.click(opener);
+    expect(onOpenBackpack).toHaveBeenCalledTimes(2);
   });
 
   it('shows the open door on the way out', () => {

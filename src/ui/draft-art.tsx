@@ -103,6 +103,14 @@ export const DRAFT_ART: Partial<Record<string, ComponentChild>> = {
       <circle cx="72" cy="69" r="10" fill={W} />
     </g>
   ),
+  backpack: (
+    <g {...outline}>
+      <path fill="none" d="M37 24q0-14 13-14t13 14" />
+      <rect x="19" y="22" width="62" height="69" rx="22" fill={C} />
+      <rect x="30" y="55" width="40" height="28" rx="9" fill={A} />
+      <path fill="none" d="M30 66h40" />
+    </g>
+  ),
 };
 
 export const PLACEHOLDER_ART: Partial<Record<string, ComponentChild>> = {

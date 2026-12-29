@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
-import { PREVIEW_TEXT } from '../content/text.it';
+import { BACKGROUND_NAMES, FRAME_NAMES } from '../content/text.it';
 import { StylePreview } from './StylePreview';
 
 function boxes(container: Element) {
@@ -21,8 +21,8 @@ describe('StylePreview', () => {
   it('applies the chosen frame and background to every box', async () => {
     const { container } = render(<StylePreview />);
 
-    await fireEvent.click(screen.getByRole('button', { name: PREVIEW_TEXT.frames.dots }));
-    await fireEvent.click(screen.getByRole('button', { name: PREVIEW_TEXT.backgrounds.night }));
+    await fireEvent.click(screen.getByRole('button', { name: FRAME_NAMES.dots }));
+    await fireEvent.click(screen.getByRole('button', { name: BACKGROUND_NAMES.night }));
 
     await vi.waitFor(() => {
       for (const box of boxes(container)) {
