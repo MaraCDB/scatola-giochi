@@ -85,11 +85,12 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
     rewards: party.rewards.filter((reward) => !isSecondBox(reward) || profile.secondStyle === null),
   }));
   const [step, setStep] = useState<'parcels' | 'box' | 'backpack'>('parcels');
+  const shownStep = step === 'box' && profile.secondStyle !== null ? 'backpack' : step;
   const [opened, setOpened] = useState<readonly number[]>([]);
   const hasEnded = useRef(false);
   const hasPlayedFanfare = useRef(false);
-  const isLeftoverTap = useTapSettle(step);
-  const focusTarget = useViewFocus(step);
+  const isLeftoverTap = useTapSettle(shownStep);
+  const focusTarget = useViewFocus(shownStep);
   const playShownSound = useShownSound();
   const backpackRewards = rewards.filter((reward) => reward.kind !== 'size');
   const lastOpened = opened.at(-1);
@@ -108,7 +109,7 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
 
   function goOn() {
     if (isLeftoverTap()) return;
-    if (rewards.some(isSecondBox)) setStep('box');
+    if (profile.secondStyle === null && rewards.some(isSecondBox)) setStep('box');
     else if (backpackRewards.length > 0) setStep('backpack');
     else endOnce(onDone);
   }
@@ -124,7 +125,7 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
     playShownSound('tada');
   }, [lidMotion]);
 
-  useVisibleTimeout(() => endOnce(onDone), step === 'backpack' && !lidMotion ? INTO_BACKPACK_MS : null, step);
+  useVisibleTimeout(() => endOnce(onDone), shownStep === 'backpack' && !lidMotion ? INTO_BACKPACK_MS : null, shownStep);
 
   return (
     <main class="screen game-screen party" data-box-style={profile.boxStyle} inert={lidMotion === 'closing'}>
@@ -147,9 +148,9 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
         </h1>
         <MuteButton isLeftoverTap={isLeftoverTap} />
         <div class="party-body">
-          {step === 'box' ? (
+          {shownStep === 'box' ? (
             <BoxChoice profile={profile} onChoose={chooseBox} />
-          ) : step === 'backpack' ? (
+          ) : shownStep === 'backpack' ? (
             <IntoBackpack profile={profile} rewards={backpackRewards} />
           ) : (
             <>
@@ -159,7 +160,9 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
           )}
         </div>
         <p class="visually-hidden" role="status">
-          {lastOpened === undefined ? '' : rewardName(profile, rewards[lastOpened])}
+          {shownStep === 'backpack'
+            ? TEXT.prizesIntoBackpack
+            : lastOpened !== undefined && rewardName(profile, rewards[lastOpened])}
         </p>
       </BoxFrame>
     </main>

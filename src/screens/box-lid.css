@@ -248,6 +248,12 @@
   --lid-clearance: 48px;
 }
 
+@container stage (orientation: landscape) {
+  .child-view[data-lid-motion]:has(> .party) {
+    --lid-clearance: 48px;
+  }
+}
+
 .child-view[data-lid-motion] > .storage-warning {
   justify-self: center;
 }

@@ -681,6 +681,21 @@ describe('the level party', () => {
     expect(partyLevel()).toBe(3);
   });
 
+  it('keeps the party when home is pressed while the prizes jump into the backpack', async () => {
+    await openBoxWith({ stars: STARS_FOR_LEVEL[2] });
+    await openParcels();
+    expect(document.querySelector('.into')).not.toBeNull();
+
+    await tap(TEXT.backToBox);
+    await advance(INTO_BACKPACK_MS);
+
+    expect(box()).not.toBeNull();
+    expect(storedAnna().celebratedLevel).toBe(1);
+    await leaveBox();
+    await open('Anna');
+    expect(partyLevel()).toBe(2);
+  });
+
   it('waits for the sibling to open the box', async () => {
     renderSaved([{ ...anna, stars: STARS_FOR_LEVEL[2] }, bruno]);
 
@@ -822,6 +837,29 @@ describe('the level party', () => {
 
     expect(partyLevel()).toBe(0);
     expect(gift(3)).not.toBeNull();
+  });
+
+  it('celebrates two levels one after the other from the end of a game', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const savedGames = { snakes: null, goose: null, memory: almostWon.memory };
+    const { store } = renderSaved([{ ...anna, stars: 1, savedGames }]);
+    await open('Anna');
+    await tap(TEXT.memoryName);
+    await tap(TEXT.resumeGame);
+    await act(() => store.update((data) => updateProfile(data, anna.id, (profile) => ({ ...profile, stars: 5 }))));
+    await finishGame('memory');
+
+    await tap(TEXT.openParty(2));
+    expect(partyLevel()).toBe(2);
+    await finishParty();
+    expect(partyLevel()).toBe(3);
+    await finishParty();
+
+    expect(document.querySelector('.party')).toBeNull();
+    expect(screen.getByText(TEXT.anotherGame)).toBeDefined();
+    expect(screen.getByRole('button', { name: TEXT.playAgain })).toBeDefined();
+    expect(screen.getByRole('button', { name: TEXT.backToBox })).toBeDefined();
+    expect(storedAnna().celebratedLevel).toBe(3);
   });
 
   it('goes from the party to the open box with home', async () => {

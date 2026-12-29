@@ -176,6 +176,15 @@ describe('PartyScreen', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
+  it('says that the prizes go into the backpack', async () => {
+    const { tap } = renderParty(partyOf(2));
+    await openAll(tap);
+
+    await tap(TEXT.next);
+
+    expect(status()).toBe(TEXT.prizesIntoBackpack);
+  });
+
   it('keeps the boards out of the backpack', async () => {
     const { tap } = renderParty(partyOf(5));
     await openAll(tap);
@@ -321,6 +330,31 @@ describe('PartyScreen', () => {
 
     expect(boxChoices()).toHaveLength(0);
     expect(intoPrizes()).toHaveLength(2);
+  });
+
+  it('goes straight to the backpack when the second box was chosen in another tab', async () => {
+    const { tap, show, onChange } = renderParty(partyOf(6), levelSix);
+    await openAll(tap);
+
+    show({ ...levelSix, secondStyle: 'tin' });
+    await tap(TEXT.next);
+
+    expect(boxChoices()).toHaveLength(0);
+    expect(intoPrizes()).toHaveLength(3);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('leaves the question when the second box is chosen in another tab', async () => {
+    useFakeClock();
+    const { show, onChange, onDone } = await reachBoxChoice();
+
+    show({ ...levelSix, secondStyle: 'tin' });
+    expect(boxChoices()).toHaveLength(0);
+    expect(intoPrizes()).toHaveLength(3);
+    await advance(INTO_BACKPACK_MS);
+
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('asks again when left before choosing', async () => {
