@@ -1,18 +1,22 @@
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { ITEM_NAMES, TEXT } from '../../content/text.it';
-import type { Profile } from '../../data/model';
+import { TEXT } from '../../content/text.it';
+import type { ItemId, Profile } from '../../data/model';
 import { Artwork } from '../../ui/Artwork';
-import { backgroundAttributes, BoxFrame } from '../../ui/BoxFrame';
+import { BoxFrame } from '../../ui/BoxFrame';
 import { ChildButton } from '../../ui/ChildButton';
 import { Icon } from '../../ui/Icon';
 import { MuteButton } from '../../ui/MuteButton';
 import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
 import { BackgroundSample, FrameSample, PRIZE_TABS, PrizeShelf, ProfilePawn, type PrizeTab } from './PrizeShelf';
+import { SlotGrid } from './SlotGrid';
+import { useFavourites } from './use-favourites';
 import '../screens.css';
 import '../../games/shared/game-screen.css';
 import './backpack.css';
+
+const CHOICE_SELECTOR = '.backpack-slots > .slot, [data-tab="item"] > .prize:not([aria-disabled])';
 
 type BackpackScreenProps = {
   profile: Profile;
@@ -29,6 +33,11 @@ export function BackpackScreen({ profile, onChange, onBack }: BackpackScreenProp
   const isLeftoverTap = useTapSettle(profile.id);
   const [tab, setTab] = useState<PrizeTab>('item');
   const hasLeft = useRef(false);
+  const favourites = useFavourites(
+    profile.slots,
+    (change) => onChange((current) => ({ ...current, slots: change(current.slots) })),
+    () => setTab('item'),
+  );
 
   function back() {
     if (hasLeft.current || isLeftoverTap()) return;
@@ -42,6 +51,18 @@ export function BackpackScreen({ profile, onChange, onBack }: BackpackScreenProp
 
   function choose(change: (profile: Profile) => Profile) {
     if (!isLeftoverTap()) onChange(change);
+  }
+
+  function pressItem(item: ItemId) {
+    if (!isLeftoverTap()) favourites.tapItem(item);
+  }
+
+  function pressSlot(index: number) {
+    if (!isLeftoverTap()) favourites.tapSlot(index);
+  }
+
+  function cancelOnOtherTap(event: MouseEvent) {
+    if (!(event.target as Element).closest(CHOICE_SELECTOR)) favourites.cancel();
   }
 
   const tabPictures: Record<PrizeTab, ComponentChildren> = {
@@ -59,7 +80,11 @@ export function BackpackScreen({ profile, onChange, onBack }: BackpackScreenProp
   };
 
   return (
-    <main class="screen game-screen backpack" data-box-style={profile.boxStyle}>
+    <main
+      class="screen game-screen backpack"
+      data-box-style={profile.boxStyle}
+      onClick={cancelOnOtherTap}
+    >
       <BoxFrame boxStyle={profile.boxStyle} frame={profile.frame} background="plain">
         <ChildButton class="game-home" label={TEXT.back} onPress={back}>
           <Icon name="back" />
@@ -73,13 +98,16 @@ export function BackpackScreen({ profile, onChange, onBack }: BackpackScreenProp
             <span class="backpack-picture">
               <Artwork kind="sign" id="backpack" />
             </span>
-            <div class="backpack-slots" {...backgroundAttributes(profile.background)}>
-              {profile.slots.map((itemId, index) => (
-                <div key={index} class="slot" role="img" aria-label={itemId ? ITEM_NAMES[itemId] : TEXT.emptySlot}>
-                  {itemId ? <Artwork kind="item" id={itemId} /> : <Icon name="plus" />}
-                </div>
-              ))}
-            </div>
+            <SlotGrid
+              slots={profile.slots}
+              background={profile.background}
+              held={favourites.held}
+              isWaiting={favourites.waiting !== null}
+              onPress={pressSlot}
+            />
+            <p class="visually-hidden" role="status">
+              {favourites.waiting && TEXT.slotsFull}
+            </p>
           </div>
           <div class="backpack-tabs">
             {PRIZE_TABS.map((name) => (
@@ -95,7 +123,14 @@ export function BackpackScreen({ profile, onChange, onBack }: BackpackScreenProp
               </button>
             ))}
           </div>
-          <PrizeShelf key={tab} profile={profile} tab={tab} onChange={choose} />
+          <PrizeShelf
+            key={tab}
+            profile={profile}
+            tab={tab}
+            waiting={favourites.waiting}
+            onChange={choose}
+            onPressItem={pressItem}
+          />
         </div>
       </BoxFrame>
     </main>

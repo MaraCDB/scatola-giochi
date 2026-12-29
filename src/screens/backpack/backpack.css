@@ -51,6 +51,45 @@
   aspect-ratio: 1;
 }
 
+:where(.backpack-slots > .slot) {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.backpack-slots > .slot[aria-pressed='true'] {
+  --rest-shadow: 0 0 0 4px #fff;
+  border-color: #141414;
+  background: #ffe27a;
+  color: #141414;
+}
+
+.backpack-slots[data-waiting] > .slot {
+  --rest-shadow: 0 0 0 3px #fff;
+  animation: slot-wobble 0.45s ease-in-out infinite alternate;
+}
+
+.backpack-slots[data-waiting] > .slot:nth-child(even) {
+  animation-delay: -0.22s;
+}
+
+@keyframes slot-wobble {
+  from {
+    transform: rotate(-4deg);
+  }
+
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backpack-slots[data-waiting] > .slot {
+    animation: none;
+  }
+}
+
 .backpack-slots > .slot > .artwork {
   inset: 4px;
   width: calc(100% - 8px);
@@ -285,11 +324,28 @@
   cursor: pointer;
 }
 
-.prize[aria-pressed='true'] {
+.backpack .prize[data-waiting],
+.backpack-prizes:not([data-tab='item']) > .prize[aria-pressed='true'] {
   --rest-shadow: 0 0 0 3px #fff;
   border-color: #141414;
   background: #ffe27a;
   box-shadow: var(--rest-shadow);
+}
+
+.backpack .heart {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 36%;
+  max-width: 36px;
+  aspect-ratio: 1;
+  fill: #fff;
+  stroke: #141414;
+  stroke-width: 2;
+}
+
+.backpack .heart[data-full] {
+  fill: #e2263a;
 }
 
 .backpack .prize[aria-disabled='true'] {
@@ -501,16 +557,40 @@
 
 @container stage (orientation: landscape) and (max-width: 700px) {
   .backpack > .box > .box-inside {
+    grid-template:
+      'body mute' minmax(0, 1fr)
+      / minmax(0, 1fr) 64px;
     column-gap: 6px;
   }
 
+  .backpack > .box .game-home {
+    z-index: 1;
+    grid-area: body;
+    place-self: start;
+  }
+
   .backpack-body {
-    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
     column-gap: 8px;
   }
 
   .backpack-mine {
+    align-self: stretch;
+    gap: 6px;
     padding: 0;
+    container-type: size;
+  }
+
+  .backpack-picture {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    margin-left: 70px;
+  }
+
+  .backpack-slots {
+    width: min(100%, (100cqh - 70px) * 1.5 + 3px);
+    margin-block: auto;
   }
 
   .backpack-tabs {

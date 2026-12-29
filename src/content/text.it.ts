@@ -101,6 +101,7 @@ export const TEXT = {
     pawn: 'Pedine',
   },
   lockedPrize: (name: string, level: number) => `${name}, si vince al livello ${level}`,
+  slotsFull: 'Posti pieni: tocca quello da cambiare',
   muteSound: 'Togli il suono',
   unmuteSound: 'Rimetti il suono',
   turnUpright: 'Gira il telefono in verticale',

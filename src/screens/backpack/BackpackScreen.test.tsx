@@ -39,6 +39,10 @@ const title = () => screen.getByRole('heading', { level: 1, name: TEXT.myBackpac
 const prize = (name: string) => screen.getByRole('button', { name });
 const backpack = () => document.querySelector<HTMLElement>('main.backpack')!;
 const places = () => [...document.querySelectorAll('.backpack-slots > .slot')];
+const shelfItem = (name: string) =>
+  within(document.querySelector<HTMLElement>('.backpack-prizes')!).getByRole('button', { name });
+const status = () => backpack().querySelector('.backpack-mine > [role="status"]')!.textContent;
+const fullSlots = ['die', 'cat', 'yarn', 'cow', 'dragon', 'rocket'] as const;
 
 describe('BackpackScreen', () => {
   afterEach(() => {
@@ -138,7 +142,7 @@ describe('BackpackScreen', () => {
 
     expect(shelf()).toHaveLength(ITEM_IDS.length);
     expect(level(TEXT.lockedPrize(ITEM_NAMES.rainbow, 12))).toBe('12');
-    expect(prize(ITEM_NAMES.die).querySelector('.level-badge')).toBeNull();
+    expect(shelfItem(ITEM_NAMES.die).querySelector('.level-badge')).toBeNull();
 
     await tap(TEXT.prizeTabs.avatar);
     expect(level(TEXT.lockedPrize(AVATAR_NAMES.rabbit, 11))).toBe('11');
@@ -220,11 +224,91 @@ describe('BackpackScreen', () => {
     expect(title()).toBeDefined();
     expect(prize(TEXT.prizeTabs.item).getAttribute('aria-pressed')).toBe('true');
 
+    await fireEvent.click(shelfItem(ITEM_NAMES.cat));
+    await fireEvent.click(places()[0]);
+
+    expect(savedProfile().slots).toEqual(anna.slots);
+    expect(places()[0].getAttribute('aria-pressed')).toBe('false');
+
     await tap(TEXT.prizeTabs.frame);
     vi.mocked(performance.now).mockReturnValue(0);
     await fireEvent.click(prize(FRAME_NAMES.rope));
 
     expect(savedProfile().frame).toBe('plain');
+  });
+
+  it('shows the hearts and saves the places', async () => {
+    const { tap } = await openBackpack({ stars: STARS_FOR_LEVEL[6], slots: fullSlots });
+    const heart = (name: string) => shelfItem(name).querySelector('.heart')!;
+
+    expect(shelfItem(ITEM_NAMES.die).getAttribute('aria-pressed')).toBe('true');
+    expect(heart(ITEM_NAMES.die).hasAttribute('data-full')).toBe(true);
+    expect(heart(ITEM_NAMES.crown).hasAttribute('data-full')).toBe(false);
+    expect(status()).toBe('');
+
+    await tap(shelfItem(ITEM_NAMES.crown));
+
+    expect(status()).toBe(TEXT.slotsFull);
+    expect(shelfItem(ITEM_NAMES.crown).hasAttribute('data-waiting')).toBe(true);
+    expect(backpack().querySelector('.backpack-slots')!.hasAttribute('data-waiting')).toBe(true);
+
+    await tap(places()[1]);
+
+    expect(savedProfile().slots).toEqual(['die', 'crown', 'yarn', 'cow', 'dragon', 'rocket']);
+    expect(places()[1].getAttribute('aria-label')).toBe(ITEM_NAMES.crown);
+    expect(shelfItem(ITEM_NAMES.cat).getAttribute('aria-pressed')).toBe('false');
+    expect(status()).toBe('');
+
+    await tap(shelfItem(ITEM_NAMES.die));
+    await tap(TEXT.prizeTabs.frame);
+    await tap(places()[0]);
+
+    expect(prize(TEXT.prizeTabs.item).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('cancels when touching elsewhere', async () => {
+    const { tap } = await openBackpack({ stars: STARS_FOR_LEVEL[6], slots: fullSlots });
+    const elsewhere = [title(), backpack().querySelector('.backpack-shelf')!, prize(TEXT.prizeTabs.item)];
+
+    for (const target of elsewhere) {
+      await tap(shelfItem(ITEM_NAMES.crown));
+      await tap(target);
+      expect(status()).toBe('');
+
+      await tap(places()[0]);
+      expect(places()[0].getAttribute('aria-pressed')).toBe('true');
+      await tap(target);
+      expect(places()[0].getAttribute('aria-pressed')).toBe('false');
+    }
+
+    expect(savedProfile().slots).toEqual(fullSlots);
+  });
+
+  it('cancels with Escape', async () => {
+    const { tap } = await openBackpack({ stars: STARS_FOR_LEVEL[6], slots: fullSlots });
+    await tap(shelfItem(ITEM_NAMES.crown));
+    await fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(status()).toBe('');
+
+    await tap(places()[0]);
+    await fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(places()[0].getAttribute('aria-pressed')).toBe('false');
+    expect(savedProfile().slots).toEqual(fullSlots);
+  });
+
+  it('does not select a locked item', async () => {
+    const { tap } = await openBackpack({ stars: STARS_FOR_LEVEL[6], slots: fullSlots });
+    const locked = () => shelfItem(TEXT.lockedPrize(ITEM_NAMES.fish, 8));
+    await tap(shelfItem(ITEM_NAMES.crown));
+    await tap(locked());
+
+    expect(status()).toBe('');
+    expect(locked().hasAttribute('aria-pressed')).toBe(false);
+    expect(locked().hasAttribute('data-waiting')).toBe(false);
+    expect(locked().querySelector('.heart')).toBeNull();
+    expect(savedProfile().slots).toEqual(fullSlots);
   });
 
   it('shows no words', async () => {

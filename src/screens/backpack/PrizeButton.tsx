@@ -4,7 +4,8 @@ import '../../ui/level-header.css';
 
 type PrizeButtonProps = {
   label: string;
-  inUse?: boolean;
+  pressed?: boolean;
+  waiting?: boolean;
   level?: number;
   onPress(): void;
   children: ComponentChildren;
@@ -15,7 +16,7 @@ type PrizeButtonProps = {
  * A prize on the shelf of the backpack, shown only as its picture and named `label` for screen readers. With `level`
  * it is still to be won: it shows that level instead of `badge` and ignores presses.
  */
-export function PrizeButton({ label, inUse, level, onPress, children, badge }: PrizeButtonProps) {
+export function PrizeButton({ label, pressed, waiting, level, onPress, children, badge }: PrizeButtonProps) {
   const isLocked = level !== undefined;
 
   return (
@@ -23,7 +24,8 @@ export function PrizeButton({ label, inUse, level, onPress, children, badge }: P
       type="button"
       class="prize"
       aria-label={isLocked ? TEXT.lockedPrize(label, level) : label}
-      aria-pressed={inUse}
+      aria-pressed={pressed}
+      data-waiting={waiting || undefined}
       aria-disabled={isLocked || undefined}
       onClick={() => {
         if (!isLocked) onPress();

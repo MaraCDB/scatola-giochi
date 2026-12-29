@@ -10,6 +10,7 @@ import {
   type BackgroundId,
   type BoxStyle,
   type FrameId,
+  type ItemId,
   type PawnId,
   type Profile,
 } from '../../data/model';
@@ -17,6 +18,7 @@ import { SeatPawn } from '../../games/shared/SeatPawn';
 import { boxStyleLevel, chooseBoxStyle, prizeLevel, unlocked } from '../../progress/unlocks';
 import { Artwork } from '../../ui/Artwork';
 import { backgroundAttributes, BoxFrame } from '../../ui/BoxFrame';
+import { Heart } from './Heart';
 import { PrizeButton } from './PrizeButton';
 
 export const PRIZE_TABS = ['box', 'item', 'frame', 'background', 'avatar', 'pawn'] as const;
@@ -70,12 +72,19 @@ export function ProfilePawn({ profile, pawn }: { profile: Profile; pawn: PawnId 
   return <SeatPawn seat={seat} index={0} picture="pawn" />;
 }
 
-type PrizeShelfProps = { profile: Profile; tab: PrizeTab; onChange(change: (profile: Profile) => Profile): void };
+type PrizeShelfProps = {
+  profile: Profile;
+  tab: PrizeTab;
+  waiting: ItemId | null;
+  onChange(change: (profile: Profile) => Profile): void;
+  onPressItem(item: ItemId): void;
+};
 
 /**
- * Every prize of one kind, won or not: a won one is used at once, the others say at which level they are won.
+ * Every prize of one kind, won or not: a won one is used at once, the others say at which level they are won. A won item gives
+ * or takes its heart, and is marked while `waiting` for a place.
  */
-export function PrizeShelf({ profile, tab, onChange }: PrizeShelfProps) {
+export function PrizeShelf({ profile, tab, waiting, onChange, onPressItem }: PrizeShelfProps) {
   const owned = unlocked(profile);
 
   function choices<Kind extends 'avatar' | 'pawn' | 'frame' | 'background'>(
@@ -91,7 +100,7 @@ export function PrizeShelf({ profile, tab, onChange }: PrizeShelfProps) {
         <PrizeButton
           key={id}
           label={nameOf(id)}
-          inUse={profile[kind] === id}
+          pressed={profile[kind] === id}
           level={level}
           onPress={() => onChange((current) => ({ ...current, [kind]: id }))}
         >
@@ -107,7 +116,7 @@ export function PrizeShelf({ profile, tab, onChange }: PrizeShelfProps) {
         <PrizeButton
           key={boxStyle}
           label={STYLE_NAMES[boxStyle]}
-          inUse={profile.boxStyle === boxStyle}
+          pressed={profile.boxStyle === boxStyle}
           level={boxStyleLevel(profile, boxStyle)}
           onPress={() => onChange((current) => chooseBoxStyle(current, boxStyle))}
         >
@@ -117,8 +126,17 @@ export function PrizeShelf({ profile, tab, onChange }: PrizeShelfProps) {
     item: () =>
       ITEM_IDS.map((id) => {
         const level = owned.items.includes(id) ? undefined : prizeLevel('item', id);
+        const isFavourite = profile.slots.includes(id);
         return (
-          <PrizeButton key={id} label={ITEM_NAMES[id]} level={level} onPress={() => {}}>
+          <PrizeButton
+            key={id}
+            label={ITEM_NAMES[id]}
+            pressed={level === undefined ? isFavourite : undefined}
+            waiting={waiting === id}
+            level={level}
+            badge={<Heart full={isFavourite} />}
+            onPress={() => onPressItem(id)}
+          >
             <Artwork kind="item" id={id} silhouette={level !== undefined} />
           </PrizeButton>
         );
