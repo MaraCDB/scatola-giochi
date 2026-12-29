@@ -28,6 +28,16 @@ export interface Unlocked {
 }
 
 /**
+ * Level that opens a size of a game, or `undefined` for a size open from the start.
+ */
+export function sizeLevel(game: GameId, size: GameSize): number | undefined {
+  const opening = Object.entries(REWARDS).find(([, rewards]) =>
+    rewards.some((reward) => reward.kind === 'size' && reward.game === game && reward.id === size),
+  );
+  return opening && Number(opening[0]);
+}
+
+/**
  * Everything a profile can use: the first prizes and those of every level reached. The second box style counts once
  * chosen, and the third one only after that choice.
  */

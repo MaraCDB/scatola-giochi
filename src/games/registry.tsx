@@ -24,6 +24,7 @@ export type GameScreenProps<Game extends GameId> = {
 export interface GameDefinition<Game extends GameId> {
   title: string;
   seatPicture: SeatPicture;
+  sizeQuestion: string;
   sizeLabels: Readonly<Record<GameSize, string>>;
   create(size: GameSize, seats: Seat[]): GameStates[Game];
   sizePicture(size: GameSize): JSX.Element;
@@ -37,6 +38,7 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
   snakes: {
     title: TEXT.snakesName,
     seatPicture: 'pawn',
+    sizeQuestion: TEXT.boardQuestion,
     sizeLabels: TEXT.boardSizes,
     create: createSnakes,
     sizePicture: (size) => <SnakesBoard size={size} />,
@@ -57,6 +59,7 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
   goose: {
     title: TEXT.gooseName,
     seatPicture: 'pawn',
+    sizeQuestion: TEXT.boardQuestion,
     sizeLabels: TEXT.boardSizes,
     create: createGoose,
     sizePicture: (size) => <GooseBoard size={size} />,
@@ -79,6 +82,7 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
   memory: {
     title: TEXT.memoryName,
     seatPicture: 'avatar',
+    sizeQuestion: TEXT.cardsQuestion,
     sizeLabels: TEXT.memorySizes,
     create: (size, seats) => createMemory(size, seats, Math.random),
     sizePicture: (size) => <MemoryPicture size={size} />,

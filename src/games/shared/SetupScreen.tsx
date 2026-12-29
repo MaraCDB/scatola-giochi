@@ -1,25 +1,17 @@
-import { useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { TEXT } from '../../content/text.it';
-import {
-  GAME_SIZES,
-  MAX_SEATS,
-  type AvatarId,
-  type GameId,
-  type GameSize,
-  type Profile,
-  type Seat,
-} from '../../data/model';
-import { unlocked } from '../../progress/unlocks';
-import { Artwork } from '../../ui/Artwork';
+import { GAME_SIZES, MAX_SEATS, type GameId, type GameSize, type Profile, type Seat } from '../../data/model';
+import { sizeLevel, unlocked } from '../../progress/unlocks';
 import { ChildButton } from '../../ui/ChildButton';
 import { Icon } from '../../ui/Icon';
 import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
 import { GAMES } from '../registry';
 import { GameHeader } from './GameHeader';
-import { findFreePawn } from './pawns';
+import { SeatChooser } from './SeatChooser';
 import { SeatPawn } from './SeatPawn';
-import { buildSeats, findFreeAvatar, HAS_ROBOT, seatName, type GuestLook } from './seats';
+import { buildSeats, HAS_ROBOT, seatName, type AddedPlayer } from './seats';
+import '../../ui/level-header.css';
 import './setup.css';
 
 type SetupScreenProps = {
@@ -30,28 +22,37 @@ type SetupScreenProps = {
   onBack(): void;
 };
 
+const PICTURE_GROWTH: Readonly<Record<GameSize, number>> = { small: 0.76, medium: 0.88, large: 1 };
+
 /**
  * Choice of players and size for a new game. `onStart` is called at most once.
  */
 export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScreenProps) {
-  const focusTarget = useViewFocus('setup');
-  const isLeftoverTap = useTapSettle('setup');
-  const [chosenIds, setChosenIds] = useState<string[]>([]);
-  const [guests, setGuests] = useState<GuestLook[]>([]);
-  const [isBotAsked, setIsBotAsked] = useState(false);
+  const [added, setAdded] = useState<AddedPlayer[]>([]);
+  const [isChoosing, setIsChoosing] = useState(false);
   const [size, setSize] = useState<GameSize>('small');
-  const [robotHopCount, setRobotHopCount] = useState(0);
+  const focusTarget = useViewFocus('setup');
+  const isLeftoverTap = useTapSettle(`${isChoosing}-${added.length}`);
   const hasStarted = useRef(false);
-  const addGuestButton = useRef<HTMLButtonElement>(null);
-  const { title, sizeLabels, sizePicture, seatPicture } = GAMES[game];
+  const isSeatFocusDue = useRef(false);
+  const screenElement = useRef<HTMLElement>(null);
+  const playersQuestionId = useId();
+  const { title, sizeQuestion, sizeLabels, sizePicture, seatPicture } = GAMES[game];
   const openSizes = unlocked(owner).sizes[game];
-
-  const chosen = chosenIds.flatMap((id) => siblings.find((sibling) => sibling.id === id) ?? []);
-  const seats = buildSeats(game, owner, chosen, guests, isBotAsked);
-  const isOwnerAlone = chosen.length + guests.length === 0;
-  const hasBot = seats.some((seat) => seat.kind === 'bot');
-  const isFull = seats.length === MAX_SEATS;
   const profiles = [owner, ...siblings];
+
+  const players = added.flatMap<AddedPlayer>((player) => {
+    if (player.kind !== 'profile') return [player];
+    const profile = siblings.find((sibling) => sibling.id === player.profile.id);
+    return profile ? [{ kind: 'profile', profile }] : [];
+  });
+  const seats = buildSeats(game, owner, players);
+
+  useLayoutEffect(() => {
+    if (!isSeatFocusDue.current) return;
+    isSeatFocusDue.current = false;
+    screenElement.current!.querySelector<HTMLElement>('.seat-free, .play-button')!.focus();
+  });
 
   function tap(action: () => void) {
     return () => {
@@ -59,33 +60,25 @@ export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScr
     };
   }
 
-  function forgetRobotOfLonelyOwner() {
-    if (isOwnerAlone) setIsBotAsked(false);
+  function closeChooser() {
+    isSeatFocusDue.current = true;
+    setIsChoosing(false);
   }
 
-  function toggleSibling(id: string) {
-    if (chosenIds.includes(id)) {
-      setChosenIds(chosenIds.filter((chosenId) => chosenId !== id));
-      return;
-    }
-    forgetRobotOfLonelyOwner();
-    setChosenIds([...chosenIds, id]);
+  function addPlayer(player: AddedPlayer) {
+    const seated: AddedPlayer[] = HAS_ROBOT[game] && players.length === 0 ? [{ kind: 'bot' }] : players;
+    setAdded([...seated, player]);
+    closeChooser();
   }
 
-  function addGuest() {
-    forgetRobotOfLonelyOwner();
-    const taken = seats.filter((seat) => seat.kind !== 'bot');
-    setGuests([...guests, { avatar: findFreeAvatar(taken), pawn: findFreePawn(taken) }]);
-  }
-
-  function removeGuest(removed: AvatarId) {
-    setGuests(seats.filter((seat) => seat.kind === 'guest' && seat.avatar !== removed));
-    addGuestButton.current?.focus();
-  }
-
-  function toggleRobot() {
-    if (isOwnerAlone) setRobotHopCount(robotHopCount + 1);
-    else setIsBotAsked(!isBotAsked);
+  function removeSeat(index: number) {
+    isSeatFocusDue.current = true;
+    setAdded(
+      players.flatMap<AddedPlayer>((player, place) => {
+        if (place === index - 1) return [];
+        return [player.kind === 'guest' ? { kind: 'guest', look: seats[place + 1] } : player];
+      }),
+    );
   }
 
   function start() {
@@ -95,102 +88,116 @@ export function SetupScreen({ game, owner, siblings, onStart, onBack }: SetupScr
   }
 
   return (
-    <main class="screen setup-screen" data-box-style={owner.boxStyle}>
-      <GameHeader title={title} focusTarget={focusTarget} isLeftoverTap={isLeftoverTap} onBack={onBack} />
-      <div class="setup-body">
-        <div class="setup-players">
-          <ul class="seat-table" aria-label={TEXT.seatTable}>
+    <main ref={screenElement} class="screen setup-screen" data-box-style={owner.boxStyle}>
+      <GameHeader
+        title={title}
+        focusTarget={focusTarget}
+        isLeftoverTap={isLeftoverTap}
+        isInert={isChoosing}
+        onBack={onBack}
+      />
+      <div class="setup-body" inert={isChoosing}>
+        <section class="setup-panel">
+          <h2 id={playersQuestionId} class="panel-question">
+            {TEXT.playersQuestion}
+          </h2>
+          <ul class="seat-table" aria-labelledby={playersQuestionId}>
             {Array.from({ length: MAX_SEATS }, (_, index) => {
               const seat = seats[index];
-              if (!seat) return <li key={index} class="seat-place" aria-hidden="true" />;
-              const name = seatName(seats, index, profiles);
-              return (
-                <li key={index} class="seat-place" data-taken>
-                  {seat.kind === 'guest' ? (
+              if (!seat) {
+                return (
+                  <li key={index}>
                     <button
                       type="button"
-                      class="seat-remove"
-                      aria-label={`${TEXT.removeSeat} ${name}`}
-                      onClick={tap(() => removeGuest(seat.avatar))}
+                      class="seat seat-free"
+                      aria-label={TEXT.addPlayer}
+                      onClick={tap(() => setIsChoosing(true))}
                     >
-                      <SeatPawn seat={seat} index={index} picture={seatPicture} />
-                      <span class="seat-remove-badge">
+                      <Icon name="plus" />
+                    </button>
+                  </li>
+                );
+              }
+              const name = seatName(seats, index, profiles);
+              const pawn = <SeatPawn seat={seat} index={index} picture={seatPicture} />;
+              const isLoneRobot = seat.kind === 'bot' && seats.length === 2;
+              return (
+                <li key={index}>
+                  {index === 0 || isLoneRobot ? (
+                    <span class="seat">{pawn}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      class="seat"
+                      aria-label={`${TEXT.removeSeat} ${name}`}
+                      onClick={tap(() => removeSeat(index))}
+                    >
+                      {pawn}
+                      <span class="seat-out">
                         <Icon name="close" />
                       </span>
                     </button>
-                  ) : (
-                    <span role="img" aria-label={name}>
-                      <SeatPawn seat={seat} index={index} picture={seatPicture} />
-                    </span>
                   )}
+                  <span class="seat-name">{name}</span>
                 </li>
               );
             })}
           </ul>
-          <div class="add-list">
-            {siblings.map((sibling) => {
-              const isChosen = chosenIds.includes(sibling.id);
-              return (
-                <ChildButton
-                  key={sibling.id}
-                  label={sibling.name}
-                  pressed={isChosen}
-                  disabled={!isChosen && isFull}
-                  onPress={tap(() => toggleSibling(sibling.id))}
-                >
-                  <span class="avatar">
-                    <Artwork kind="avatar" id={sibling.avatar} />
-                  </span>
-                  <span class="add-name">{sibling.name}</span>
-                </ChildButton>
-              );
-            })}
-            <ChildButton
-              label={TEXT.addGuest}
-              unavailable={isFull}
-              buttonRef={addGuestButton}
-              onPress={tap(addGuest)}
-            >
-              <Icon name="guest" />
-              <span class="add-name">{TEXT.guest}</span>
-            </ChildButton>
-            {HAS_ROBOT[game] && (
-              <ChildButton label={TEXT.robot} pressed={hasBot} disabled={!hasBot && isFull} onPress={tap(toggleRobot)}>
-                <span key={robotHopCount} class="robot-face" data-hopping={robotHopCount > 0 ? true : undefined}>
-                  <Icon name="robot" />
-                </span>
-                <span class="add-name">{TEXT.robot}</span>
-              </ChildButton>
-            )}
-          </div>
-        </div>
-        <div class="setup-game">
-          <div class="board-choice">
+        </section>
+        <section class="setup-panel">
+          <h2 class="panel-question">{sizeQuestion}</h2>
+          <div class="size-choice">
             {GAME_SIZES.map((option) => {
               const isLocked = !openSizes.includes(option);
               return (
-                <ChildButton
-                  key={option}
-                  label={isLocked ? TEXT.lockedSize(sizeLabels[option]) : sizeLabels[option]}
-                  pressed={option === size}
-                  unavailable={isLocked}
-                  onPress={tap(() => setSize(option))}
-                >
-                  {sizePicture(option)}
-                  {isLocked && (
-                    <span class="size-lock">
-                      <Icon name="lock" />
-                    </span>
-                  )}
-                </ChildButton>
+                <div key={option} class="size-option" style={{ '--growth': PICTURE_GROWTH[option] }}>
+                  <ChildButton
+                    label={isLocked ? TEXT.lockedSize(sizeLabels[option]) : sizeLabels[option]}
+                    pressed={option === size}
+                    unavailable={isLocked}
+                    onPress={tap(() => setSize(option))}
+                  >
+                    {sizePicture(option)}
+                    {isLocked && (
+                      <span class="size-lock">
+                        <Icon name="lock" />
+                      </span>
+                    )}
+                  </ChildButton>
+                  <span class="size-name">
+                    {isLocked ? (
+                      <>
+                        {TEXT.level}
+                        <span class="level-badge">{sizeLevel(game, option)}</span>
+                      </>
+                    ) : (
+                      sizeLabels[option]
+                    )}
+                  </span>
+                </div>
               );
             })}
           </div>
-          <ChildButton class="start-button" label={TEXT.startGame} onPress={tap(start)}>
+        </section>
+        <button type="button" class="play-button" onClick={tap(start)}>
+          <span class="play-circle">
             <Icon name="play" />
-          </ChildButton>
-        </div>
+          </span>
+          <span class="play-word">{TEXT.startGame}</span>
+        </button>
       </div>
+      {isChoosing && (
+        <SeatChooser
+          game={game}
+          siblings={siblings.filter((sibling) =>
+            seats.every((seat) => seat.kind !== 'profile' || seat.profileId !== sibling.id),
+          )}
+          seats={seats}
+          isLeftoverTap={isLeftoverTap}
+          onChoose={addPlayer}
+          onClose={closeChooser}
+        />
+      )}
     </main>
   );
 }

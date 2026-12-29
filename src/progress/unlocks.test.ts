@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { GAME_SIZES } from '../data/model';
 import { makeProfiles } from '../test/render-app';
-import { unlocked } from './unlocks';
+import { sizeLevel, unlocked } from './unlocks';
 
 const [anna] = makeProfiles('Anna');
 const LEVEL_TOTALS = [0, 2, 6, 12, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170];
@@ -63,5 +64,14 @@ describe('unlocked', () => {
     expect(unlocked(atLevel(11)).boxStyles).toEqual(['cardboard']);
     expect(unlocked({ ...atLevel(10), secondStyle: 'print' }).boxStyles).toEqual(['cardboard', 'print']);
     expect(unlocked({ ...atLevel(11), secondStyle: 'print' }).boxStyles).toEqual(['cardboard', 'print', 'tin']);
+  });
+});
+
+describe('sizeLevel', () => {
+  it.each([
+    { game: 'goose' as const, levels: [undefined, 5, 10] },
+    { game: 'memory' as const, levels: [undefined, 3, 8] },
+  ])('tells the level that opens each size of $game', ({ game, levels }) => {
+    expect(GAME_SIZES.map((size) => sizeLevel(game, size))).toEqual(levels);
   });
 });

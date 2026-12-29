@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import { App } from '../app/App';
 import { SoundContext } from '../audio/sound-context';
 import type { SoundPlayer } from '../audio/sound-player';
+import { TEXT } from '../content/text.it';
 import { emptyAppData, type AppData } from '../data/model';
 import { createProfile } from '../data/profiles';
 import { DATA_KEY } from '../data/storage';
@@ -19,15 +20,23 @@ export function saveData(changes: Partial<AppData>) {
 }
 
 /**
- * Takes over the clock and returns a tap on a button by name, made after its screen has settled.
+ * Takes over the clock and returns a tap on a button, by name or element, made after its screen has settled.
  */
 export function createTapper() {
   let time = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => time);
-  return async (name: string) => {
+  return async (target: string | Element) => {
     time += 1000;
-    await fireEvent.click(screen.getByRole('button', { name }));
+    await fireEvent.click(typeof target === 'string' ? screen.getByRole('button', { name: target }) : target);
   };
+}
+
+/**
+ * Seats a sibling, a guest or the robot from the setup screen, through the first free seat.
+ */
+export async function seatPlayer(tap: ReturnType<typeof createTapper>, name: string) {
+  await tap(screen.getAllByRole('button', { name: TEXT.addPlayer })[0]);
+  await tap(name);
 }
 
 export function makeFullStorage() {

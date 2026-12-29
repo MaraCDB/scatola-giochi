@@ -1,8 +1,8 @@
-import { fireEvent, screen } from '@testing-library/preact';
+import { fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEXT } from '../../content/text.it';
 import type { GameId, Profile, Seat } from '../../data/model';
-import { createTapper, makeProfiles, renderWithStore } from '../../test/render-app';
+import { createTapper, makeProfiles, renderWithStore, seatPlayer } from '../../test/render-app';
 import { SetupScreen } from './SetupScreen';
 
 function renderSetup(...siblingNames: string[]) {
@@ -22,16 +22,19 @@ function renderFamily([owner, ...siblings]: Profile[], game: GameId = 'snakes') 
   return { tap, onStart, onBack };
 }
 
-const seatedNames = () =>
-  [...screen.getByRole('list', { name: TEXT.seatTable }).querySelectorAll('[aria-label]')].map((seat) =>
-    seat.getAttribute('aria-label'),
-  );
-const seatedAnimals = () =>
-  [...screen.getByRole('list', { name: TEXT.seatTable }).querySelectorAll('.seat-pawn > .artwork')].map(
-    (animal) => animal.outerHTML,
-  );
-const guestRemover = (number: number) => `${TEXT.removeSeat} ${TEXT.guest} ${number}`;
+const table = () => screen.getByRole('list', { name: TEXT.playersQuestion });
+const seatedNames = () => [...table().querySelectorAll('.seat-name')].map((name) => name.textContent);
+const seatedAnimals = () => [...table().querySelectorAll('.seat-pawn > .artwork')].map((animal) => animal.outerHTML);
+const removerName = (name: string) => `${TEXT.removeSeat} ${name}`;
+const guestRemover = (number: number) => removerName(`${TEXT.guest} ${number}`);
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+const freeSeats = () => screen.queryAllByRole<HTMLButtonElement>('button', { name: TEXT.addPlayer });
+const chooser = () => screen.queryByRole('dialog', { name: TEXT.seatQuestion });
+const offered = () =>
+  within(chooser()!)
+    .getAllByRole('button')
+    .map((choice) => choice.getAttribute('aria-label'))
+    .filter((name) => name !== TEXT.close);
 
 describe('SetupScreen', () => {
   afterEach(() => {
@@ -39,11 +42,11 @@ describe('SetupScreen', () => {
     localStorage.clear();
   });
 
-  it('seats the owner with the robot, with the small board chosen', () => {
+  it('seats the owner with the robot and two free seats, with the small board chosen', () => {
     renderGrownUp();
 
     expect(seatedNames()).toEqual(['Anna', TEXT.robot]);
-    expect(button(TEXT.robot).getAttribute('aria-pressed')).toBe('true');
+    expect(freeSeats()).toHaveLength(2);
     expect(button(TEXT.boardSizes.small).getAttribute('aria-pressed')).toBe('true');
     expect(button(TEXT.boardSizes.large).getAttribute('aria-pressed')).toBe('false');
   });
@@ -60,50 +63,128 @@ describe('SetupScreen', () => {
     expect(Number(boardRatio.getPropertyValue('--board-ratio'))).toBeCloseTo(882 / 1152);
   });
 
-  it('keeps the robot, and makes it hop, on a tap while the owner is alone', async () => {
-    const { tap } = renderSetup();
+  it('never lets the owner or a lone robot be removed', () => {
+    renderSetup();
 
-    await tap(TEXT.robot);
-
-    expect(seatedNames()).toEqual(['Anna', TEXT.robot]);
-    expect(button(TEXT.robot).querySelector('[data-hopping]')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: removerName('Anna') })).toBeNull();
+    expect(screen.queryByRole('button', { name: removerName(TEXT.robot) })).toBeNull();
   });
 
-  it('sends the robot away when somebody joins and brings it back with a tap', async () => {
+  it('keeps the robot when a sibling joins, and leaves it out once removed', async () => {
+    const { tap } = renderSetup('Bruno', 'Carla');
+
+    await seatPlayer(tap, 'Bruno');
+    expect(seatedNames()).toEqual(['Anna', TEXT.robot, 'Bruno']);
+
+    await tap(removerName(TEXT.robot));
+    await seatPlayer(tap, 'Carla');
+
+    expect(seatedNames()).toEqual(['Anna', 'Bruno', 'Carla']);
+  });
+
+  it('brings a removed robot back when the owner is alone again, or with a tap', async () => {
     const { tap } = renderSetup('Bruno');
+    await seatPlayer(tap, 'Bruno');
+    await tap(removerName(TEXT.robot));
 
-    await tap('Bruno');
-    expect(seatedNames()).toEqual(['Anna', 'Bruno']);
-
-    await tap(TEXT.robot);
+    await seatPlayer(tap, TEXT.robot);
     expect(seatedNames()).toEqual(['Anna', 'Bruno', TEXT.robot]);
 
-    await tap(TEXT.robot);
-    expect(seatedNames()).toEqual(['Anna', 'Bruno']);
-  });
-
-  it('forgets a robot brought back once the owner is alone again', async () => {
-    const { tap } = renderSetup('Bruno');
-    await tap('Bruno');
-    await tap(TEXT.robot);
-
-    await tap('Bruno');
+    await tap(removerName(TEXT.robot));
+    await tap(removerName('Bruno'));
     expect(seatedNames()).toEqual(['Anna', TEXT.robot]);
-    await tap('Bruno');
-
-    expect(seatedNames()).toEqual(['Anna', 'Bruno']);
   });
 
-  it('adds guests and removes one from its seat', async () => {
+  it('offers only who is not seated', async () => {
+    const { tap } = renderSetup('Bruno', 'Carla');
+    await tap(freeSeats()[0]);
+    expect(offered()).toEqual(['Bruno', 'Carla', TEXT.guest]);
+    await tap('Bruno');
+
+    await tap(removerName(TEXT.robot));
+    await tap(freeSeats()[0]);
+
+    expect(offered()).toEqual(['Carla', TEXT.guest, TEXT.robot]);
+  });
+
+  it('never offers a robot at memory', async () => {
+    const { tap } = renderFamily(makeProfiles('Anna'), 'memory');
+
+    await tap(freeSeats()[0]);
+
+    expect(offered()).toEqual([TEXT.guest]);
+  });
+
+  it.each([
+    { way: 'the close button', shut: () => fireEvent.click(button(TEXT.close)) },
+    { way: 'a tap on the shade', shut: () => fireEvent.click(chooser()!.parentElement!) },
+    { way: 'Escape', shut: () => fireEvent.keyDown(chooser()!, { key: 'Escape' }) },
+    {
+      way: 'Escape after the focus is lost',
+      shut: () => {
+        chooser()!.blur();
+        expect(document.activeElement).toBe(document.body);
+        return fireEvent.keyDown(document.body, { key: 'Escape' });
+      },
+    },
+  ])('shuts the chooser with $way without changes', async ({ shut }) => {
+    const { tap } = renderSetup('Bruno');
+    await tap(freeSeats()[0]);
+    vi.spyOn(performance, 'now').mockImplementation(() => 1_000_000);
+
+    await shut();
+
+    expect(chooser()).toBeNull();
+    expect(seatedNames()).toEqual(['Anna', TEXT.robot]);
+    expect(document.activeElement).toBe(freeSeats()[0]);
+  });
+
+  it('takes the focus into the chooser, and keeps the rest of the screen out of reach', async () => {
+    const { tap } = renderSetup();
+    const isRestInert = () =>
+      [...document.querySelectorAll('.screen-header, .setup-body')].map((part) => part.hasAttribute('inert'));
+
+    await tap(freeSeats()[0]);
+
+    expect(document.activeElement).toBe(chooser());
+    expect(isRestInert()).toEqual([true, true]);
+    await tap(TEXT.close);
+    expect(isRestInert()).toEqual([false, false]);
+  });
+
+  it.each([
+    { game: 'snakes', pawns: 1 },
+    { game: 'memory', pawns: 0 },
+  ] as const)('shows $pawns pawn on a sibling choice at $game', async ({ game, pawns }) => {
+    const { tap } = renderFamily(makeProfiles('Anna', 'Bruno'), game);
+
+    await tap(freeSeats()[0]);
+
+    expect(button('Bruno').querySelectorAll('.chooser-pawn')).toHaveLength(pawns);
+  });
+
+  it('ignores the second tap of a double tap on a free seat and on a choice', async () => {
+    const { tap } = renderSetup('Bruno');
+
+    await tap(freeSeats()[0]);
+    await fireEvent.click(button('Bruno'));
+    expect(chooser()).not.toBeNull();
+
+    await tap('Bruno');
+    await fireEvent.click(freeSeats()[0]);
+    expect(chooser()).toBeNull();
+  });
+
+  it('moves the focus to the first free seat after a choice or removal, or to play when all are taken', async () => {
     const { tap } = renderSetup();
 
-    await tap(TEXT.addGuest);
-    await tap(TEXT.addGuest);
-    const removers = [1, 2].map((number) => `${TEXT.removeSeat} ${TEXT.guest} ${number}`);
-    expect(seatedNames()).toEqual(['Anna', ...removers]);
+    await seatPlayer(tap, TEXT.guest);
+    expect(document.activeElement).toBe(freeSeats()[0]);
+    await seatPlayer(tap, TEXT.guest);
+    expect(document.activeElement).toBe(button(TEXT.startGame));
 
-    await tap(`${TEXT.removeSeat} ${TEXT.guest} 1`);
-    expect(seatedNames()).toEqual(['Anna', `${TEXT.removeSeat} ${TEXT.guest}`]);
+    await tap(guestRemover(1));
+    expect(document.activeElement).toBe(freeSeats()[0]);
   });
 
   it.each([
@@ -111,89 +192,69 @@ describe('SetupScreen', () => {
     { tapped: 2, staying: 1 },
   ])('removes the animal of guest $tapped and keeps the other one', async ({ tapped, staying }) => {
     const { tap, onStart } = renderSetup();
-    await tap(TEXT.addGuest);
-    await tap(TEXT.addGuest);
+    await seatPlayer(tap, TEXT.guest);
+    await seatPlayer(tap, TEXT.guest);
     const animals = seatedAnimals();
-    expect(new Set(animals).size).toBe(3);
+    expect(new Set(animals).size).toBe(4);
 
     await tap(guestRemover(tapped));
 
-    expect(seatedAnimals()).toEqual([animals[0], animals[staying]]);
+    expect(seatedAnimals()).toEqual([animals[0], animals[1], animals[1 + staying]]);
     await tap(TEXT.startGame);
     const stayingSeat = [
-      { avatar: 'cow', pawn: 'wood-cow' },
       { avatar: 'dragon', pawn: 'wood-car' },
+      { avatar: 'rabbit', pawn: 'wood-hen' },
     ][staying - 1];
-    expect(onStart.mock.calls[0][0]).toMatchObject([{ avatar: 'cat', pawn: 'wood-cat' }, stayingSeat]);
+    expect(onStart.mock.calls[0][0]).toMatchObject([{ avatar: 'cat' }, { kind: 'bot' }, stayingSeat]);
   });
 
   it('moves only the guest whose animal a sibling brings, and keeps the new animal after a removal', async () => {
     const [owner, bruno] = makeProfiles('Anna', 'Bruno');
     const { tap, onStart } = renderFamily([owner, { ...bruno, avatar: 'cow', pawn: 'wood-cow' }]);
-    await tap(TEXT.addGuest);
-    await tap(TEXT.addGuest);
-    const [, , secondGuest] = seatedAnimals();
+    await seatPlayer(tap, TEXT.guest);
+    await tap(removerName(TEXT.robot));
+    await seatPlayer(tap, TEXT.guest);
+    const [, keptAnimal, movedAnimal] = seatedAnimals();
 
-    await tap('Bruno');
-    const afterJoin = seatedAnimals();
-    expect(new Set(afterJoin).size).toBe(4);
-    expect(afterJoin[3]).toBe(secondGuest);
+    await seatPlayer(tap, 'Bruno');
+    expect(new Set(seatedAnimals()).size).toBe(4);
+    expect(seatedAnimals()[1]).toBe(keptAnimal);
+    expect(seatedAnimals()[2]).not.toBe(movedAnimal);
 
-    await tap(guestRemover(2));
+    await tap(guestRemover(1));
     await tap(TEXT.startGame);
 
-    expect(onStart.mock.calls[0][0].map((seat: Seat) => seat.avatar)).toEqual(['cat', 'cow', 'rabbit']);
-    expect(onStart.mock.calls[0][0].map((seat: Seat) => seat.pawn)).toEqual(['wood-cat', 'wood-cow', 'wood-hen']);
+    const seats: Seat[] = onStart.mock.calls[0][0];
+    expect(seats.map((seat) => seat.avatar)).toEqual(['cat', 'rabbit', 'cow']);
+    expect(seats.map((seat) => seat.pawn)).toEqual(['wood-cat', 'wood-hen', 'wood-cow']);
   });
 
-  it('disables only what would add a fifth player', async () => {
-    const { tap } = renderSetup('Bruno', 'Carla', 'Dario', 'Elena', 'Fabio');
+  it('has no free seat left with four players', async () => {
+    const { tap } = renderSetup('Bruno', 'Carla');
 
-    await tap('Carla');
-    await tap('Bruno');
-    await tap(TEXT.addGuest);
+    await seatPlayer(tap, 'Carla');
+    await seatPlayer(tap, 'Bruno');
 
-    expect(seatedNames()).toEqual(['Anna', 'Carla', 'Bruno', `${TEXT.removeSeat} ${TEXT.guest}`]);
-    expect(['Dario', TEXT.robot].map((name) => button(name).disabled)).toEqual([true, true]);
-    expect(button(TEXT.addGuest).getAttribute('aria-disabled')).toBe('true');
-    expect(button('Carla').disabled).toBe(false);
+    expect(seatedNames()).toEqual(['Anna', TEXT.robot, 'Carla', 'Bruno']);
+    expect(freeSeats()).toEqual([]);
   });
 
-  it('keeps the focus on the guest button when it takes the fourth seat, and ignores further taps', async () => {
-    const { tap } = renderSetup();
-    button(TEXT.addGuest).focus();
-
-    for (let taps = 0; taps < 4; taps++) await tap(TEXT.addGuest);
-
-    expect(seatedNames()).toHaveLength(4);
-    expect(button(TEXT.addGuest).disabled).toBe(false);
-    expect(button(TEXT.addGuest).getAttribute('aria-disabled')).toBe('true');
-    expect(document.activeElement).toBe(button(TEXT.addGuest));
-  });
-
-  it('moves the focus to the guest button when the last guest leaves the table', async () => {
-    const { tap } = renderSetup();
-    await tap(TEXT.addGuest);
-    const remover = `${TEXT.removeSeat} ${TEXT.guest}`;
-    button(remover).focus();
-
-    await tap(remover);
-
-    expect(seatedNames()).toEqual(['Anna', TEXT.robot]);
-    expect(document.activeElement).toBe(button(TEXT.addGuest));
-  });
-
-  it('locks the sizes the owner has not reached', async () => {
+  it('locks the sizes the owner has not reached, and shows the level that opens each', async () => {
     const [owner, bruno] = makeProfiles('Anna', 'Bruno');
-    const { tap, onStart } = renderFamily([owner, { ...bruno, stars: 100 }]);
+    const { tap, onStart } = renderFamily([owner, { ...bruno, stars: 100 }], 'goose');
     const locked = [TEXT.boardSizes.medium, TEXT.boardSizes.large].map(TEXT.lockedSize);
-    await tap('Bruno');
+    await seatPlayer(tap, 'Bruno');
 
     for (const name of locked) await tap(name);
 
     expect(locked.map((name) => button(name).getAttribute('aria-disabled'))).toEqual(['true', 'true']);
     expect(locked.map((name) => button(name).disabled)).toEqual([false, false]);
     expect(locked.map((name) => button(name).querySelector('.size-lock'))).not.toContain(null);
+    expect([...document.querySelectorAll('.size-name')].map((name) => name.textContent)).toEqual([
+      TEXT.boardSizes.small,
+      `${TEXT.level}5`,
+      `${TEXT.level}10`,
+    ]);
     expect(button(TEXT.boardSizes.small).getAttribute('aria-pressed')).toBe('true');
     await tap(TEXT.startGame);
     expect(onStart.mock.calls[0][1]).toBe('small');
@@ -202,13 +263,14 @@ describe('SetupScreen', () => {
   it('starts with the seats and the chosen board', async () => {
     const [anna, bruno] = makeProfiles('Anna', 'Bruno');
     const { tap, onStart } = renderFamily([{ ...anna, stars: 20 }, bruno]);
-    await tap('Bruno');
+    await seatPlayer(tap, 'Bruno');
     await tap(TEXT.boardSizes.medium);
 
     await tap(TEXT.startGame);
 
     const profileSeat = expect.objectContaining({ kind: 'profile' });
-    expect(onStart).toHaveBeenCalledWith([profileSeat, profileSeat], 'medium');
+    const botSeat = expect.objectContaining({ kind: 'bot' });
+    expect(onStart).toHaveBeenCalledWith([profileSeat, botSeat, profileSeat], 'medium');
   });
 
   it('starts once when start is pressed twice', async () => {
@@ -232,9 +294,11 @@ describe('SetupScreen', () => {
   it('ignores the taps left over from the previous screen', async () => {
     const { onStart, onBack } = renderGrownUp();
 
-    for (const name of [TEXT.addGuest, TEXT.boardSizes.large, TEXT.startGame, TEXT.back]) await fireEvent.click(button(name));
+    for (const target of [freeSeats()[0], button(TEXT.boardSizes.large), button(TEXT.startGame), button(TEXT.back)]) {
+      await fireEvent.click(target);
+    }
 
-    expect(seatedNames()).toEqual(['Anna', TEXT.robot]);
+    expect(chooser()).toBeNull();
     expect(button(TEXT.boardSizes.small).getAttribute('aria-pressed')).toBe('true');
     expect(onStart).not.toHaveBeenCalled();
     expect(onBack).not.toHaveBeenCalled();

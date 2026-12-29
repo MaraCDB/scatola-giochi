@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SoundContext } from '../../audio/sound-context';
 import { ITEM_NAMES, TEXT } from '../../content/text.it';
-import { MEMORY_CARD_COUNTS, type MemoryState, type Seat } from '../../data/model';
+import { type MemoryState, type Seat } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
 import { createStore } from '../../data/store';
 import { StoreContext } from '../../data/store-context';
@@ -13,7 +13,6 @@ import { PORTRAIT_QUERY } from '../../ui/media';
 import { PauseContext } from '../../ui/pause';
 import { saveGame } from '../shared/saved-games';
 import { MemoryScreen } from './MemoryScreen';
-import { createMemory } from './rules';
 
 const TICK_MS = 50;
 const [anna] = makeProfiles('Anna');
@@ -365,7 +364,6 @@ describe('Memory in the app', () => {
 
   it('starts a game of one player from the setup, without a robot', async () => {
     await openBox();
-    expect(screen.queryByRole('button', { name: TEXT.robot })).toBeNull();
 
     await tap(TEXT.startGame);
 
@@ -382,12 +380,5 @@ describe('Memory in the app', () => {
     expect(picture.querySelectorAll('.card-back')).toHaveLength(4);
     await tap(TEXT.resumeGame);
     expect(openCards()).toEqual([0, 1, 2]);
-  });
-
-  it('shows the small size on the new game picture, even with a larger game saved', async () => {
-    await openBox(createMemory('large', [owner], createSequence(2026)));
-    const picture = screen.getByRole('button', { name: TEXT.newGame });
-
-    expect(picture.querySelectorAll('.picture-card')).toHaveLength(MEMORY_CARD_COUNTS.small);
   });
 });

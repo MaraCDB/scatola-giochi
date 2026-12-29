@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
 import { ChildButton } from './ChildButton';
 
-function renderButton(disabled = false) {
+function renderButton() {
   const onPress = vi.fn();
   render(
-    <ChildButton label="Indietro" onPress={onPress} disabled={disabled}>
+    <ChildButton label="Indietro" onPress={onPress}>
       x
     </ChildButton>,
   );
@@ -20,13 +20,5 @@ describe('ChildButton', () => {
 
     expect(button.getAttribute('type')).toBe('button');
     expect(onPress).toHaveBeenCalledOnce();
-  });
-
-  it('does nothing when disabled', () => {
-    const { onPress, button } = renderButton(true);
-
-    button.click();
-
-    expect(onPress).not.toHaveBeenCalled();
   });
 });

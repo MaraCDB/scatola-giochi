@@ -219,7 +219,7 @@ describe('the way into a game', () => {
     await tap(TEXT.snakesName);
     const save = vi.spyOn(Storage.prototype, 'setItem');
     const replace = vi.spyOn(window.history, 'replaceState');
-    await tap(TEXT.addGuest);
+    await tap(TEXT.boardSizes.small);
     const start = screen.getByRole('button', { name: TEXT.startGame });
     save.mockClear();
 

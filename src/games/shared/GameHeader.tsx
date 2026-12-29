@@ -10,13 +10,14 @@ type GameHeaderProps = {
   title: string;
   focusTarget: RefCallback<HTMLElement>;
   isLeftoverTap(): boolean;
+  isInert?: boolean;
   onBack(): void;
 };
 
 /**
  * Header of the screens that lead to a game: back, title and mute. `onBack` is called at most once.
  */
-export function GameHeader({ title, focusTarget, isLeftoverTap, onBack }: GameHeaderProps) {
+export function GameHeader({ title, focusTarget, isLeftoverTap, isInert, onBack }: GameHeaderProps) {
   const hasLeft = useRef(false);
 
   function back() {
@@ -26,7 +27,7 @@ export function GameHeader({ title, focusTarget, isLeftoverTap, onBack }: GameHe
   }
 
   return (
-    <header class="screen-header">
+    <header class="screen-header" inert={isInert}>
       <ChildButton label={TEXT.back} onPress={back}>
         <Icon name="back" />
       </ChildButton>

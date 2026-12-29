@@ -159,11 +159,10 @@ button {
   outline: none;
 }
 
-.child-button:active:not(:disabled, [aria-disabled='true']) {
+.child-button:active:not([aria-disabled='true']) {
   transform: scale(0.94);
 }
 
-.child-button:disabled,
 .child-button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
@@ -218,7 +217,7 @@ button {
     transition: none;
   }
 
-  .child-button:active:not(:disabled, [aria-disabled='true']) {
+  .child-button:active:not([aria-disabled='true']) {
     transform: none;
   }
 }

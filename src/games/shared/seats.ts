@@ -13,37 +13,47 @@ export function findFreeAvatar(taken: readonly Pick<Seat, 'avatar'>[]): AvatarId
   return AVATAR_IDS.find((avatar) => taken.every((seat) => seat.avatar !== avatar)) ?? AVATAR_IDS[0];
 }
 
+export type AddedPlayer = { kind: 'bot' } | { kind: 'profile'; profile: Profile } | { kind: 'guest'; look: GuestLook };
+
 /**
- * Seats of a new game: the owner, then the chosen siblings in order, the guests and the robot, cut at four.
- * `guests` holds the animal and the pawn of each guest: a guest keeps each of them unless an owner or sibling has it,
- * and then takes one that no other guest keeps. A game with a robot adds it on request, and always to a player who is
- * alone.
+ * Seat of a child with a profile, who plays with the animal and the pawn of that profile.
  */
-export function buildSeats(
-  game: GameId,
-  owner: Profile,
-  siblings: Profile[],
-  guests: readonly GuestLook[],
-  withBot: boolean,
-): Seat[] {
-  const seats: Seat[] = [owner, ...siblings]
-    .slice(0, MAX_SEATS)
-    .map((profile) => ({ kind: 'profile', profileId: profile.id, avatar: profile.avatar, pawn: profile.pawn }));
-  const isAlone = seats.length + guests.length === 1;
-  const seatedGuests = guests.slice(0, MAX_SEATS - seats.length);
-  const keptAvatars = seatedGuests.filter(({ avatar }) => seats.every((seat) => seat.avatar !== avatar));
-  const keptPawns = seatedGuests.filter(({ pawn }) => seats.every((seat) => seat.pawn !== pawn));
-  for (const wanted of seatedGuests) {
-    seats.push({
+export const profileSeat = ({ id, avatar, pawn }: Profile): Seat => ({ kind: 'profile', profileId: id, avatar, pawn });
+
+/**
+ * Seats of a new game: the owner, then the added players in the order they were added, cut at four. A guest keeps the
+ * animal and the pawn of its `look` unless an owner or sibling has them, and then takes one that no other guest keeps.
+ * The robot takes an animal and a pawn that nobody else has. A game with a robot always adds it to a player who is
+ * alone, and a game without one never seats it.
+ */
+export function buildSeats(game: GameId, owner: Profile, added: readonly AddedPlayer[]): Seat[] {
+  const players = added.filter((player) => player.kind !== 'bot' || HAS_ROBOT[game]).slice(0, MAX_SEATS - 1);
+  if (HAS_ROBOT[game] && players.length === 0) players.push({ kind: 'bot' });
+
+  const taken = [owner, ...players.flatMap((player) => (player.kind === 'profile' ? [player.profile] : []))].map(
+    profileSeat,
+  );
+  const looks = players.flatMap((player) => (player.kind === 'guest' ? [player.look] : []));
+  const keptAvatars = looks.filter(({ avatar }) => taken.every((seat) => seat.avatar !== avatar));
+  const keptPawns = looks.filter(({ pawn }) => taken.every((seat) => seat.pawn !== pawn));
+  const guestSeats = looks.map((wanted) => {
+    const seat: Seat = {
       kind: 'guest',
-      avatar: keptAvatars.includes(wanted) ? wanted.avatar : findFreeAvatar([...seats, ...keptAvatars]),
-      pawn: keptPawns.includes(wanted) ? wanted.pawn : findFreePawn([...seats, ...keptPawns]),
-    });
-  }
-  if (HAS_ROBOT[game] && (withBot || isAlone) && seats.length < MAX_SEATS) {
-    seats.push({ kind: 'bot', avatar: findFreeAvatar(seats), pawn: findFreePawn(seats) });
-  }
-  return seats;
+      avatar: keptAvatars.includes(wanted) ? wanted.avatar : findFreeAvatar([...taken, ...keptAvatars]),
+      pawn: keptPawns.includes(wanted) ? wanted.pawn : findFreePawn([...taken, ...keptPawns]),
+    };
+    taken.push(seat);
+    return seat;
+  });
+
+  return [
+    profileSeat(owner),
+    ...players.map((player): Seat => {
+      if (player.kind === 'profile') return profileSeat(player.profile);
+      if (player.kind === 'guest') return guestSeats.shift()!;
+      return { kind: 'bot', avatar: findFreeAvatar(taken), pawn: findFreePawn(taken) };
+    }),
+  ];
 }
 
 /**

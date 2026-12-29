@@ -4,13 +4,13 @@ import { TEXT } from '../../content/text.it';
 import { emptyAppData, type MemoryState, type Profile } from '../../data/model';
 import { createStore } from '../../data/store';
 import { DATA_KEY } from '../../data/storage';
-import { createTapper, makeProfiles, renderApp, saveData } from '../../test/render-app';
+import { createTapper, makeProfiles, renderApp, saveData, seatPlayer } from '../../test/render-app';
 import { createSnakes } from '../snakes/rules';
 import { saveGame, saveRematch, saveTurn } from './saved-games';
 import { buildSeats } from './seats';
 
 const [anna, bruno] = makeProfiles('Anna', 'Bruno');
-const oldGame = createSnakes('large', buildSeats('snakes', anna, [], [], false));
+const oldGame = createSnakes('large', buildSeats('snakes', anna, []));
 const annaWithGame: Profile = { ...anna, savedGames: { snakes: oldGame, goose: null, memory: null } };
 const data = { ...emptyAppData(), profiles: [anna, bruno] };
 
@@ -30,7 +30,7 @@ describe('saveGame', () => {
   it('keeps one saved game per game and owner', () => {
     const memory: MemoryState = {
       size: 'small',
-      seats: buildSeats('memory', anna, [], [], false),
+      seats: buildSeats('memory', anna, []),
       cards: ['cat', 'cat', 'cow', 'cow', 'fish', 'fish'],
       matchedBy: [null, null, null, null, null, null],
       faceUp: [],
@@ -154,11 +154,15 @@ describe('a saved game in the app', () => {
     const tap = await openGameOf(annaWithGame);
 
     await tap(TEXT.newGame);
-    await tap(TEXT.addGuest);
+    await seatPlayer(tap, TEXT.guest);
     expect(readSavedSnakes(0)).toEqual(oldGame);
 
     await tap(TEXT.startGame);
-    expect(readSavedSnakes(0)).toMatchObject({ size: 'small', positions: [1, 1], seats: [{}, { kind: 'guest' }] });
+    expect(readSavedSnakes(0)).toMatchObject({
+      size: 'small',
+      positions: [1, 1, 1],
+      seats: [{}, { kind: 'bot' }, { kind: 'guest' }],
+    });
   });
 
   it('keeps the old game after Back from the setup of a new one', async () => {
