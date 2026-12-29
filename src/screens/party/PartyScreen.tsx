@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { LidMotion } from '../../app/use-lid-motion';
 import { rewardKey, type Reward } from '../../content/rewards';
 import { TEXT } from '../../content/text.it';
-import type { Profile } from '../../data/model';
+import type { BoxStyle, Profile } from '../../data/model';
 import { useShownSound } from '../../games/shared/game-hooks';
 import type { Party } from '../../progress/celebration';
+import { chooseBoxStyle } from '../../progress/unlocks';
 import { Artwork } from '../../ui/Artwork';
 import { BoxFrame } from '../../ui/BoxFrame';
 import { ChildButton } from '../../ui/ChildButton';
@@ -13,7 +14,9 @@ import { MuteButton } from '../../ui/MuteButton';
 import { useVisibleTimeout } from '../../ui/use-timeout';
 import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
+import { BoxChoice } from './BoxChoice';
 import { Parcels } from './Parcels';
+import { PartyNext } from './PartyNext';
 import { RewardPicture, rewardName } from './RewardPicture';
 import '../screens.css';
 import '../../games/shared/game-screen.css';
@@ -46,8 +49,7 @@ function Confetti() {
   );
 }
 
-const isChoiceAlreadyMade = (reward: Reward, profile: Profile) =>
-  reward.kind === 'boxStyle' && reward.id === 'second' && profile.secondStyle !== null;
+const isSecondBox = (reward: Reward) => reward.kind === 'boxStyle' && reward.id === 'second';
 
 function IntoBackpack({ profile, rewards }: { profile: Profile; rewards: readonly Reward[] }) {
   return (
@@ -56,7 +58,7 @@ function IntoBackpack({ profile, rewards }: { profile: Profile; rewards: readonl
       <Artwork kind="sign" id="backpack" />
       {rewards.map((reward, index) => (
         <span key={rewardKey(reward)} class="into-prize" style={{ '--turn': index - (rewards.length - 1) / 2 }}>
-          <RewardPicture profile={profile} reward={reward} />
+          <RewardPicture profile={profile} reward={reward} chosenStyle={profile.secondStyle} />
         </span>
       ))}
     </div>
@@ -73,16 +75,16 @@ type PartyScreenProps = {
 };
 
 /**
- * Party for one level: a parcel to open for each prize, then the prizes jump into the backpack. Level and prizes are
- * those of the moment it appears. `onDone` tells that it was seen to the end and `onLeave` that it was left half way:
- * only one of the two is called, and only once.
+ * Party for one level: a parcel to open for each prize, the choice of the second box if it is one of them, then the
+ * prizes jump into the backpack. Level and prizes are those of the moment it appears. `onDone` tells that it was seen
+ * to the end and `onLeave` that it was left half way: only one of the two is called, and only once.
  */
-export function PartyScreen({ profile, party, lidMotion = null, onDone, onLeave }: PartyScreenProps) {
+export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone, onLeave }: PartyScreenProps) {
   const [{ level, rewards }] = useState(() => ({
     level: party.level,
-    rewards: party.rewards.filter((reward) => !isChoiceAlreadyMade(reward, profile)),
+    rewards: party.rewards.filter((reward) => !isSecondBox(reward) || profile.secondStyle === null),
   }));
-  const [step, setStep] = useState<'parcels' | 'backpack'>('parcels');
+  const [step, setStep] = useState<'parcels' | 'box' | 'backpack'>('parcels');
   const [opened, setOpened] = useState<readonly number[]>([]);
   const hasEnded = useRef(false);
   const hasPlayedFanfare = useRef(false);
@@ -106,8 +108,14 @@ export function PartyScreen({ profile, party, lidMotion = null, onDone, onLeave 
 
   function goOn() {
     if (isLeftoverTap()) return;
-    if (backpackRewards.length > 0) setStep('backpack');
+    if (rewards.some(isSecondBox)) setStep('box');
+    else if (backpackRewards.length > 0) setStep('backpack');
     else endOnce(onDone);
+  }
+
+  function chooseBox(style: BoxStyle) {
+    onChange((current) => chooseBoxStyle(current, style));
+    setStep('backpack');
   }
 
   useLayoutEffect(() => {
@@ -139,20 +147,14 @@ export function PartyScreen({ profile, party, lidMotion = null, onDone, onLeave 
         </h1>
         <MuteButton isLeftoverTap={isLeftoverTap} />
         <div class="party-body">
-          {step === 'backpack' ? (
+          {step === 'box' ? (
+            <BoxChoice profile={profile} onChoose={chooseBox} />
+          ) : step === 'backpack' ? (
             <IntoBackpack profile={profile} rewards={backpackRewards} />
           ) : (
             <>
               {rewards.length > 0 && <Parcels profile={profile} rewards={rewards} opened={opened} onOpen={open} />}
-              <div class="party-next">
-                {opened.length === rewards.length && (
-                  <button type="button" class="play-button" aria-label={TEXT.next} onClick={goOn}>
-                    <span class="play-circle">
-                      <Icon name="play" />
-                    </span>
-                  </button>
-                )}
-              </div>
+              <PartyNext onPress={opened.length === rewards.length ? goOn : undefined} />
             </>
           )}
         </div>

@@ -4,7 +4,7 @@ import type { LidMotion } from '../../app/use-lid-motion';
 import { SoundContext } from '../../audio/sound-context';
 import { REWARDS } from '../../content/rewards';
 import { ITEM_NAMES, pawnName, STYLE_NAMES, TEXT } from '../../content/text.it';
-import type { Profile } from '../../data/model';
+import type { BoxStyle, Profile } from '../../data/model';
 import { StoreContext } from '../../data/store-context';
 import type { Party } from '../../progress/celebration';
 import { createTapper, makeProfiles, renderWithStore } from '../../test/render-app';
@@ -20,6 +20,7 @@ const partyOf = (level: number): Party => ({
 function renderParty(party: Party, changes: Partial<Profile> = {}, lidMotion: LidMotion = null) {
   const tap = createTapper();
   const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
+  const onChange = vi.fn<(change: (profile: Profile) => Profile) => void>();
   const onDone = vi.fn();
   const onLeave = vi.fn();
   const element = (profile: Profile, motion: LidMotion) => (
@@ -28,7 +29,7 @@ function renderParty(party: Party, changes: Partial<Profile> = {}, lidMotion: Li
         profile={profile}
         party={party}
         lidMotion={motion}
-        onChange={vi.fn()}
+        onChange={onChange}
         onDone={onDone}
         onLeave={onLeave}
       />
@@ -42,7 +43,7 @@ function renderParty(party: Party, changes: Partial<Profile> = {}, lidMotion: Li
       </StoreContext.Provider>,
     );
   const played = (id: string) => sound.play.mock.calls.filter(([played]) => played === id).length;
-  return { ...view, tap, show, played, onDone, onLeave };
+  return { ...view, tap, show, played, onChange, onDone, onLeave };
 }
 
 const parcels = () => [...document.querySelectorAll('.parcel')];
@@ -52,6 +53,19 @@ const playButton = () => screen.queryByRole('button', { name: TEXT.next });
 const status = () => screen.getByRole('status').textContent;
 const intoPrizes = () => document.querySelectorAll('.into-prize');
 const boxLooks = () => [...document.querySelectorAll<HTMLElement>('.parcel .toy-box')].map((box) => box.dataset.look);
+
+const boxChoices = () => [...document.querySelectorAll('.choose-box')];
+const boxChoiceNames = () => boxChoices().map((choice) => choice.getAttribute('aria-label'));
+const pressedBoxes = () => boxChoices().map((choice) => choice.getAttribute('aria-pressed'));
+const boxCard = (style: BoxStyle) => screen.getByRole('button', { name: STYLE_NAMES[style] });
+const levelSix = { stars: 30 };
+
+async function reachBoxChoice(changes: Partial<Profile> = levelSix) {
+  const view = renderParty(partyOf(6), changes);
+  await openAll(view.tap);
+  await view.tap(TEXT.next);
+  return view;
+}
 
 async function openAll(tap: ReturnType<typeof createTapper>) {
   for (const parcel of parcels()) await tap(parcel);
@@ -233,6 +247,93 @@ describe('PartyScreen', () => {
 
     expect(onLeave).toHaveBeenCalledTimes(1);
     expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('asks for the second box after the parcels', async () => {
+    const { onDone } = await reachBoxChoice();
+
+    expect(screen.getByRole('group', { name: TEXT.chooseStyle })).toBeTruthy();
+    expect(parcels()).toHaveLength(0);
+    expect(intoPrizes()).toHaveLength(0);
+    expect(playButton()).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toBe(document.activeElement);
+    await fireEvent.click(boxCard('tin'));
+    expect(pressedBoxes()).toEqual(['false', 'false']);
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('offers only the two missing boxes', async () => {
+    const fromCardboard = await reachBoxChoice();
+    expect(boxChoiceNames()).toEqual([STYLE_NAMES.tin, STYLE_NAMES.print]);
+    fromCardboard.unmount();
+
+    await reachBoxChoice({ ...levelSix, startStyle: 'tin', boxStyle: 'tin' });
+    expect(boxChoiceNames()).toEqual([STYLE_NAMES.cardboard, STYLE_NAMES.print]);
+  });
+
+  it('marks the touched box and shows level 11 on the other', async () => {
+    const atSix = await reachBoxChoice();
+
+    await atSix.tap(boxCard('tin'));
+    expect(pressedBoxes()).toEqual(['true', 'false']);
+    expect(boxChoiceNames()).toEqual([STYLE_NAMES.tin, TEXT.lockedPrize(STYLE_NAMES.print, 11)]);
+    expect(boxChoices().map((choice) => choice.textContent)).toEqual(['', '11']);
+    expect(playButton()).toBeTruthy();
+    expect(visibleText()).not.toMatch(/\p{L}/u);
+
+    await atSix.tap(boxCard('tin'));
+    await atSix.tap(boxChoices()[1]);
+    expect(pressedBoxes()).toEqual(['false', 'true']);
+    expect(boxChoices().map((choice) => choice.textContent)).toEqual(['11', '']);
+    atSix.unmount();
+
+    const atEleven = await reachBoxChoice({ stars: 80 });
+    await atEleven.tap(boxCard('tin'));
+    expect(boxChoiceNames()).toEqual([STYLE_NAMES.tin, STYLE_NAMES.print]);
+    expect(boxChoices().map((choice) => choice.textContent)).toEqual(['', '']);
+  });
+
+  it('changes the box only on confirmation', async () => {
+    useFakeClock();
+    const { tap, show, played, onChange, onDone, container } = await reachBoxChoice();
+    await tap(boxCard('print'));
+    await tap(boxChoices()[0]);
+    expect(onChange).not.toHaveBeenCalled();
+
+    await tap(TEXT.next);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const changed = onChange.mock.calls[0][0]({ ...anna, ...levelSix });
+    expect(changed).toMatchObject({ boxStyle: 'tin', secondStyle: 'tin' });
+    show(changed);
+
+    expect(container.querySelector('main')!.dataset.boxStyle).toBe('tin');
+    expect(intoPrizes()).toHaveLength(3);
+    expect([...document.querySelectorAll<HTMLElement>('.into .toy-box')].map((box) => box.dataset.look)).toEqual([
+      'tin',
+    ]);
+    expect(played('tada')).toBe(1);
+    await advance(INTO_BACKPACK_MS);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ask when the second box is already chosen', async () => {
+    await reachBoxChoice({ ...levelSix, secondStyle: 'tin' });
+
+    expect(boxChoices()).toHaveLength(0);
+    expect(intoPrizes()).toHaveLength(2);
+  });
+
+  it('asks again when left before choosing', async () => {
+    const left = await reachBoxChoice();
+    await left.tap(boxCard('tin'));
+    await left.tap(TEXT.backToBox);
+    expect(left.onLeave).toHaveBeenCalledTimes(1);
+    expect(left.onDone).not.toHaveBeenCalled();
+    expect(left.onChange).not.toHaveBeenCalled();
+    left.unmount();
+
+    await reachBoxChoice();
+    expect(pressedBoxes()).toEqual(['false', 'false']);
   });
 
   it('shows no words', async () => {

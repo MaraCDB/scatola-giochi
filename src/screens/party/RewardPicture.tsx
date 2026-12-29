@@ -42,9 +42,18 @@ export function rewardName(profile: Profile, reward: Reward): string {
 }
 
 /**
- * Picture of a prize, filling its place. Decorative.
+ * Picture of a prize, filling its place. The prize of the second box shows `chosenStyle` once given, instead of the
+ * boxes it offers. Decorative.
  */
-export function RewardPicture({ profile, reward }: { profile: Profile; reward: Reward }) {
+export function RewardPicture({
+  profile,
+  reward,
+  chosenStyle = null,
+}: {
+  profile: Profile;
+  reward: Reward;
+  chosenStyle?: BoxStyle | null;
+}) {
   switch (reward.kind) {
     case 'item':
     case 'sheet':
@@ -63,13 +72,15 @@ export function RewardPicture({ profile, reward }: { profile: Profile; reward: R
       return <BackgroundSample background={reward.id} />;
     case 'size':
       return <span class="party-board">{GAMES[reward.game].sizePicture(reward.id)}</span>;
-    case 'boxStyle':
+    case 'boxStyle': {
+      const styles = reward.id === 'second' && chosenStyle ? [chosenStyle] : offeredStyles(profile, reward.id);
       return (
         <span class="party-boxes">
-          {offeredStyles(profile, reward.id).map((style) => (
+          {styles.map((style) => (
             <ToyBox key={style} boxStyle={style} />
           ))}
         </span>
       );
+    }
   }
 }

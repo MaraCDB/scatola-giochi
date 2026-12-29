@@ -185,10 +185,6 @@
   border-radius: 6px;
 }
 
-.party-board .goose-sign {
-  display: none;
-}
-
 .party-board .memory-picture {
   --side: calc(var(--prize) * 0.72);
   filter: drop-shadow(0 2px 2px #0004);
@@ -243,6 +239,42 @@
 .party .background-sample > .slot {
   min-height: 0;
   aspect-ratio: 4 / 3;
+}
+
+.choose {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: min(22px, 4cqh);
+}
+
+.choose-box {
+  --rest-shadow: 0 0 #0000;
+  position: relative;
+  padding: 14px 18px;
+  border: 4px solid var(--line);
+  border-radius: max(var(--slot-radius), 6px);
+  background: var(--slot);
+  box-shadow: var(--rest-shadow);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.choose-box[aria-pressed='true'] {
+  --rest-shadow: 0 0 0 4px #fff;
+  border-color: #141414;
+  background: #ffe27a;
+}
+
+.choose-box > .toy-box {
+  width: min(210px, 56cqw, 30cqh);
+}
+
+.choose-box > .level-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
 }
 
 .into {
@@ -311,6 +343,15 @@
   .party-next {
     --next-size: 92px;
     min-width: var(--next-size);
+  }
+
+  .choose {
+    flex-direction: row;
+    gap: 22px;
+  }
+
+  .choose-box > .toy-box {
+    width: min(210px, 46cqh, (100cqw - 240px) / 2);
   }
 
   .parcels {
