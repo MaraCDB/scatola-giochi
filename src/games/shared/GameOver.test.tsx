@@ -35,7 +35,7 @@ describe('end of a game', () => {
     expect(names).toEqual(['Anna', 'Luca']);
     expect(crowned).toEqual([true, false]);
     expect(marks).toEqual([]);
-    expect(document.querySelector('.final-scene')).toBeNull();
+    expect(document.querySelector('.final-scene > .artwork')!.getAttribute('src')).toContain('farm-end');
     expect(screen.getByText(TEXT.anotherGame)).toBeDefined();
   });
 

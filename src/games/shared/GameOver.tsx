@@ -1,5 +1,5 @@
 import { TEXT } from '../../content/text.it';
-import type { BoardId, Seat } from '../../data/model';
+import type { Seat } from '../../data/model';
 import { useAppData } from '../../data/store-context';
 import { Artwork } from '../../ui/Artwork';
 import { ChildButton } from '../../ui/ChildButton';
@@ -17,16 +17,15 @@ type GameOverProps = {
   picture: SeatPicture;
   winners: number[];
   stars: number;
-  scene?: BoardId;
   onReplay(): void;
   onLeave(): void;
 };
 
 /**
  * End of a game: the congratulations, every player at the same height with a crown on the winners, the stars won, the
- * same for everyone, and the pictures to play again or go home. The `scene` fills the box behind the sheet.
+ * same for everyone, and the pictures to play again or go home. The farm fills the box behind the sheet.
  */
-export function GameOver({ seats, picture, winners, stars, scene, onReplay, onLeave }: GameOverProps) {
+export function GameOver({ seats, picture, winners, stars, onReplay, onLeave }: GameOverProps) {
   const { profiles } = useAppData();
   const result = gameResult(seats, winners, profiles);
   const names = seats.map((_, index) => seatName(seats, index, profiles));
@@ -35,11 +34,9 @@ export function GameOver({ seats, picture, winners, stars, scene, onReplay, onLe
 
   return (
     <>
-      {scene && (
-        <div class="final-scene">
-          <Artwork kind="board" id={scene} />
-        </div>
-      )}
+      <div class="final-scene">
+        <Artwork kind="board" id="farm-end" />
+      </div>
       <div class="game-over">
         <div
           class="final-sheet"
