@@ -216,6 +216,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
           seats={game.seats}
           winners={game.winner === null ? [] : [game.winner]}
           stars={GAME_STARS.snakes[game.size]}
+          scene="farm-end"
           onReplay={replay}
           onLeave={leave}
         />

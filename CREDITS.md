@@ -24,7 +24,7 @@ La configurazione di Vite, TypeScript ed ESLint, il file `publish.json` e il cal
 
 ## Immagini
 
-Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-25 e il 2026-12-28, poi ritagliate con `tools/images/prepare-art.ts`.
+Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-25 e il 2026-12-29, poi ritagliate con `tools/images/prepare-art.ts`.
 
 | Immagine | File |
 | --- | --- |
@@ -65,6 +65,7 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-2
 | Tabellone fattoria da 40 caselle | `src/assets/art/board/farm-small.webp` |
 | Tabellone fattoria da 60 caselle, due scale spostate nel codice, oggetti di Mara aggiunti nel codice | `src/assets/art/board/farm-medium.webp` |
 | Tabellone fattoria da 80 caselle, oggetti di Mara aggiunti nel codice | `src/assets/art/board/farm-large.webp` |
+| Fattoria in festa, sfondo di fine partita di Scale e Serpenti | `src/assets/art/board/farm-end.webp` |
 | Fattoria del gioco dell’oca (sfondo) | `src/assets/art/board/goose-farm.webp` |
 | Ochetta (casella dell’oca) | `src/assets/art/figure/goose.webp` |
 | Mamma oca | `src/assets/art/figure/mother-goose.webp` |

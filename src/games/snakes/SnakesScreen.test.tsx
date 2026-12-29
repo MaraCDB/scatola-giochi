@@ -323,6 +323,7 @@ describe('SnakesScreen', () => {
 
   it('crowns the winner and clears the saved game', async () => {
     const { played } = renderGame({ ...againstGuest, positions: [39, 1] }, 1);
+    expect(document.querySelector('.final-scene')).toBeNull();
 
     await tap(TEXT.rollDie);
     expect(saved()).toBeNull();
@@ -330,6 +331,7 @@ describe('SnakesScreen', () => {
 
     const crowned = [...document.querySelectorAll('.final-row > li')].map((seat) => seat.hasAttribute('data-winner'));
     expect(crowned).toEqual([true, false]);
+    expect(document.querySelector('.final-scene > .artwork')!.getAttribute('src')).toContain('farm-end');
     expect(announcement()).toContain(`${TEXT.congratulations(['Anna'])} ${TEXT.starsWon(2)}`);
     expect(screen.getByRole('img', { name: TEXT.starsWon(2) }).querySelectorAll('.icon')).toHaveLength(2);
     expect(JSON.parse(localStorage.getItem(DATA_KEY)!).profiles[0].stars).toBe(2);

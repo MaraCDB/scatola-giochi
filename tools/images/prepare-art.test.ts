@@ -6,13 +6,14 @@ import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_DRAWING } from '../../src/content/farm-boards.ts';
 import { GOOSE_DRAWING } from '../../src/content/goose-boards.ts';
-import { FIGURE_IDS } from '../../src/data/model.ts';
+import { BOARD_IDS, FIGURE_IDS } from '../../src/data/model.ts';
 import { alphaBounds } from './keying.ts';
 import { prepareBackground, prepareCutout, prepareFolder, prepareLineArt } from './prepare-art.ts';
 import { readRgba } from './sharp-io.ts';
 
 const MAGENTA = '#ff00ff';
 const BOARD_FOLDER = join('src', 'assets', 'art', 'board');
+const SCENE_FILE = 'farm-end.webp';
 const FIGURE_FOLDER = join('src', 'assets', 'art', 'figure');
 
 function block(width: number, height: number, background: string) {
@@ -89,15 +90,16 @@ describe('prepareBackground', () => {
 });
 
 describe('board pictures', () => {
-  it('have the size of the drawing and weigh at most 150 KB', async () => {
+  it('weigh at most 150 KB and, where a path is drawn on them, have the size of the drawing', async () => {
     const files = (await readdir(BOARD_FOLDER)).filter((file) => file.endsWith('.webp'));
-    expect(files).toHaveLength(4);
+    expect(files.sort()).toEqual(BOARD_IDS.map((id) => `${id}.webp`).sort());
     for (const file of files) {
       const picture = await readFile(join(BOARD_FOLDER, file));
+      expect(picture.length).toBeLessThanOrEqual(150_000);
+      if (file === SCENE_FILE) continue;
       const { width, height } = await sharp(picture).metadata();
       const drawing = file === 'goose-farm.webp' ? GOOSE_DRAWING : BOARD_DRAWING;
       expect({ file, width, height }).toEqual({ file, ...drawing });
-      expect(picture.length).toBeLessThanOrEqual(150_000);
     }
   });
 });
