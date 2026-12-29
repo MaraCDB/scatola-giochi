@@ -5,7 +5,7 @@ import type { Route, Screen } from './router';
 
 export const LID_MOTION_MS = 950;
 
-type LidMotion = 'opening' | 'closing' | null;
+export type LidMotion = 'opening' | 'closing' | null;
 
 function isBoxOpening(from: Screen['name'], to: Screen['name']) {
   return to === 'box' && (from === 'picker' || from === 'new-profile');

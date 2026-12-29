@@ -1,0 +1,248 @@
+import { act, fireEvent, screen } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { LidMotion } from '../../app/use-lid-motion';
+import { SoundContext } from '../../audio/sound-context';
+import { REWARDS } from '../../content/rewards';
+import { ITEM_NAMES, pawnName, STYLE_NAMES, TEXT } from '../../content/text.it';
+import type { Profile } from '../../data/model';
+import { StoreContext } from '../../data/store-context';
+import type { Party } from '../../progress/celebration';
+import { createTapper, makeProfiles, renderWithStore } from '../../test/render-app';
+import { INTO_BACKPACK_MS, PartyScreen } from './PartyScreen';
+
+const [anna] = makeProfiles('Anna');
+
+const partyOf = (level: number): Party => ({
+  level,
+  rewards: (REWARDS[level] ?? []).filter((reward) => reward.kind !== 'sheet'),
+});
+
+function renderParty(party: Party, changes: Partial<Profile> = {}, lidMotion: LidMotion = null) {
+  const tap = createTapper();
+  const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
+  const onDone = vi.fn();
+  const onLeave = vi.fn();
+  const element = (profile: Profile, motion: LidMotion) => (
+    <SoundContext.Provider value={sound}>
+      <PartyScreen
+        profile={profile}
+        party={party}
+        lidMotion={motion}
+        onChange={vi.fn()}
+        onDone={onDone}
+        onLeave={onLeave}
+      />
+    </SoundContext.Provider>
+  );
+  const view = renderWithStore(element({ ...anna, ...changes }, lidMotion));
+  const show = (nextChanges: Partial<Profile>, motion: LidMotion = null) =>
+    view.rerender(
+      <StoreContext.Provider value={view.store}>
+        {element({ ...anna, ...nextChanges }, motion)}
+      </StoreContext.Provider>,
+    );
+  const played = (id: string) => sound.play.mock.calls.filter(([played]) => played === id).length;
+  return { ...view, tap, show, played, onDone, onLeave };
+}
+
+const parcels = () => [...document.querySelectorAll('.parcel')];
+const parcelNames = () => parcels().map((parcel) => parcel.getAttribute('aria-label'));
+const closedParcel = (number: number) => screen.getByRole('button', { name: TEXT.openParcel(number) });
+const playButton = () => screen.queryByRole('button', { name: TEXT.next });
+const status = () => screen.getByRole('status').textContent;
+const intoPrizes = () => document.querySelectorAll('.into-prize');
+const boxLooks = () => [...document.querySelectorAll<HTMLElement>('.parcel .toy-box')].map((box) => box.dataset.look);
+
+async function openAll(tap: ReturnType<typeof createTapper>) {
+  for (const parcel of parcels()) await tap(parcel);
+}
+
+const advance = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+
+const showPage = (state: DocumentVisibilityState) => {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+  return act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+};
+
+function visibleText() {
+  const copy = document.body.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll('.visually-hidden, .goose-sign').forEach((node) => node.remove());
+  return copy.textContent;
+}
+
+const useFakeClock = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+describe('PartyScreen', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('shows one closed parcel for each prize', () => {
+    renderParty(partyOf(5));
+
+    expect(parcelNames()).toEqual([1, 2, 3].map(TEXT.openParcel));
+    expect(screen.getByRole('heading', { level: 1, name: 'Anna, livello 5!' })).toBe(document.activeElement);
+    expect(screen.getByRole('button', { name: TEXT.backToBox })).toBeTruthy();
+    expect(status()).toBe('');
+  });
+
+  it('opens the parcels in any order', async () => {
+    const { tap, played } = renderParty(partyOf(5));
+    const goose = `${TEXT.gooseName}, ${TEXT.boardSizes.medium}`;
+
+    await tap(closedParcel(3));
+    expect(status()).toBe(goose);
+    await tap(closedParcel(1));
+    expect(status()).toBe(ITEM_NAMES.dragon);
+    await tap(closedParcel(2));
+
+    expect(parcelNames()).toEqual([ITEM_NAMES.dragon, `${TEXT.snakesName}, ${TEXT.boardSizes.medium}`, goose]);
+    expect(parcels().map((parcel) => parcel.getAttribute('aria-disabled'))).toEqual(['true', 'true', 'true']);
+    expect(played('pop')).toBe(3);
+  });
+
+  it('shows the play button only when all are open', async () => {
+    const { tap } = renderParty(partyOf(2));
+
+    expect(playButton()).toBeNull();
+    await tap(closedParcel(1));
+    expect(playButton()).toBeNull();
+    await tap(closedParcel(2));
+
+    expect(playButton()).toBeTruthy();
+    expect(parcelNames()).toEqual([ITEM_NAMES.cat, pawnName('wood-car')]);
+  });
+
+  it('counts a double tap on a parcel once', async () => {
+    const { tap, played } = renderParty(partyOf(2));
+    const parcel = closedParcel(1);
+
+    await tap(parcel);
+    await tap(parcel);
+
+    expect(played('pop')).toBe(1);
+    expect(playButton()).toBeNull();
+  });
+
+  it('ignores a leftover tap', async () => {
+    const { onLeave, played } = renderParty(partyOf(2));
+
+    await fireEvent.click(closedParcel(1));
+    await fireEvent.click(screen.getByRole('button', { name: TEXT.backToBox }));
+
+    expect(parcelNames()).toEqual([1, 2].map(TEXT.openParcel));
+    expect(played('pop')).toBe(0);
+    expect(onLeave).not.toHaveBeenCalled();
+  });
+
+  it('puts the prizes into the backpack and ends after two seconds', async () => {
+    useFakeClock();
+    const { tap, onDone } = renderParty(partyOf(2));
+    await openAll(tap);
+
+    await tap(TEXT.next);
+    expect(intoPrizes()).toHaveLength(2);
+    expect(parcels()).toHaveLength(0);
+    expect(playButton()).toBeNull();
+
+    await showPage('hidden');
+    await advance(INTO_BACKPACK_MS);
+    await showPage('visible');
+    await advance(INTO_BACKPACK_MS - 1);
+    expect(onDone).not.toHaveBeenCalled();
+    await advance(1);
+
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the boards out of the backpack', async () => {
+    const { tap } = renderParty(partyOf(5));
+    await openAll(tap);
+
+    await tap(TEXT.next);
+
+    expect(intoPrizes()).toHaveLength(1);
+    expect(document.querySelector('.into .party-board')).toBeNull();
+  });
+
+  it('ends at once without prizes', async () => {
+    const boardsOnly = { level: 5, rewards: partyOf(5).rewards.filter((reward) => reward.kind === 'size') };
+
+    for (const party of [{ level: 21, rewards: [] }, boardsOnly]) {
+      const { tap, onDone, unmount } = renderParty(party);
+      await openAll(tap);
+      await tap(TEXT.next);
+
+      expect(onDone).toHaveBeenCalledTimes(1);
+      expect(document.querySelector('.into')).toBeNull();
+      unmount();
+    }
+  });
+
+  it('has no parcel for a second box already chosen', async () => {
+    const chosen = renderParty(partyOf(6), { secondStyle: 'tin' });
+    expect(parcels()).toHaveLength(2);
+    chosen.unmount();
+
+    const { tap, show } = renderParty(partyOf(6));
+    show({ secondStyle: 'tin' });
+    expect(parcels()).toHaveLength(3);
+    await tap(closedParcel(2));
+
+    expect(status()).toBe(`${STYLE_NAMES.tin} o ${STYLE_NAMES.print}`);
+    expect(boxLooks()).toEqual(['tin', 'print']);
+  });
+
+  it('shows the only box left for the third one', async () => {
+    const { tap } = renderParty(partyOf(11), { secondStyle: 'tin' });
+
+    await tap(closedParcel(2));
+
+    expect(status()).toBe(STYLE_NAMES.print);
+    expect(boxLooks()).toEqual(['print']);
+  });
+
+  it('plays the fanfare after the lid has gone', () => {
+    const { show, played, container } = renderParty(partyOf(2), {}, 'closing');
+    expect(played('tada')).toBe(0);
+    expect(container.querySelector('main')!.hasAttribute('inert')).toBe(true);
+
+    show({});
+    show({}, 'closing');
+    show({});
+
+    expect(played('tada')).toBe(1);
+  });
+
+  it('leaves only once', async () => {
+    useFakeClock();
+    const { tap, onDone, onLeave } = renderParty(partyOf(2));
+    await openAll(tap);
+    await tap(TEXT.next);
+
+    await tap(TEXT.backToBox);
+    await tap(TEXT.backToBox);
+    await advance(INTO_BACKPACK_MS);
+
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('shows no words', async () => {
+    const { tap } = renderParty(partyOf(5));
+    expect(visibleText()).not.toMatch(/\p{L}/u);
+
+    await openAll(tap);
+    expect(visibleText()).not.toMatch(/\p{L}/u);
+
+    await tap(TEXT.next);
+    expect(visibleText()).not.toMatch(/\p{L}/u);
+  });
+});

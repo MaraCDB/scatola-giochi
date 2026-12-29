@@ -17,9 +17,9 @@ describe('pendingCelebration', () => {
 
   it('lists every level passed together', () => {
     expect(listed({ ...anna, stars: 12 })).toEqual([
-      [2, ['item:cat', 'sheet:coloring-1', 'pawn:wood-car']],
+      [2, ['item:cat', 'pawn:wood-car']],
       [3, ['item:yarn', 'size:memory:medium', 'frame:rope']],
-      [4, ['item:cow', 'sheet:recipe-1', 'background:meadow', 'pawn:wood-hen']],
+      [4, ['item:cow', 'background:meadow', 'pawn:wood-hen']],
     ]);
   });
 
@@ -28,7 +28,7 @@ describe('pendingCelebration', () => {
 
     expect(marked).toMatchObject({
       celebratedLevel: 2,
-      celebratedRewards: ['item:cat', 'sheet:coloring-1', 'pawn:wood-car'],
+      celebratedRewards: ['item:cat', 'pawn:wood-car'],
     });
     expect(listed(marked).map(([level]) => level)).toEqual([3]);
   });
@@ -41,9 +41,16 @@ describe('pendingCelebration', () => {
     const seen = celebrateAll({ ...anna, stars: 12 });
     expect(pendingCelebration(seen)).toEqual([]);
 
-    const missing = { ...seen, celebratedRewards: seen.celebratedRewards.filter((key) => key !== 'sheet:coloring-1') };
+    const missing = { ...seen, celebratedRewards: seen.celebratedRewards.filter((key) => key !== 'pawn:wood-car') };
 
-    expect(listed(missing)).toEqual([[2, ['sheet:coloring-1']]]);
+    expect(listed(missing)).toEqual([[2, ['pawn:wood-car']]]);
+  });
+
+  it('holds the sheets until their drawer exists', () => {
+    const seen = celebrateAll({ ...anna, secondStyle: 'tin', stars: 180 });
+
+    expect(seen.celebratedRewards.filter((key) => key.startsWith('sheet:'))).toEqual([]);
+    expect(pendingCelebration(seen)).toEqual([]);
   });
 
   it('holds the third box until the second is chosen', () => {

@@ -1,0 +1,66 @@
+.toy-box {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 5px 4px #0005);
+}
+
+.level-badge.big-shield {
+  min-width: 76px;
+  height: 82px;
+  border-width: 4px;
+  border-radius: 14px 14px 40px 40px;
+  box-shadow: 0 0 0 4px #fff;
+  font-size: 48px;
+}
+
+.rays {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 175%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(#fff9 0 12deg, #fff0 12deg 24deg);
+  mask: radial-gradient(circle closest-side, #000 35%, #0000);
+  pointer-events: none;
+  animation: rays-turn 24s linear infinite;
+}
+
+@keyframes rays-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.nudge {
+  transform-origin: 50% 90%;
+  animation: nudge 1.5s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+
+  70% {
+    rotate: -5deg;
+  }
+
+  80% {
+    rotate: 5deg;
+  }
+
+  90% {
+    rotate: -3deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudge,
+  .rays {
+    animation: none;
+  }
+}
