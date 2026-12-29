@@ -1,4 +1,4 @@
-import type { ComponentType } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSound, useSoundUnlock } from '../audio/sound-context';
 import {
@@ -70,13 +70,29 @@ function GameEntry<Game extends GameId>({ game, owner, siblings, onStart, onResu
   return <SetupScreen game={game} owner={owner} siblings={siblings} onStart={onStart} onBack={onBack} />;
 }
 
-function PlayEntry<Game extends GameId>({ onLeave, ...entry }: GameEntryProps<Game> & { onLeave(): void }) {
+type PlayEntryProps<Game extends GameId> = GameEntryProps<Game> & {
+  pendingParty: ComponentChildren;
+  onLeave(): void;
+};
+
+function PlayEntry<Game extends GameId>({ pendingParty, onLeave, ...entry }: PlayEntryProps<Game>) {
   const opened = useRef<GameStates[Game] | null>(null);
+  const [isCelebrating, setIsCelebrating] = useState(false);
   opened.current ??= entry.owner.savedGames[entry.game];
   const { Screen } = GAMES[entry.game];
 
+  if (isCelebrating && !pendingParty) setIsCelebrating(false);
   if (!opened.current) return <GameEntry {...entry} />;
-  return <Screen ownerId={entry.owner.id} boxStyle={entry.owner.boxStyle} initial={opened.current} onLeave={onLeave} />;
+  return (
+    <Screen
+      ownerId={entry.owner.id}
+      boxStyle={entry.owner.boxStyle}
+      initial={opened.current}
+      party={isCelebrating ? pendingParty : null}
+      onCelebrate={() => setIsCelebrating(true)}
+      onLeave={onLeave}
+    />
+  );
 }
 
 function useRoute(router: Router): Route {
@@ -146,9 +162,8 @@ function Screens() {
     store.update((data) => updateProfile(data, id, change));
   }
 
-  function partyScreen(profile: Profile, onEnd?: () => void) {
-    const waiting = pendingCelebration(profile);
-    const [party] = waiting;
+  function partyScreen(profile: Profile, onHome?: () => void) {
+    const [party] = pendingCelebration(profile);
     if (!party) return null;
     return (
       <PartyScreen
@@ -157,11 +172,11 @@ function Screens() {
         party={party}
         lidMotion={lidMotion}
         onChange={(change) => changeProfile(profile.id, change)}
-        onDone={() => {
-          changeProfile(profile.id, (current) => markCelebrated(current, party.level));
-          if (waiting.length === 1) onEnd?.();
+        onDone={() => changeProfile(profile.id, (current) => markCelebrated(current, party.level))}
+        onLeave={() => {
+          setLeftVisit(visit);
+          onHome?.();
         }}
-        onLeave={() => setLeftVisit(visit)}
       />
     );
   }
@@ -205,7 +220,12 @@ function Screens() {
     return screen.name === 'setup' ? (
       <GameEntry key={entryKey} {...entry} />
     ) : (
-      <PlayEntry key={entryKey} {...entry} onLeave={() => router.back()} />
+      <PlayEntry
+        key={entryKey}
+        {...entry}
+        pendingParty={partyScreen(profile, () => router.back())}
+        onLeave={() => router.back()}
+      />
     );
   }
 

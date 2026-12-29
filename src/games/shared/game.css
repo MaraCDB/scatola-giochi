@@ -185,6 +185,44 @@
   height: 56%;
 }
 
+.final-sheet:has(.end-gift) {
+  overflow: clip;
+}
+
+.final-next > .end-gift {
+  --gift-height: calc(var(--button-size) + var(--question-size) * 1.15 + var(--inner-gap));
+  position: relative;
+  isolation: isolate;
+  width: calc(var(--gift-height) * 1.35);
+  max-width: 100%;
+  height: var(--gift-height);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.end-gift > .rays {
+  width: 125%;
+}
+
+.end-gift-box,
+.end-gift-box > .toy-box {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.end-gift > .level-badge.big-shield {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: calc(var(--gift-height) * 0.4);
+  height: calc(var(--gift-height) * 0.44);
+  border-width: 3px;
+  border-radius: 10px 10px 28px 28px;
+  font-size: calc(var(--gift-height) * 0.26);
+}
+
 @container stage (orientation: landscape) {
   .game-over {
     grid-column: 2 / 4;
@@ -291,6 +329,10 @@
     flex-direction: column;
     gap: 8px;
   }
+
+  .final-next > .end-gift {
+    --gift-height: 100px;
+  }
 }
 
 @container final (min-width: 400px) and (max-height: 225px) {
@@ -315,5 +357,9 @@
 
   .final-sheet[data-crowded] .final-question {
     display: none;
+  }
+
+  .final-sheet[data-crowded] .end-gift {
+    --gift-height: 80px;
   }
 }

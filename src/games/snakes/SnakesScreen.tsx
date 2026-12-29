@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { GAME_STARS } from '../../content/rewards';
 import { TEXT } from '../../content/text.it';
@@ -67,6 +68,8 @@ type SnakesScreenProps = {
   ownerId: string;
   boxStyle: BoxStyle;
   initial: SnakesState;
+  party: ComponentChildren;
+  onCelebrate(): void;
   onLeave(): void;
   random?: Random;
 };
@@ -75,7 +78,8 @@ type SnakesScreenProps = {
  * A game of Snakes and Ladders from the saved state on. Every turn is saved before the pawn moves, and the game
  * stays on screen after its last turn has removed the saved one. `onLeave` is called at most once.
  */
-export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Math.random }: SnakesScreenProps) {
+export function SnakesScreen(props: SnakesScreenProps) {
+  const { ownerId, boxStyle, initial, party, onCelebrate, onLeave, random = Math.random } = props;
   const store = useStore();
   const [game, setGame] = useState(initial);
   const [stage, setStage] = useState<Stage>(() => stageOf(initial));
@@ -83,7 +87,7 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
   const [message, setMessage] = useState('');
   const { isBusy, hasLeft, leaveOnce } = useGameGuards(onLeave);
   const playSound = useShownSound();
-  const view = stage.name === 'over' ? 'over' : 'play';
+  const view = party ? 'party' : stage.name === 'over' ? 'over' : 'play';
   const focusTarget = useViewFocus(view);
   const isLeftoverTap = useTapSettle(view);
   const isBotTurn = stage.name === 'waiting' && game.seats[game.turn].kind === 'bot';
@@ -193,6 +197,10 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
     if (!isLeftoverTap()) leaveOnce();
   }
 
+  function celebrate() {
+    if (!isLeftoverTap()) onCelebrate();
+  }
+
   useLayoutEffect(() => {
     setMessage(stateNews(game));
   }, []);
@@ -209,15 +217,18 @@ export function SnakesScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
       onLeave={leave}
       isLeftoverTap={isLeftoverTap}
       hasHome={view === 'play'}
+      party={party}
     >
       {stage.name === 'over' ? (
         <GameOver
+          ownerId={ownerId}
           picture="pawn"
           seats={game.seats}
           winners={game.winner === null ? [] : [game.winner]}
           stars={GAME_STARS.snakes[game.size]}
           onReplay={replay}
           onLeave={leave}
+          onCelebrate={celebrate}
         />
       ) : (
         <>

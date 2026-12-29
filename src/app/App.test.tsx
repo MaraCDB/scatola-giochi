@@ -1,13 +1,16 @@
 import { act, fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createSoundPlayer } from '../audio/sound-player';
+import { createSoundPlayer, type SoundPlayer } from '../audio/sound-player';
 import { renderSound, SOUND_IDS } from '../audio/synth';
 import { AVATAR_NAMES, PREVIEW_TEXT, SOUND_PREVIEW_TEXT, STYLE_NAMES, TEXT } from '../content/text.it';
-import { CURRENT_VERSION, type AppData } from '../data/model';
+import { CURRENT_VERSION, type AppData, type GameId, type GameStates, type Seat } from '../data/model';
+import { updateProfile } from '../data/profiles';
 import { DATA_KEY } from '../data/storage';
 import { makeFakeAudio } from '../test/fake-audio';
 import { stubMedia } from '../test/media';
 import { createGoose } from '../games/goose/rules';
+import { createMemory } from '../games/memory/rules';
+import { GAMES } from '../games/registry';
 import { createSnakes } from '../games/snakes/rules';
 import { celebrated, createTapper, makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
 import { INTO_BACKPACK_MS } from '../screens/party/PartyScreen';
@@ -206,7 +209,8 @@ describe('the way into a game', () => {
 
   async function openBox(savedSnakes: ReturnType<typeof createSnakes> | null = null) {
     const [anna] = makeProfiles('Anna');
-    saveData({ profiles: [{ ...anna, savedGames: { snakes: savedSnakes, goose: null, memory: null } }] });
+    const seenAnna = { ...celebrated({ ...anna, stars: 6 }), stars: 0 };
+    saveData({ profiles: [{ ...seenAnna, savedGames: { snakes: savedSnakes, goose: null, memory: null } }] });
     const tap = createTapper();
     renderApp();
     await tap('Anna');
@@ -570,11 +574,11 @@ describe('the level party', () => {
     await advance(LID_MOTION_MS);
   }
 
-  function renderSaved(profiles: (typeof anna)[], storage?: Storage) {
+  function renderSaved(profiles: (typeof anna)[], storage?: Storage, sound?: SoundPlayer) {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     saveData({ profiles });
     tap = createTapper();
-    return renderApp(storage);
+    return renderApp(storage, sound);
   }
 
   async function openBoxWith(changes: Partial<typeof anna>, storage?: Storage) {
@@ -723,5 +727,131 @@ describe('the level party', () => {
 
     expect(screen.getByRole('heading', { name: TEXT.appName })).toBeDefined();
     expect(document.querySelector('.party')).toBeNull();
+  });
+
+  const players: Seat[] = [
+    { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'wood-cat' },
+    { kind: 'guest', avatar: 'cow', pawn: 'silver-cow' },
+  ];
+  const memory = createMemory('small', players.slice(0, 1), () => 0);
+  const almostWon: { [Game in GameId]: GameStates[Game] } = {
+    snakes: { ...createSnakes('small', players), positions: [39, 1] },
+    goose: { ...createGoose('small', players), positions: [20, 1] },
+    memory: { ...memory, matchedBy: memory.cards.map((item) => (item === memory.cards[0] ? null : 0)) },
+  };
+  const GAME_NAMES = { snakes: TEXT.snakesName, goose: TEXT.gooseName, memory: TEXT.memoryName };
+  const gift = (level: number) => screen.queryByRole('button', { name: TEXT.openParty(level) });
+  const savedMemory = () => storedAnna().savedGames.memory;
+
+  async function finishPairs() {
+    const cards: string[] = savedMemory().cards;
+    const matched: (number | null)[] = savedMemory().matchedBy;
+    const left = cards.map((_, index) => index).filter((index) => matched[index] === null);
+    left.sort((first, second) => cards[first].localeCompare(cards[second]));
+    for (const index of left) await tap(document.querySelectorAll('.memory-card')[index]);
+  }
+
+  async function finishGame(game: GameId) {
+    if (game === 'memory') await finishPairs();
+    else await tap(TEXT.rollDie);
+    for (let elapsed = 0; elapsed < 4000; elapsed += 50) await advance(50);
+  }
+
+  async function playToTheEnd(game: GameId, sound?: SoundPlayer) {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const savedGames = { snakes: null, goose: null, memory: null, [game]: almostWon[game] };
+    renderSaved([{ ...anna, stars: 1, savedGames }], undefined, sound);
+    await open('Anna');
+    await tap(GAME_NAMES[game]);
+    await tap(TEXT.resumeGame);
+    await finishGame(game);
+  }
+
+  async function leavePartyForTheBox() {
+    const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+    await tap(TEXT.backToBox);
+    await advance(5);
+    await popped;
+  }
+
+  it.each(['snakes', 'goose', 'memory'] as const)(
+    'opens the party from the end of a game and comes back to the two buttons (%s)',
+    async (game) => {
+      const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
+      const applauses = () => sound.play.mock.calls.filter(([id]) => id === 'applause').length;
+      await playToTheEnd(game, sound);
+      const { stars } = storedAnna();
+      expect(screen.queryByRole('button', { name: TEXT.playAgain })).toBeNull();
+      expect(screen.queryByText(TEXT.anotherGame)).toBeNull();
+
+      await fireEvent.click(gift(2)!);
+      expect(partyLevel()).toBe(0);
+      await tap(TEXT.openParty(2));
+
+      expect(partyLevel()).toBe(2);
+      expect(document.querySelector('.child-view > main.party')).not.toBeNull();
+      expect(document.querySelectorAll('main')).toHaveLength(1);
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: TEXT.levelParty('Anna', 2) }));
+
+      await finishParty();
+
+      expect(document.querySelector('.party')).toBeNull();
+      expect(gift(2)).toBeNull();
+      expect(screen.getByRole('button', { name: TEXT.playAgain })).toBeDefined();
+      expect(screen.getByRole('button', { name: TEXT.backToBox })).toBeDefined();
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: GAMES[game].title }));
+      expect(applauses()).toBe(1);
+      expect(storedAnna().stars).toBe(stars);
+    },
+  );
+
+  it('offers the box again after a second game with a new level', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const savedGames = { snakes: null, goose: null, memory: almostWon.memory };
+    const { store } = renderSaved([{ ...anna, stars: 1, savedGames }]);
+    await open('Anna');
+    await tap(TEXT.memoryName);
+    await tap(TEXT.resumeGame);
+    await finishGame('memory');
+    await tap(TEXT.openParty(2));
+    await finishParty();
+
+    await tap(TEXT.playAgain);
+    await act(() => store.update((data) => updateProfile(data, anna.id, (profile) => ({ ...profile, stars: 5 }))));
+    await finishGame('memory');
+
+    expect(partyLevel()).toBe(0);
+    expect(gift(3)).not.toBeNull();
+  });
+
+  it('goes from the party to the open box with home', async () => {
+    await playToTheEnd('memory');
+    await tap(TEXT.openParty(2));
+
+    await leavePartyForTheBox();
+
+    expect(window.history.state.screen.name).toBe('box');
+    expect(box()).not.toBeNull();
+    expect(partyLevel()).toBe(0);
+    expect(storedAnna().celebratedLevel).toBe(1);
+
+    await tap(TEXT.memoryName);
+    await tap(TEXT.startGame);
+    await finishGame('memory');
+    await tap(TEXT.openParty(2));
+
+    expect(partyLevel()).toBe(2);
+  });
+
+  it('shows the party in the box after the browser back button', async () => {
+    await playToTheEnd('memory');
+    await tap(TEXT.openParty(2));
+
+    await goBack();
+
+    expect(window.history.state.screen.name).toBe('box');
+    expect(partyLevel()).toBe(2);
+    expect(document.querySelector('.child-view > main.party')).not.toBeNull();
+    expect(document.querySelector('.final-sheet')).toBeNull();
   });
 });

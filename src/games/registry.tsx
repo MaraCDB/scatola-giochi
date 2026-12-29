@@ -1,4 +1,4 @@
-import type { ComponentType, JSX } from 'preact';
+import type { ComponentChildren, ComponentType, JSX } from 'preact';
 import { TEXT } from '../content/text.it';
 import type { BoxStyle, GameId, GameSize, GameStates, ItemId, Seat } from '../data/model';
 import { Artwork } from '../ui/Artwork';
@@ -18,6 +18,8 @@ export type GameScreenProps<Game extends GameId> = {
   ownerId: string;
   boxStyle: BoxStyle;
   initial: GameStates[Game];
+  party: ComponentChildren;
+  onCelebrate(): void;
   onLeave(): void;
 };
 

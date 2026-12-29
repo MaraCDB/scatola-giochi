@@ -6,7 +6,7 @@ import type { GameSize, SnakesState } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
 import { createStore } from '../../data/store';
 import { StoreContext } from '../../data/store-context';
-import { makeFullStorage, makeProfiles, renderWithStore, saveData } from '../../test/render-app';
+import { celebrated, makeFullStorage, makeProfiles, renderWithStore, saveData } from '../../test/render-app';
 import { PauseContext } from '../../ui/pause';
 import { placeOnCell } from '../shared/PathBoard';
 import { saveGame } from '../shared/saved-games';
@@ -16,6 +16,7 @@ import { SnakesScreen } from './SnakesScreen';
 
 const TICK_MS = 50;
 const [anna] = makeProfiles('Anna');
+const annaWithSeenParties = { ...celebrated({ ...anna, stars: 6 }), stars: 0 };
 const owner = { kind: 'profile', profileId: anna.id, avatar: 'cat', pawn: 'silver-cat' } as const;
 const againstBot = createSnakes('small', [owner, { kind: 'bot', avatar: 'cow', pawn: 'silver-cow' }]);
 const againstGuest = createSnakes('small', [owner, { kind: 'guest', avatar: 'cow', pawn: 'silver-cow' }]);
@@ -38,14 +39,22 @@ function renderGame(initial: SnakesState, ...rolls: number[]) {
 }
 
 function renderGameOn(storage: Storage, initial: SnakesState, ...rolls: number[]) {
-  saveData({ profiles: [{ ...anna, savedGames: { snakes: initial, goose: null, memory: null } }] });
+  saveData({ profiles: [{ ...annaWithSeenParties, savedGames: { snakes: initial, goose: null, memory: null } }] });
   const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), setVolume: vi.fn() };
   const onLeave = vi.fn();
   const random = () => ((rolls.shift() ?? 1) - 0.5) / 6;
   const gameScreen = (isPaused: boolean) => (
     <PauseContext.Provider value={isPaused}>
       <SoundContext.Provider value={sound}>
-        <SnakesScreen ownerId={anna.id} boxStyle="tin" initial={initial} onLeave={onLeave} random={random} />
+        <SnakesScreen
+          ownerId={anna.id}
+          boxStyle="tin"
+          initial={initial}
+          party={null}
+          onCelebrate={vi.fn()}
+          onLeave={onLeave}
+          random={random}
+        />
       </SoundContext.Provider>
     </PauseContext.Provider>
   );

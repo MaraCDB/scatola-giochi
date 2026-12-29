@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { GAME_STARS } from '../../content/rewards';
 import { ITEM_NAMES, TEXT } from '../../content/text.it';
@@ -26,6 +27,8 @@ type MemoryScreenProps = {
   ownerId: string;
   boxStyle: BoxStyle;
   initial: MemoryState;
+  party: ComponentChildren;
+  onCelebrate(): void;
   onLeave(): void;
   random?: Random;
 };
@@ -34,14 +37,15 @@ type MemoryScreenProps = {
  * A game of Memory from the saved state on. Every change is saved at once, and the game stays on screen after its last
  * pair has removed the saved one. `onLeave` is called at most once.
  */
-export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Math.random }: MemoryScreenProps) {
+export function MemoryScreen(props: MemoryScreenProps) {
+  const { ownerId, boxStyle, initial, party, onCelebrate, onLeave, random = Math.random } = props;
   const store = useStore();
   const [game, setGame] = useState(initial);
   const [isOver, setIsOver] = useState(() => isMemoryFinished(initial));
   const [message, setMessage] = useState('');
   const { hasLeft, leaveOnce } = useGameGuards(onLeave);
   const playSound = useShownSound();
-  const view = isOver ? 'over' : 'play';
+  const view = party ? 'party' : isOver ? 'over' : 'play';
   const focusTarget = useViewFocus(view);
   const isLeftoverTap = useTapSettle(view);
   const { columns, rows } = useMemoryGrid(game.size);
@@ -109,6 +113,10 @@ export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
     if (!isLeftoverTap()) leaveOnce();
   }
 
+  function celebrate() {
+    if (!isLeftoverTap()) onCelebrate();
+  }
+
   function cardLabel(index: number): string {
     if (isCovered(index)) return TEXT.coveredCard(Math.floor(index / columns) + 1, (index % columns) + 1);
     const item = ITEM_NAMES[game.cards[index]];
@@ -132,15 +140,18 @@ export function MemoryScreen({ ownerId, boxStyle, initial, onLeave, random = Mat
       onLeave={leave}
       isLeftoverTap={isLeftoverTap}
       hasHome={view === 'play'}
+      party={party}
     >
       {isOver ? (
         <GameOver
+          ownerId={ownerId}
           picture="avatar"
           seats={game.seats}
           winners={memoryWinners(game)}
           stars={GAME_STARS.memory[game.size]}
           onReplay={replay}
           onLeave={leave}
+          onCelebrate={celebrate}
         />
       ) : (
         <>

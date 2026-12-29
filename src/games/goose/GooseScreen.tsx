@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { GAME_STARS } from '../../content/rewards';
 import { TEXT } from '../../content/text.it';
@@ -57,6 +58,8 @@ type GooseScreenProps = {
   ownerId: string;
   boxStyle: BoxStyle;
   initial: GooseState;
+  party: ComponentChildren;
+  onCelebrate(): void;
   onLeave(): void;
   random?: Random;
 };
@@ -67,7 +70,8 @@ type GooseScreenProps = {
  * seat passes by itself, and the game stays on screen after its last turn has removed the saved one. `onLeave` is
  * called at most once.
  */
-export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math.random }: GooseScreenProps) {
+export function GooseScreen(props: GooseScreenProps) {
+  const { ownerId, boxStyle, initial, party, onCelebrate, onLeave, random = Math.random } = props;
   const store = useStore();
   const [game, setGame] = useState(initial);
   const [stage, setStage] = useState<Stage>(() => stageOf(initial));
@@ -77,7 +81,7 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
   const playSound = useShownSound();
   const advancedStage = useRef<MovingStage | null>(null);
   const moving = 'move' in stage ? stage : undefined;
-  const view = stage.name === 'over' ? 'over' : 'play';
+  const view = party ? 'party' : stage.name === 'over' ? 'over' : 'play';
   const focusTarget = useViewFocus(view);
   const isLeftoverTap = useTapSettle(view);
   const isResting = stage.name === 'waiting' && game.resting[game.turn];
@@ -221,6 +225,10 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
     if (!isLeftoverTap()) leaveOnce();
   }
 
+  function celebrate() {
+    if (!isLeftoverTap()) onCelebrate();
+  }
+
   useLayoutEffect(() => {
     setMessage(stateNews(game));
   }, []);
@@ -242,15 +250,18 @@ export function GooseScreen({ ownerId, boxStyle, initial, onLeave, random = Math
       onLeave={leave}
       isLeftoverTap={isLeftoverTap}
       hasHome={view === 'play'}
+      party={party}
     >
       {stage.name === 'over' ? (
         <GameOver
+          ownerId={ownerId}
           picture="pawn"
           seats={game.seats}
           winners={game.winner === null ? [] : [game.winner]}
           stars={GAME_STARS.goose[game.size]}
           onReplay={replay}
           onLeave={leave}
+          onCelebrate={celebrate}
         />
       ) : (
         <>

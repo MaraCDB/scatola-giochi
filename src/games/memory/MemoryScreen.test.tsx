@@ -54,7 +54,15 @@ function renderGame(initial: MemoryState, storage: Storage = localStorage) {
   const gameScreen = (isPaused: boolean) => (
     <PauseContext.Provider value={isPaused}>
       <SoundContext.Provider value={sound}>
-        <MemoryScreen ownerId={anna.id} boxStyle="tin" initial={initial} onLeave={onLeave} random={random} />
+        <MemoryScreen
+          ownerId={anna.id}
+          boxStyle="tin"
+          initial={initial}
+          party={null}
+          onCelebrate={vi.fn()}
+          onLeave={onLeave}
+          random={random}
+        />
       </SoundContext.Provider>
     </PauseContext.Provider>
   );

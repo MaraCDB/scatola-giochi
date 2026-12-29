@@ -26,6 +26,7 @@ const seats: Seat[] = [
 const snakes = { ...createSnakes('small', seats), positions: [1, 2] };
 const memory = createMemory('small', seats, () => 0);
 const ignore = () => undefined;
+const idle = { party: null, onCelebrate: ignore, onLeave: ignore };
 
 function seatPictures(screen: ComponentChildren) {
   const { container, unmount } = renderWithStore(screen);
@@ -46,27 +47,27 @@ describe('seat pictures', () => {
   it('shows the pawn in snakes and goose, and the avatar in memory', () => {
     const snakesViews = {
       setup: seatPictures(setup('snakes')),
-      turnRowAndBoard: seatPictures(<SnakesScreen ownerId={owner.id} boxStyle="tin" initial={snakes} onLeave={ignore} />),
+      turnRowAndBoard: seatPictures(<SnakesScreen ownerId={owner.id} boxStyle="tin" initial={snakes} {...idle} />),
       resumePicture: seatPictures(GAMES.snakes.savedPicture(snakes)),
       end: seatPictures(
-        <SnakesScreen ownerId={owner.id} boxStyle="tin" initial={{ ...snakes, winner: 0 }} onLeave={ignore} />,
+        <SnakesScreen ownerId={owner.id} boxStyle="tin" initial={{ ...snakes, winner: 0 }} {...idle} />,
       ),
     };
     const gooseViews = {
       setup: seatPictures(setup('goose')),
-      turnRowAndBoard: seatPictures(<GooseScreen ownerId={owner.id} boxStyle="tin" initial={goose} onLeave={ignore} />),
+      turnRowAndBoard: seatPictures(<GooseScreen ownerId={owner.id} boxStyle="tin" initial={goose} {...idle} />),
       resumePicture: seatPictures(GAMES.goose.savedPicture(goose)),
-      end: seatPictures(<GooseScreen ownerId={owner.id} boxStyle="tin" initial={{ ...goose, winner: 0 }} onLeave={ignore} />),
+      end: seatPictures(<GooseScreen ownerId={owner.id} boxStyle="tin" initial={{ ...goose, winner: 0 }} {...idle} />),
     };
     const memoryViews = {
       setup: seatPictures(setup('memory')),
-      turnRow: seatPictures(<MemoryScreen ownerId={owner.id} boxStyle="tin" initial={memory} onLeave={ignore} />),
+      turnRow: seatPictures(<MemoryScreen ownerId={owner.id} boxStyle="tin" initial={memory} {...idle} />),
       end: seatPictures(
         <MemoryScreen
           ownerId={owner.id}
           boxStyle="tin"
           initial={{ ...memory, matchedBy: memory.cards.map(() => 0) }}
-          onLeave={ignore}
+          {...idle}
         />,
       ),
     };

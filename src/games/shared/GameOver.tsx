@@ -4,8 +4,11 @@ import { useAppData } from '../../data/store-context';
 import { Artwork } from '../../ui/Artwork';
 import { ChildButton } from '../../ui/ChildButton';
 import { Icon } from '../../ui/Icon';
+import { ToyBox } from '../../ui/ToyBox';
+import { pendingCelebration } from '../../progress/celebration';
 import { SeatPawn, type SeatPicture } from './SeatPawn';
 import { gameResult, seatName } from './seats';
+import '../../ui/level-header.css';
 import './game.css';
 
 const LONG_NAME_LENGTH = 12;
@@ -13,20 +16,26 @@ const LONG_RESULT_LENGTH = 25;
 const CROWDED_RESULT_LENGTH = 40;
 
 type GameOverProps = {
+  ownerId: string;
   seats: Seat[];
   picture: SeatPicture;
   winners: number[];
   stars: number;
   onReplay(): void;
   onLeave(): void;
+  onCelebrate(): void;
 };
 
 /**
  * End of a game: the congratulations, every player at the same height with a crown on the winners, the stars won, the
- * same for everyone, and the pictures to play again or go home. The farm fills the box behind the sheet.
+ * same for everyone, and the pictures to play again or go home. While the owner of the game has a party waiting, its
+ * box takes their place and `onCelebrate` opens it. The farm fills the box behind the sheet.
  */
-export function GameOver({ seats, picture, winners, stars, onReplay, onLeave }: GameOverProps) {
+export function GameOver(props: GameOverProps) {
+  const { ownerId, seats, picture, winners, stars, onReplay, onLeave, onCelebrate } = props;
   const { profiles } = useAppData();
+  const owner = profiles.find((profile) => profile.id === ownerId);
+  const [party] = owner ? pendingCelebration(owner) : [];
   const result = gameResult(seats, winners, profiles);
   const names = seats.map((_, index) => seatName(seats, index, profiles));
   const longestWord = Math.max(...names.flatMap((name) => name.split(' ')).map((word) => word.length));
@@ -62,15 +71,27 @@ export function GameOver({ seats, picture, winners, stars, onReplay, onLeave }: 
             </div>
           </div>
           <div class="final-next">
-            <p class="final-question">{TEXT.anotherGame}</p>
-            <div class="final-choices">
-              <ChildButton label={TEXT.playAgain} onPress={onReplay}>
-                <Icon name="replay" />
+            {owner && party ? (
+              <ChildButton class="end-gift" label={TEXT.openParty(party.level)} onPress={onCelebrate}>
+                <span class="rays" />
+                <span class="end-gift-box nudge">
+                  <ToyBox boxStyle={owner.boxStyle} />
+                </span>
+                <span class="level-badge big-shield">{party.level}</span>
               </ChildButton>
-              <ChildButton label={TEXT.backToBox} onPress={onLeave}>
-                <Icon name="home" />
-              </ChildButton>
-            </div>
+            ) : (
+              <>
+                <p class="final-question">{TEXT.anotherGame}</p>
+                <div class="final-choices">
+                  <ChildButton label={TEXT.playAgain} onPress={onReplay}>
+                    <Icon name="replay" />
+                  </ChildButton>
+                  <ChildButton label={TEXT.backToBox} onPress={onLeave}>
+                    <Icon name="home" />
+                  </ChildButton>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

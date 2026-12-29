@@ -38,7 +38,15 @@ function renderGameOn(storage: Storage, initial: GooseState, ...rolls: number[])
   const random = () => ((rolls.shift() ?? 1) - 0.5) / 6;
   const view = renderWithStore(
     <SoundContext.Provider value={sound}>
-      <GooseScreen ownerId={anna.id} boxStyle="tin" initial={initial} onLeave={onLeave} random={random} />
+      <GooseScreen
+        ownerId={anna.id}
+        boxStyle="tin"
+        initial={initial}
+        party={null}
+        onCelebrate={vi.fn()}
+        onLeave={onLeave}
+        random={random}
+      />
     </SoundContext.Provider>,
     storage,
   );

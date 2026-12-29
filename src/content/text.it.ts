@@ -146,6 +146,7 @@ export const TEXT = {
   starsWon: (stars: number) => (stars === 1 ? 'Una stella in più!' : `${stars} stelle in più!`),
   levelStatus: (level: number, earned: number, needed: number) => `Livello ${level}. Stelle: ${earned} di ${needed}.`,
   levelParty: (name: string, level: number) => `${name}, livello ${level}!`,
+  openParty: (level: number) => `Livello ${level}! Apri la festa`,
   openParcel: (number: number) => `Apri il pacchetto ${number}`,
   wonFrame: (name: string) => `Cornice ${name}`,
   wonBackground: (name: string) => `Sfondo ${name}`,

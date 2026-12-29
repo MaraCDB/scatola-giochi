@@ -1,8 +1,8 @@
-import { cleanup, screen } from '@testing-library/preact';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, screen } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEXT } from '../../content/text.it';
 import type { Seat } from '../../data/model';
-import { makeProfiles, renderWithStore, saveData } from '../../test/render-app';
+import { celebrated, makeProfiles, renderWithStore, saveData } from '../../test/render-app';
 import { GameOver } from './GameOver';
 
 const profiles = makeProfiles('Anna', 'Luca');
@@ -11,10 +11,19 @@ const guest: Seat = { kind: 'guest', avatar: 'cow', pawn: 'silver-cow' };
 const robot: Seat = { kind: 'bot', avatar: 'rabbit', pawn: 'silver-hen' };
 const ignore = () => undefined;
 
-function renderEnd(seats: Seat[], winners: number[]) {
-  saveData({ profiles });
+function renderEnd(seats: Seat[], winners: number[], saved = profiles, onCelebrate: () => void = ignore) {
+  saveData({ profiles: saved });
   const { container } = renderWithStore(
-    <GameOver seats={seats} picture="pawn" winners={winners} stars={2} onReplay={ignore} onLeave={ignore} />,
+    <GameOver
+      ownerId={saved[0].id}
+      seats={seats}
+      picture="pawn"
+      winners={winners}
+      stars={2}
+      onReplay={ignore}
+      onLeave={ignore}
+      onCelebrate={onCelebrate}
+    />,
   );
   const places = [...container.querySelectorAll('.final-row > li')];
   return {
@@ -49,6 +58,36 @@ describe('end of a game', () => {
 
     expect(heading.textContent).toBe(text);
     expect(crowned).toEqual(seats.map((_, index) => winners.includes(index)));
+  });
+
+  const levelFive = { ...celebrated({ ...profiles[0], stars: 12 }), stars: 20 };
+  const buttonNames = () => screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+
+  it('offers the party instead of the two buttons', async () => {
+    const onCelebrate = vi.fn();
+    renderEnd([anna, luca], [0], [levelFive, profiles[1]], onCelebrate);
+
+    expect(buttonNames()).toEqual([TEXT.openParty(5)]);
+    expect(screen.queryByText(TEXT.anotherGame)).toBeNull();
+    expect(document.querySelector('.end-gift .level-badge')!.textContent).toBe('5');
+    expect(document.querySelector('.end-gift .toy-box')!.getAttribute('data-look')).toBe(levelFive.boxStyle);
+
+    await fireEvent.click(screen.getByRole('button', { name: TEXT.openParty(5) }));
+
+    expect(onCelebrate).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the two buttons when nothing is pending', () => {
+    renderEnd([anna, luca], [0], [celebrated(levelFive), profiles[1]]);
+
+    expect(buttonNames()).toEqual([TEXT.playAgain, TEXT.backToBox]);
+    expect(screen.getByText(TEXT.anotherGame)).toBeDefined();
+  });
+
+  it('does not offer the party of a sibling', () => {
+    renderEnd([anna, luca], [1], [profiles[0], { ...profiles[1], stars: 20 }]);
+
+    expect(buttonNames()).toEqual([TEXT.playAgain, TEXT.backToBox]);
   });
 
   it('marks a tie of two as long and a result with many names as crowded too', () => {
