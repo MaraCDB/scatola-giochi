@@ -363,3 +363,21 @@
     --gift-height: 80px;
   }
 }
+
+@container final (max-width: 399px) and (max-height: 250px) {
+  .final-sheet:has(.end-gift) {
+    --side: 100px;
+    --rest-height: 176px;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .final-next:has(.end-gift) {
+    flex: none;
+  }
+
+  .final-sheet[data-crowded] .end-gift,
+  .final-sheet .end-gift {
+    --gift-height: 68px;
+  }
+}
