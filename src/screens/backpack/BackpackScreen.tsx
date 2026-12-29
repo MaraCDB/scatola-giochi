@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { TEXT } from '../../content/text.it';
-import type { ItemId, Profile } from '../../data/model';
+import type { ItemId, Profile, Slots } from '../../data/model';
 import { Artwork } from '../../ui/Artwork';
 import { BoxFrame } from '../../ui/BoxFrame';
 import { ChildButton } from '../../ui/ChildButton';
@@ -11,6 +11,7 @@ import { useTapSettle } from '../../ui/useTapSettle';
 import { useViewFocus } from '../../ui/useViewFocus';
 import { BackgroundSample, FrameSample, PRIZE_TABS, PrizeShelf, ProfilePawn, type PrizeTab } from './PrizeShelf';
 import { SlotGrid } from './SlotGrid';
+import { swapSlots } from './slots';
 import { useFavourites } from './use-favourites';
 import '../screens.css';
 import '../../games/shared/game-screen.css';
@@ -33,11 +34,16 @@ export function BackpackScreen({ profile, onChange, onBack }: BackpackScreenProp
   const isLeftoverTap = useTapSettle(profile.id);
   const [tab, setTab] = useState<PrizeTab>('item');
   const hasLeft = useRef(false);
-  const favourites = useFavourites(
-    profile.slots,
-    (change) => onChange((current) => ({ ...current, slots: change(current.slots) })),
-    () => setTab('item'),
-  );
+  const favourites = useFavourites(profile.slots, changeSlots, () => setTab('item'));
+
+  function changeSlots(change: (slots: Slots) => Slots) {
+    onChange((current) => ({ ...current, slots: change(current.slots) }));
+  }
+
+  function dropSlot(from: number, to: number) {
+    changeSlots((current) => swapSlots(current, from, to));
+    favourites.cancel();
+  }
 
   function back() {
     if (hasLeft.current || isLeftoverTap()) return;
@@ -104,6 +110,8 @@ export function BackpackScreen({ profile, onChange, onBack }: BackpackScreenProp
               held={favourites.held}
               isWaiting={favourites.waiting !== null}
               onPress={pressSlot}
+              onDragStart={favourites.cancel}
+              onDrop={dropSlot}
             />
             <p class="visually-hidden" role="status">
               {favourites.waiting && TEXT.slotsFull}

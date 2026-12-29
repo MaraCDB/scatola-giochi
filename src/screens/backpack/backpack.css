@@ -44,11 +44,17 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   width: min(100%, 270px);
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .backpack-slots > .slot {
   min-height: 0;
   aspect-ratio: 1;
+}
+
+.backpack-slots > .slot[aria-pressed] {
+  touch-action: none;
 }
 
 :where(.backpack-slots > .slot) {
@@ -58,7 +64,7 @@
   cursor: pointer;
 }
 
-.backpack-slots > .slot[aria-pressed='true'] {
+.backpack-slots > .slot:is([aria-pressed='true'], [data-drag='over']) {
   --rest-shadow: 0 0 0 4px #fff;
   border-color: #141414;
   background: #ffe27a;
@@ -86,6 +92,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .backpack-slots[data-waiting] > .slot {
+    --rest-shadow: 0 0 0 1px #fff, 0 0 0 3px #141414;
     animation: none;
   }
 }
@@ -94,6 +101,28 @@
   inset: 4px;
   width: calc(100% - 8px);
   height: calc(100% - 8px);
+  pointer-events: none;
+}
+
+.backpack-mine:has(.drag-layer) {
+  position: relative;
+  z-index: 5;
+}
+
+.drag-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.drag-picture {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 8px 6px #0006);
 }
 
 .backpack-tabs {

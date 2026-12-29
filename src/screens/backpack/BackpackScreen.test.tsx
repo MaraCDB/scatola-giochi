@@ -298,6 +298,24 @@ describe('BackpackScreen', () => {
     expect(savedProfile().slots).toEqual(fullSlots);
   });
 
+  it('saves a dragged item and drops the wait', async () => {
+    HTMLElement.prototype.setPointerCapture = vi.fn();
+    document.elementFromPoint = () => places()[1];
+    const { tap } = await openBackpack({ stars: STARS_FOR_LEVEL[6], slots: fullSlots });
+    await tap(shelfItem(ITEM_NAMES.crown));
+    await fireEvent.pointerDown(places()[0], { pointerId: 1, button: 0, clientX: 0, clientY: 0 });
+    await fireEvent.pointerMove(places()[0], { pointerId: 1, clientX: 20, clientY: 0 });
+
+    expect(status()).toBe('');
+
+    await fireEvent.pointerUp(places()[0], { pointerId: 1, clientX: 20, clientY: 0 });
+
+    expect(savedProfile().slots).toEqual(['cat', 'die', 'yarn', 'cow', 'dragon', 'rocket']);
+    expect(places()[0].getAttribute('aria-pressed')).toBe('false');
+    Reflect.deleteProperty(HTMLElement.prototype, 'setPointerCapture');
+    Reflect.deleteProperty(document, 'elementFromPoint');
+  });
+
   it('does not select a locked item', async () => {
     const { tap } = await openBackpack({ stars: STARS_FOR_LEVEL[6], slots: fullSlots });
     const locked = () => shelfItem(TEXT.lockedPrize(ITEM_NAMES.fish, 8));
