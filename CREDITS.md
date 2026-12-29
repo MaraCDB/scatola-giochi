@@ -28,6 +28,7 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-2
 
 | Immagine | File |
 | --- | --- |
+| Logo del gioco | `materials/brand/logo-card.webp` |
 | Gatto | `src/assets/art/item/cat.webp` |
 | Mucca | `src/assets/art/item/cow.webp` |
 | Gomitolo | `src/assets/art/item/yarn.webp` |
