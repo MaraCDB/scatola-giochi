@@ -19,7 +19,7 @@ export function GameShelf({ games, onPlay }: GameShelfProps) {
           <ChildButton key={index} class="game-package" label={title} onPress={() => onPlay(game)}>
             <span class="package-top" style={{ background: packageColors.light }}>
               <span class="package-art" aria-hidden="true">
-                <span class="package-picture">{packagePicture()}</span>
+                {packagePicture()}
               </span>
               <span class="package-name">{title}</span>
             </span>

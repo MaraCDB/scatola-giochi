@@ -25,8 +25,8 @@ type BoxScreenProps = {
 
 /**
  * The child's box, the home screen of a profile, with only the games inside. The profile is behind a button that opens
- * it over the box: a tab on a portrait screen, otherwise the top of a column that also holds the way out. `onLeave` is
- * called at most once. While `isLeaving` it is inert and the panel over the box is gone.
+ * it over the box. That button, the way out and the sound are a row above the box on a portrait screen, otherwise a
+ * column beside it. `onLeave` is called at most once. While `isLeaving` it is inert and the panel over the box is gone.
  */
 export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay }: BoxScreenProps) {
   const focusTarget = useViewFocus(profile.id);
@@ -87,18 +87,12 @@ export function BoxScreen({ profile, games, isLeaving, onLeave, onPlay }: BoxScr
           onClick={open}
         >
           <Artwork kind="avatar" id={profile.avatar} />
-          {!isPortrait && (
-            <>
-              <span class="level-badge">{starProgress(profile.stars).level}</span>
-              <Icon name="forward" />
-            </>
-          )}
+          <span class="level-badge">{starProgress(profile.stars).level}</span>
+          <Icon name="forward" />
         </button>
-        {!isPortrait && (
-          <ChildButton class="box-leave" label={TEXT.leaveBox} onPress={leave}>
-            <Icon name="door" />
-          </ChildButton>
-        )}
+        <ChildButton class="box-leave" label={TEXT.leaveBox} onPress={leave}>
+          <Icon name="door" />
+        </ChildButton>
         <MuteButton isLeftoverTap={isLeftoverTap} />
         <BoxFrame boxStyle={profile.boxStyle} frame={profile.frame} background={profile.background}>
           <GameShelf games={games} onPlay={play} />

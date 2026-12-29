@@ -65,20 +65,29 @@
   left: auto;
 }
 
+.box-screen[data-portrait] .box-stage > .box-leave {
+  top: max(14px, env(safe-area-inset-top));
+  right: calc(max(14px, env(safe-area-inset-right)) + 60px);
+  bottom: auto;
+  left: auto;
+}
+
 .profile-tab {
   position: absolute;
   z-index: 5;
   top: max(14px, env(safe-area-inset-top));
   left: -3px;
   box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  width: 78px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   height: 64px;
-  padding: 0;
+  padding: 0 12px 0 10px;
   border: 3px solid var(--text);
   border-radius: 0 34px 34px 0;
   background: #fff;
+  color: var(--text);
+  font: inherit;
   cursor: pointer;
 }
 
@@ -89,13 +98,13 @@
 
 .box-screen:not([data-portrait]) .profile-tab {
   left: var(--column-left);
+  display: grid;
+  place-items: center;
   gap: 2px;
   width: 64px;
   height: auto;
   padding: 3px 0;
   border-radius: 14px;
-  color: var(--text);
-  font: inherit;
 }
 
 .box-screen:not([data-portrait]) .profile-tab > .artwork {

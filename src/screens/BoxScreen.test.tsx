@@ -69,11 +69,12 @@ describe('BoxScreen', () => {
     expect(container.querySelector<HTMLElement>('.profile-favourites')?.dataset.background).toBe('night');
   });
 
-  it('keeps the profile closed in landscape, behind a column of three buttons', () => {
+  it.each(ORIENTATIONS)('keeps the profile closed in %s, with its level, the way out and the sound outside the box', (_name, queries) => {
+    stubMedia(...queries);
     const { container } = renderBox({ stars: 4 });
-    const column = [...container.querySelectorAll('.box-stage > button')];
+    const buttons = [...container.querySelectorAll('.box-stage > button')];
 
-    expect(column.map((button) => button.getAttribute('aria-label'))).toEqual([
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
       TEXT.myProfile,
       TEXT.leaveBox,
       TEXT.muteSound,
@@ -82,14 +83,6 @@ describe('BoxScreen', () => {
     expect(profileButton().querySelector('.level-badge')?.textContent).toBe('2');
     expect(profileButton().querySelector('.icon')).not.toBeNull();
     expect(screen.queryByRole('complementary')).toBeNull();
-  });
-
-  it('shows only the face on the tab in portrait, with no way out beside it', () => {
-    stubMedia(PORTRAIT_QUERY);
-    renderBox();
-
-    expect(profileButton().querySelector('.level-badge, .icon')).toBeNull();
-    expect(screen.queryByRole('button', { name: TEXT.leaveBox })).toBeNull();
   });
 
   it.each(ORIENTATIONS)('opens the profile in %s and gives the focus back after Escape', async (_name, queries) => {
@@ -152,7 +145,8 @@ describe('BoxScreen', () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it('leaves from the column only once on a double tap', () => {
+  it.each(ORIENTATIONS)('leaves in %s only once on a double tap of the way out', (_name, queries) => {
+    stubMedia(...queries);
     const onLeave = vi.fn();
     renderBox({}, vi.fn(), onLeave);
     takeClock()();

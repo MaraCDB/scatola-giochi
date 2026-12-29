@@ -17,6 +17,12 @@
   --slot-border: 3px solid #141414;
   --slot-radius: 0px;
   --slot-shadow: 0 0 #0000;
+  --package-border: 4px solid #141414;
+  --package-outline: none;
+  --package-side-border: 4px solid #141414;
+  --package-radius: 0px;
+  --package-shadow: 5px 5px 0 #141414;
+  --package-depth: 5px;
   --line: #141414;
   --sky: #bcd6ff;
   --grass: #ffc61a;

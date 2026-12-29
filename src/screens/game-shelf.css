@@ -1,11 +1,14 @@
 .game-shelf {
+  --shelf-gap: 12px;
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: minmax(64px, 1fr);
-  gap: 12px;
+  gap: calc(var(--shelf-gap) + var(--package-depth));
   min-height: 0;
-  padding: 12px;
+  padding: var(--shelf-gap);
+  padding-right: calc(var(--shelf-gap) + var(--package-depth));
+  padding-bottom: calc(var(--shelf-gap) + var(--package-depth));
   overflow-y: auto;
   scrollbar-color: #0007 transparent;
   scrollbar-width: thin;
@@ -25,10 +28,10 @@
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--package-radius);
   background: none;
-  color: #141414;
-  container-type: inline-size;
+  color: var(--text);
+  container-type: size;
 }
 
 .package-top {
@@ -37,94 +40,105 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
   min-height: 0;
-  padding: 8px 6px;
   overflow: hidden;
-  border: 3px solid #141414;
-  border-radius: 10px;
+  border: var(--package-border);
+  border-radius: var(--package-radius);
+  box-shadow: var(--package-outline);
 }
 
 .package-side {
-  flex: 0 0 32px;
+  flex: 0 0 26px;
   margin-top: -10px;
-  border: 3px solid #141414;
-  border-radius: 0 0 10px 10px;
-  box-shadow: 0 6px 7px #0006;
+  border: var(--package-side-border);
+  border-radius: 0 0 var(--package-radius) var(--package-radius);
+  box-shadow: var(--package-shadow);
 }
 
 .package-art {
-  display: grid;
+  position: relative;
   flex: 1;
-  align-self: stretch;
-  place-items: center;
   min-height: 0;
+  overflow: hidden;
   container-type: size;
 }
 
-.package-picture {
-  position: relative;
-  width: min(440px, 94cqw, 94cqh);
-  aspect-ratio: 1;
-  container-type: inline-size;
-}
-
-.package-picture > * {
+.package-art > .path-board {
   position: absolute;
-  display: block;
-  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh * var(--board-ratio));
+  border-radius: 0;
+  translate: -50% -50%;
 }
 
-.package-board {
-  box-sizing: border-box;
-  top: 4%;
-  left: 0;
-  width: 83%;
-  aspect-ratio: auto;
-  border: 2cqw solid #fff;
-  border-radius: 4cqw;
-  box-shadow: 0 3px 5px #0005;
-  rotate: -5deg;
-}
-
-.package-spiral {
-  top: 2%;
-  left: 6%;
-  width: 68%;
-}
-
-.package-goose {
-  right: 0;
-  bottom: 0;
-  width: 46%;
-  aspect-ratio: 338 / 400;
+.package-art > .path-board > .artwork {
+  border-radius: 0;
 }
 
 .package-die {
-  right: -3%;
-  bottom: 0;
-  width: 41%;
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  width: min(40cqw, 40cqh);
+  aspect-ratio: 1;
+}
+
+.package-table {
+  --columns: 3;
+  --rows: 2;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), min(92cqw / var(--columns), 92cqh / var(--rows)));
+  place-content: space-evenly;
 }
 
 .package-card {
-  width: 58%;
-  filter: drop-shadow(0 3px 2px #0006);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 2px #0005);
+  rotate: -4deg;
 }
 
-.package-card-back {
-  top: 5%;
-  left: 0;
-  rotate: -10deg;
+.package-card:nth-child(2n) {
+  rotate: 4deg;
 }
 
-.package-card-face {
-  top: 30%;
-  left: 40%;
-  rotate: 10deg;
+.package-card:nth-child(3n) {
+  rotate: 6deg;
+}
+
+.package-card:nth-child(n + 7) {
+  display: none;
+}
+
+@container (min-aspect-ratio: 17 / 10) {
+  .package-table {
+    --columns: 4;
+  }
+
+  .package-card:nth-child(n + 7) {
+    display: block;
+  }
+}
+
+@container (max-aspect-ratio: 7 / 10) {
+  .package-table {
+    --columns: 2;
+    --rows: 4;
+  }
+
+  .package-card:nth-child(n + 7) {
+    display: block;
+  }
 }
 
 .package-name {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 7px 6px 8px;
+  border-top: var(--package-border);
   font-size: clamp(19px, 9cqw, 40px);
   line-height: 1.02;
   text-align: center;
@@ -149,10 +163,6 @@
 }
 
 @container stage (min-width: 600px) and (min-height: 500px) {
-  .package-side {
-    flex-basis: clamp(32px, 14%, 84px);
-  }
-
   .game-shelf[data-layout='fill'] .package-name {
     font-size: clamp(19px, 11cqw, 40px);
   }
@@ -160,18 +170,19 @@
 
 @container stage (orientation: portrait) and (max-height: 720px) {
   .game-shelf[data-layout='fill'] {
-    gap: 8px;
-    padding: 8px;
+    --shelf-gap: 8px;
   }
 
   .game-shelf[data-layout='fill'] .package-top {
     flex-direction: row;
-    gap: 6px;
-    padding: 4px 6px;
   }
 
   .game-shelf[data-layout='fill'] .package-name {
     flex: 0 0 45%;
+    padding: 0 6px;
+    font-size: clamp(19px, min(9cqw, 28cqh), 40px);
+    border-top: 0;
+    border-left: var(--package-border);
   }
 }
 

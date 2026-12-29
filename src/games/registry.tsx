@@ -1,6 +1,6 @@
 import type { ComponentType, JSX } from 'preact';
 import { TEXT } from '../content/text.it';
-import type { BoxStyle, GameId, GameSize, GameStates, Seat } from '../data/model';
+import type { BoxStyle, GameId, GameSize, GameStates, ItemId, Seat } from '../data/model';
 import { Artwork } from '../ui/Artwork';
 import { GooseBoard } from './goose/GooseBoard';
 import { GooseScreen } from './goose/GooseScreen';
@@ -34,6 +34,8 @@ export interface GameDefinition<Game extends GameId> {
   Screen: ComponentType<GameScreenProps<Game>>;
 }
 
+const MEMORY_PACKAGE_CARDS: readonly (ItemId | null)[] = [null, 'fish', null, 'cat', 'die', null, 'fish', null];
+
 export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
   snakes: {
     title: TEXT.snakesName,
@@ -46,9 +48,7 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
     packageColors: { light: '#bfe3f5', strong: '#2f8f83' },
     packagePicture: () => (
       <>
-        <span class="package-board">
-          <SnakesBoard size="small" />
-        </span>
+        <SnakesBoard size="small" />
         <span class="package-die">
           <Artwork kind="item" id="die" />
         </span>
@@ -67,16 +67,7 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
       <GooseBoard size={saved.size} seats={saved.seats} positions={saved.positions} restingSeats={saved.resting} />
     ),
     packageColors: { light: '#f9ccd3', strong: '#c64b66' },
-    packagePicture: () => (
-      <>
-        <span class="package-board package-spiral">
-          <GooseBoard size="small" />
-        </span>
-        <span class="package-goose">
-          <Artwork kind="figure" id="mother-goose" />
-        </span>
-      </>
-    ),
+    packagePicture: () => <GooseBoard size="small" />,
     Screen: GooseScreen,
   },
   memory: {
@@ -94,14 +85,13 @@ export const GAMES: { readonly [Game in GameId]: GameDefinition<Game> } = {
     ),
     packageColors: { light: '#ffd98a', strong: '#ef8a2b' },
     packagePicture: () => (
-      <>
-        <span class="package-card package-card-back">
-          <CardFace item={null} />
-        </span>
-        <span class="package-card package-card-face">
-          <CardFace item="fish" />
-        </span>
-      </>
+      <span class="package-table">
+        {MEMORY_PACKAGE_CARDS.map((item, index) => (
+          <span key={index} class="package-card">
+            <CardFace item={item} />
+          </span>
+        ))}
+      </span>
     ),
     Screen: MemoryScreen,
   },

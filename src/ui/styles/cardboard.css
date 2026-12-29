@@ -16,6 +16,12 @@
   --slot-border: 2px dashed #7b5530;
   --slot-radius: 5px;
   --slot-shadow: 0 0 #0000;
+  --package-border: 2px solid #5e3f20;
+  --package-outline: none;
+  --package-side-border: 2px solid #5e3f20;
+  --package-radius: 4px;
+  --package-shadow: 0 6px 7px #0006;
+  --package-depth: 0px;
   --line: #5e3f20;
   --sky: #7ec8e3;
   --grass: #6cb04a;

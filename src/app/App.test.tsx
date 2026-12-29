@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/preact';
+import { act, fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSoundPlayer } from '../audio/sound-player';
 import { renderSound, SOUND_IDS } from '../audio/synth';
@@ -519,7 +519,8 @@ describe('the lid of the box', () => {
     await advance(LID_MOTION_MS);
     await tap(TEXT.myProfile);
 
-    await tap(TEXT.leaveBox);
+    const panel = within(screen.getByRole('complementary', { name: TEXT.myProfile }));
+    await traverse(() => tapOnScreen(panel.getByRole('button', { name: TEXT.leaveBox })));
 
     expect(container.querySelector('[data-lid-motion="closing"]')).not.toBeNull();
     expect(container.querySelector('.profile-panel')).toBeNull();
