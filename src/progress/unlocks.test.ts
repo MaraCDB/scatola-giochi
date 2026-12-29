@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { GAME_SIZES } from '../data/model';
+import { BOX_STYLES, GAME_SIZES, type Profile } from '../data/model';
 import { makeProfiles } from '../test/render-app';
-import { sizeLevel, unlocked } from './unlocks';
+import { boxStyleLevel, chooseBoxStyle, prizeLevel, sizeLevel, unlocked } from './unlocks';
 
 const [anna] = makeProfiles('Anna');
 const LEVEL_TOTALS = [0, 2, 6, 12, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170];
@@ -73,5 +73,48 @@ describe('sizeLevel', () => {
     { game: 'memory' as const, levels: [undefined, 3, 8] },
   ])('tells the level that opens each size of $game', ({ game, levels }) => {
     expect(GAME_SIZES.map((size) => sizeLevel(game, size))).toEqual(levels);
+  });
+});
+
+describe('prizeLevel', () => {
+  it('tells the level that wins a prize', () => {
+    expect(prizeLevel('item', 'die')).toBeUndefined();
+    expect(prizeLevel('avatar', 'rabbit')).toBe(11);
+    expect(prizeLevel('pawn', 'silver-dragon')).toBe(20);
+    expect(prizeLevel('frame', 'rope')).toBe(3);
+  });
+});
+
+describe('box styles', () => {
+  const tinAt = (level: number): Profile => ({ ...atLevel(level), startStyle: 'tin', boxStyle: 'tin' });
+  const levelsOf = (profile: Profile) => BOX_STYLES.map((style) => boxStyleLevel(profile, style));
+
+  it('closes the other two boxes before level 6', () => {
+    expect(levelsOf(tinAt(5))).toEqual([undefined, 6, 6]);
+  });
+
+  it('lets every box be touched until the second is chosen', () => {
+    expect(levelsOf(tinAt(7))).toEqual([undefined, undefined, undefined]);
+  });
+
+  it('keeps the first other box touched as the second one', () => {
+    const chosen = chooseBoxStyle(tinAt(7), 'print');
+
+    expect(chosen).toMatchObject({ secondStyle: 'print', boxStyle: 'print' });
+    expect(levelsOf(chosen)).toEqual([undefined, 11, undefined]);
+  });
+
+  it('opens the third box at level 11', () => {
+    expect(levelsOf({ ...tinAt(11), secondStyle: 'print' })).toEqual([undefined, undefined, undefined]);
+  });
+
+  it('does not take the starting box as the second one', () => {
+    expect(chooseBoxStyle(tinAt(7), 'tin')).toMatchObject({ secondStyle: null, boxStyle: 'tin' });
+  });
+
+  it('leaves the profile as it is for a closed box', () => {
+    const profile = tinAt(5);
+
+    expect(chooseBoxStyle(profile, 'print')).toBe(profile);
   });
 });

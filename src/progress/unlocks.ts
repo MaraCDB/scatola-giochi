@@ -27,14 +27,23 @@ export interface Unlocked {
   sizes: Record<GameId, GameSize[]>;
 }
 
+function openingLevel(matches: (reward: Reward) => boolean): number | undefined {
+  const opening = Object.entries(REWARDS).find(([, rewards]) => rewards.some(matches));
+  return opening && Number(opening[0]);
+}
+
 /**
  * Level that opens a size of a game, or `undefined` for a size open from the start.
  */
 export function sizeLevel(game: GameId, size: GameSize): number | undefined {
-  const opening = Object.entries(REWARDS).find(([, rewards]) =>
-    rewards.some((reward) => reward.kind === 'size' && reward.game === game && reward.id === size),
-  );
-  return opening && Number(opening[0]);
+  return openingLevel((reward) => reward.kind === 'size' && reward.game === game && reward.id === size);
+}
+
+/**
+ * Level that wins a prize, or `undefined` for a first prize.
+ */
+export function prizeLevel(kind: 'item' | 'avatar' | 'pawn' | 'frame' | 'background', id: string): number | undefined {
+  return openingLevel((reward) => reward.kind === kind && reward.id === id);
 }
 
 /**
@@ -67,4 +76,25 @@ export function unlocked(profile: Profile): Unlocked {
     sheets: idsOf('sheet'),
     sizes: { snakes: sizesOf('snakes'), goose: sizesOf('goose'), memory: sizesOf('memory') },
   };
+}
+
+/**
+ * Level that lets a profile touch a box style, or `undefined` if it can already. From the level of the second box,
+ * every style can be touched until that box is chosen.
+ */
+export function boxStyleLevel(profile: Profile, style: BoxStyle): number | undefined {
+  if (unlocked(profile).boxStyles.includes(style)) return undefined;
+  const awaited = profile.secondStyle === null ? 'second' : 'third';
+  const opening = openingLevel((reward) => reward.kind === 'boxStyle' && reward.id === awaited)!;
+  return starProgress(profile.stars).level < opening ? opening : undefined;
+}
+
+/**
+ * Profile using a box style, which also becomes the second one if that is still to be chosen. A closed style leaves
+ * the profile as it is.
+ */
+export function chooseBoxStyle(profile: Profile, style: BoxStyle): Profile {
+  if (boxStyleLevel(profile, style) !== undefined) return profile;
+  const isSecondChoice = profile.secondStyle === null && style !== profile.startStyle;
+  return { ...profile, boxStyle: style, secondStyle: isSecondChoice ? style : profile.secondStyle };
 }
