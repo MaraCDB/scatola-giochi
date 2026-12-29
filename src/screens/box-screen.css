@@ -158,11 +158,13 @@
   }
 }
 
-.child-view[data-lid-motion] > .box-screen {
+.child-view[data-lid-motion] > .box-screen,
+.child-view[data-lid-motion] > .party {
   animation: box-appear var(--lid-motion-duration) linear both;
 }
 
-.child-view[data-lid-motion='closing'] > .box-screen {
+.child-view[data-lid-motion='closing'] > .box-screen,
+.child-view[data-lid-motion='closing'] > .party {
   animation-direction: reverse;
 }
 

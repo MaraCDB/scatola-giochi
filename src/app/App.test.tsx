@@ -9,7 +9,8 @@ import { makeFakeAudio } from '../test/fake-audio';
 import { stubMedia } from '../test/media';
 import { createGoose } from '../games/goose/rules';
 import { createSnakes } from '../games/snakes/rules';
-import { createTapper, makeProfiles, renderApp, saveData } from '../test/render-app';
+import { celebrated, createTapper, makeFullStorage, makeProfiles, renderApp, saveData } from '../test/render-app';
+import { INTO_BACKPACK_MS } from '../screens/party/PartyScreen';
 import { PORTRAIT_QUERY } from '../ui/media';
 import { LID_MOTION_MS } from './use-lid-motion';
 
@@ -295,6 +296,7 @@ describe('the way into a game', () => {
     renderApp();
 
     await tap('Anna');
+    await tap(TEXT.backToBox);
     await tap(TEXT.myProfile);
 
     expect(screen.getByRole('img', { name: TEXT.levelStatus(2, 0, 4) })).toBeDefined();
@@ -334,6 +336,7 @@ describe('the way into a game', () => {
   it('sets the stars of the address once, when the box is first opened', async () => {
     window.history.replaceState(null, '', '/?stars=30');
     const { tap } = await openBox();
+    await tap(TEXT.backToBox);
     await tap(TEXT.myProfile);
     expect(screen.getByRole('img', { name: TEXT.levelStatus(6, 0, 10) })).toBeDefined();
     await tap(TEXT.closeProfile);
@@ -342,8 +345,9 @@ describe('the way into a game', () => {
     localStorage.setItem(DATA_KEY, JSON.stringify(stored));
 
     await tap(TEXT.leaveBox);
-    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Anna' })).toBeDefined());
+    await vi.waitFor(() => expect(document.querySelector('.box-screen')).toBeNull(), { timeout: 3000 });
     await tap('Anna');
+    await tap(TEXT.backToBox);
     await tap(TEXT.myProfile);
 
     expect(screen.getByRole('img', { name: TEXT.levelStatus(6, 3, 10) })).toBeDefined();
@@ -525,5 +529,199 @@ describe('the lid of the box', () => {
     expect(container.querySelector('[data-lid-motion="closing"]')).not.toBeNull();
     expect(container.querySelector('.profile-panel')).toBeNull();
     expect(container.querySelector('.profile-shade')).toBeNull();
+  });
+});
+
+describe('the level party', () => {
+  let tap: ReturnType<typeof createTapper>;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+    localStorage.clear();
+  });
+
+  const [anna, bruno] = makeProfiles('Anna', 'Bruno');
+  const STARS_FOR_LEVEL = { 2: 2, 3: 6, 4: 12, 5: 20, 6: 30, 11: 80 } as const;
+
+  const advance = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+
+  async function leaveBox() {
+    const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+    await tap(TEXT.leaveBox);
+    await advance(5);
+    await popped;
+    await advance(LID_MOTION_MS);
+  }
+
+  async function goBack() {
+    const popped = new Promise((resolve) => window.addEventListener('popstate', resolve, { once: true }));
+    await act(() => window.history.back());
+    await advance(5);
+    await popped;
+  }
+
+  async function open(name: string) {
+    await tap(name);
+    await advance(LID_MOTION_MS);
+  }
+
+  function renderSaved(profiles: (typeof anna)[], storage?: Storage) {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    saveData({ profiles });
+    tap = createTapper();
+    return renderApp(storage);
+  }
+
+  async function openBoxWith(changes: Partial<typeof anna>, storage?: Storage) {
+    const view = renderSaved([{ ...anna, ...changes }], storage);
+    await open('Anna');
+    return view;
+  }
+
+  const partyLevel = () => Number(document.querySelector('.party .big-shield')?.textContent ?? 0);
+  const box = () => document.querySelector('.box-screen');
+  const storedAnna = () => JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0];
+
+  async function openParcels() {
+    for (const parcel of document.querySelectorAll('.parcel')) await tap(parcel);
+    await tap(TEXT.next);
+  }
+
+  async function finishParty() {
+    await openParcels();
+    await advance(INTO_BACKPACK_MS);
+  }
+
+  it('shows the party before the open box', async () => {
+    await openBoxWith({ stars: STARS_FOR_LEVEL[2] });
+
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: TEXT.levelParty('Anna', 2) }));
+    expect(document.querySelector('.child-view > main.party')).not.toBeNull();
+    expect(box()).toBeNull();
+  });
+
+  it('celebrates several levels from the lowest', async () => {
+    await openBoxWith({ stars: STARS_FOR_LEVEL[4] });
+    const levels = [];
+
+    while (partyLevel()) {
+      levels.push(partyLevel());
+      await finishParty();
+    }
+
+    expect(levels).toEqual([2, 3, 4]);
+  });
+
+  it('opens the box when the parties are over', async () => {
+    await openBoxWith({ stars: STARS_FOR_LEVEL[2] });
+
+    await finishParty();
+
+    expect(document.querySelector('.party')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: TEXT.boxOf('Anna') }));
+    expect(storedAnna().celebratedLevel).toBe(2);
+  });
+
+  it('does not repeat a finished party', async () => {
+    await openBoxWith({ stars: STARS_FOR_LEVEL[2] });
+    await finishParty();
+    await leaveBox();
+
+    await open('Anna');
+
+    expect(partyLevel()).toBe(0);
+    expect(box()).not.toBeNull();
+  });
+
+  it('goes to the open box from home and shows the party again at the next opening', async () => {
+    const { container } = await openBoxWith({ stars: STARS_FOR_LEVEL[2] });
+
+    await tap(TEXT.backToBox);
+    expect(box()).not.toBeNull();
+    await tap(TEXT.myProfile);
+    await tap(TEXT.myBackpack);
+    await goBack();
+    expect(partyLevel()).toBe(0);
+    await tap(TEXT.memoryName);
+    await goBack();
+    expect(partyLevel()).toBe(0);
+    await leaveBox();
+    await open('Anna');
+    expect(partyLevel()).toBe(2);
+
+    await goBack();
+    expect(container.querySelector('[data-lid-motion="closing"]')).not.toBeNull();
+    expect(container.querySelector('main.party')?.hasAttribute('inert')).toBe(true);
+    await advance(LID_MOTION_MS);
+    expect(partyLevel()).toBe(0);
+    expect(screen.getByRole('button', { name: 'Anna' })).toBeDefined();
+    expect(storedAnna().celebratedLevel).toBe(1);
+  });
+
+  it('keeps the finished levels when left midway', async () => {
+    await openBoxWith({ stars: STARS_FOR_LEVEL[3] });
+    await finishParty();
+    await tap(document.querySelector('.parcel')!);
+
+    await tap(TEXT.backToBox);
+
+    expect(box()).not.toBeNull();
+    expect(storedAnna().celebratedLevel).toBe(2);
+    await leaveBox();
+    await open('Anna');
+    expect(partyLevel()).toBe(3);
+  });
+
+  it('waits for the sibling to open the box', async () => {
+    renderSaved([{ ...anna, stars: STARS_FOR_LEVEL[2] }, bruno]);
+
+    await open('Bruno');
+    expect(partyLevel()).toBe(0);
+    expect(box()).not.toBeNull();
+    await leaveBox();
+    await open('Anna');
+
+    expect(partyLevel()).toBe(2);
+  });
+
+  it('celebrates the third box after the second is chosen', async () => {
+    await openBoxWith({ ...celebrated({ ...anna, stars: STARS_FOR_LEVEL[5] }), stars: STARS_FOR_LEVEL[11] });
+    expect(partyLevel()).toBe(6);
+    await openParcels();
+    await tap(screen.getByRole('button', { name: STYLE_NAMES.tin }));
+    await tap(TEXT.next);
+    expect(document.querySelector('.into')).not.toBeNull();
+    await advance(INTO_BACKPACK_MS);
+    while (partyLevel() < 11) await finishParty();
+
+    for (const parcel of document.querySelectorAll('.parcel')) await tap(parcel);
+
+    expect(screen.getByRole('button', { name: STYLE_NAMES.print })).toBeDefined();
+  });
+
+  it('ends the party when saving fails', async () => {
+    await openBoxWith({ stars: STARS_FOR_LEVEL[2] }, makeFullStorage());
+
+    await finishParty();
+
+    expect(box()).not.toBeNull();
+    expect(screen.getByRole('alert').textContent).toBe(TEXT.storageProblems['not-saved']);
+    await leaveBox();
+    await open('Anna');
+    expect(partyLevel()).toBe(0);
+  });
+
+  it('goes back to the lid when the child is gone', async () => {
+    const { store } = await openBoxWith({ stars: STARS_FOR_LEVEL[2] });
+
+    await act(() => store.update((data) => ({ ...data, profiles: [] })));
+
+    expect(screen.getByRole('heading', { name: TEXT.appName })).toBeDefined();
+    expect(document.querySelector('.party')).toBeNull();
   });
 });

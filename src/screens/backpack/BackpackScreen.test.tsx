@@ -13,7 +13,7 @@ import {
 import { BOX_STYLES, ITEM_IDS, PAWN_IDS, type AppData, type Profile } from '../../data/model';
 import { DATA_KEY } from '../../data/storage';
 import { createSnakes } from '../../games/snakes/rules';
-import { createTapper, makeFullStorage, makeProfiles, renderApp, saveData } from '../../test/render-app';
+import { celebrated, createTapper, makeFullStorage, makeProfiles, renderApp, saveData } from '../../test/render-app';
 
 const [anna] = makeProfiles('Anna');
 const STARS_FOR_LEVEL = { 2: 2, 3: 6, 6: 30, 13: 100 } as const;
@@ -22,7 +22,7 @@ const savedProfile = (): Profile => (JSON.parse(localStorage.getItem(DATA_KEY) a
 
 async function openBox(changes: Partial<Profile> = {}, storage: Storage = localStorage) {
   const tap = createTapper();
-  saveData({ profiles: [{ ...anna, ...changes }] });
+  saveData({ profiles: [celebrated({ ...anna, ...changes })] });
   const view = renderApp(storage);
   await tap('Anna');
   return { ...view, tap };
@@ -216,7 +216,7 @@ describe('BackpackScreen', () => {
   });
 
   it('shows the choice when saving fails', async () => {
-    saveData({ profiles: [{ ...anna, stars: STARS_FOR_LEVEL[3] }] });
+    saveData({ profiles: [celebrated({ ...anna, stars: STARS_FOR_LEVEL[3] })] });
     const tap = createTapper();
     renderApp(makeFullStorage());
     await tap('Anna');

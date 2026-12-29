@@ -5,14 +5,22 @@ import { App } from '../app/App';
 import { SoundContext } from '../audio/sound-context';
 import type { SoundPlayer } from '../audio/sound-player';
 import { TEXT } from '../content/text.it';
-import { emptyAppData, type AppData } from '../data/model';
+import { emptyAppData, type AppData, type Profile } from '../data/model';
 import { createProfile } from '../data/profiles';
 import { DATA_KEY } from '../data/storage';
 import { createStore } from '../data/store';
 import { StoreContext } from '../data/store-context';
+import { markCelebrated, pendingCelebration } from '../progress/celebration';
 
 export function makeProfiles(...names: string[]) {
   return names.map((name) => createProfile({ name, avatar: 'cat', startStyle: 'cardboard' }, new Date('2026-12-26')));
+}
+
+/**
+ * The profile with every party it is waiting for already seen.
+ */
+export function celebrated(profile: Profile): Profile {
+  return pendingCelebration(profile).reduce((current, party) => markCelebrated(current, party.level), profile);
 }
 
 export function saveData(changes: Partial<AppData>) {

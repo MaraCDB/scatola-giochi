@@ -21,6 +21,8 @@ import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
 import { StorageWarning } from '../screens/StorageWarning';
 import { BackpackScreen } from '../screens/backpack/BackpackScreen';
+import { PartyScreen } from '../screens/party/PartyScreen';
+import { markCelebrated, pendingCelebration } from '../progress/celebration';
 import { finishGame } from '../progress/finish-game';
 import { DevelopmentRibbon } from '../ui/DevelopmentRibbon';
 import { withTrialGames } from './dev-games';
@@ -94,6 +96,7 @@ function Screens() {
   const route = useRoute(router);
   const { screen } = route;
   const { motion, boxProfileId, visit } = useLidMotion(route);
+  const [leftVisit, setLeftVisit] = useState<number | null>(null);
   const isAppStart = useRef(true);
   const starredIds = useRef(new Set<string>());
 
@@ -139,19 +142,45 @@ function Screens() {
     return <FirstRun problem={store.problem()} onComplete={createChild} onCancel={() => router.back()} />;
   }
 
+  function changeProfile(id: string, change: (profile: Profile) => Profile) {
+    store.update((data) => updateProfile(data, id, change));
+  }
+
+  function partyScreen(profile: Profile, onEnd?: () => void) {
+    const waiting = pendingCelebration(profile);
+    const [party] = waiting;
+    if (!party) return null;
+    return (
+      <PartyScreen
+        key={`${profile.id}-${visit}-${party.level}`}
+        profile={profile}
+        party={party}
+        lidMotion={lidMotion}
+        onChange={(change) => changeProfile(profile.id, change)}
+        onDone={() => {
+          changeProfile(profile.id, (current) => markCelebrated(current, party.level));
+          if (waiting.length === 1) onEnd?.();
+        }}
+        onLeave={() => setLeftVisit(visit)}
+      />
+    );
+  }
+
   function childScreen(profile: Profile) {
     if (screen.name === 'backpack') {
       return (
         <BackpackScreen
           key={profile.id}
           profile={profile}
-          onChange={(change) => store.update((data) => updateProfile(data, profile.id, change))}
+          onChange={(change) => changeProfile(profile.id, change)}
           onBack={() => router.back()}
         />
       );
     }
     const game = 'game' in screen ? screen.game : null;
     if (!game) {
+      const party = leftVisit === visit ? null : partyScreen(profile);
+      if (party) return party;
       return (
         <BoxScreen
           key={`${profile.id}-${visit}`}
