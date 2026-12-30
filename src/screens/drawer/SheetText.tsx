@@ -25,7 +25,7 @@ function SheetInstructions({ sheet }: { sheet: Exclude<Sheet, { kind: 'coloring'
       )}
       <section class="sheet-needs">
         <h2>{TEXT.sheetNeeds}</h2>
-        <ul>
+        <ul role="list">
           {sheet.needs.map((need) => (
             <li key={need}>{need}</li>
           ))}
@@ -33,7 +33,7 @@ function SheetInstructions({ sheet }: { sheet: Exclude<Sheet, { kind: 'coloring'
       </section>
       <section class="sheet-steps">
         <h2>{TEXT.sheetSteps}</h2>
-        <ol>
+        <ol role="list">
           {sheet.steps.map((step) => (
             <li key={step}>{step}</li>
           ))}

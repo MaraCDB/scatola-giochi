@@ -81,6 +81,8 @@ describe('router', () => {
     { screen: { name: 'unknown' }, profileId: 'one' },
     { screen: { name: 'play', game: 'chess' }, profileId: 'one' },
     { screen: { name: 'sheet', id: 'unknown' }, profileId: 'one' },
+    { screen: { name: 'sheet', id: '__proto__' }, profileId: 'one' },
+    { screen: { name: 'sheet', id: 'constructor' }, profileId: 'one' },
   ])('reads the unknown history state %j as the picker', (state) => {
     const router = create();
 

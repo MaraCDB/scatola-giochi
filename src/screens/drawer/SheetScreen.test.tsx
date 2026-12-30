@@ -202,6 +202,17 @@ describe('SheetScreen', () => {
     expect(await screen.findByText(TEXT.copied)).toBeDefined();
   });
 
+  it('ignores a leftover tap on the copy button', async () => {
+    const writeText = vi.fn(async () => {});
+    const { tap } = openInHomeApp(writeText);
+
+    await fireEvent.click(button(TEXT.copy));
+    expect(writeText).not.toHaveBeenCalled();
+
+    await tap(TEXT.copy);
+    expect(writeText).toHaveBeenCalledOnce();
+  });
+
   it.each([
     ['is refused', () => Promise.reject(new Error('refused'))],
     ['is missing', undefined],

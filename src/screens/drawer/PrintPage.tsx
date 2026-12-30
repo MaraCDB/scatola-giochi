@@ -8,7 +8,7 @@ import './print-sheet.css';
 /**
  * The A4 page of a sheet, invisible on the screen. While it is there, it is the only thing the browser prints.
  */
-export function PrintPage({ id, pageRef }: { id: SheetId; pageRef?: Ref<HTMLDivElement> }) {
+export function PrintPage({ id, pageRef }: { id: SheetId; pageRef: Ref<HTMLDivElement> }) {
   return createPortal(
     <div ref={pageRef} class="print-page">
       <SheetText id={id} />

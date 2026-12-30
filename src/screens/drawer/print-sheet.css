@@ -52,6 +52,10 @@
     margin: 16px 0;
   }
 
+  .print-page > .sheet-text[data-kind='recipe'] .sheet-picture {
+    height: 280px;
+  }
+
   .print-page > .sheet-text[data-kind='coloring'] {
     grid-template: auto 880px / minmax(0, 1fr);
   }
