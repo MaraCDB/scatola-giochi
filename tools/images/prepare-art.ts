@@ -3,6 +3,7 @@ import { dirname, join, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { AVATAR_IDS, BACKGROUND_IDS, BOARD_IDS, FIGURE_IDS, ITEM_IDS, PAWN_FIGURES, SHEET_IDS, SIGN_IDS } from '../../src/data/model.ts';
+import { floodFromEdges } from './holes.ts';
 import { alphaBounds, estimateBackground, keyMagenta, removeMagentaSpill, removeMagentaTint } from './keying.ts';
 import { fromRgba, readRgba } from './sharp-io.ts';
 import { isNearWhite, keyWhite } from './white-keying.ts';
@@ -153,7 +154,8 @@ export async function prepareFigure(input: Buffer): Promise<Buffer> {
 }
 
 /**
- * Converts a drawing to pure black lines on a transparent A4 portrait page.
+ * Converts a drawing to pure black lines on an A4 portrait page. The white around the drawing becomes transparent, the
+ * white enclosed by its lines stays opaque, so that its silhouette is a solid shape.
  */
 export async function prepareLineArt(input: Buffer): Promise<Buffer> {
   const drawing = await sharp(input)
@@ -163,8 +165,11 @@ export async function prepareLineArt(input: Buffer): Promise<Buffer> {
     .png()
     .toBuffer();
   const page = await readRgba(drawing);
-  const { rgba } = page;
-  for (let offset = 0; offset < rgba.length; offset += 4) rgba.set([0, 0, 0, 255 - rgba[offset]], offset);
+  const { rgba, width, height } = page;
+  const outside = floodFromEdges(width, height, (pixel) => rgba[pixel * 4] === 255);
+  outside.forEach((isOutside, pixel) => {
+    if (isOutside) rgba.fill(0, pixel * 4, pixel * 4 + 4);
+  });
   return fromRgba(page).webp({ lossless: true }).toBuffer();
 }
 

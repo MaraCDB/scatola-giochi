@@ -124,6 +124,20 @@ describe('prepareLineArt', () => {
     expect([...colours]).toEqual([0]);
     expect([...alphas].sort((a, b) => a - b)).toEqual([0, 255]);
   });
+
+  it('keeps the white enclosed by the lines', async () => {
+    const outlined = await sharp(await subjectOn('#ffffff', '#000000'))
+      .composite([{ input: block(60, 160, '#ffffff'), left: 60, top: 80 }])
+      .png()
+      .toBuffer();
+    const image = await readRgba(await prepareLineArt(outlined));
+    const colourAt = (x: number, y: number) => [...image.rgba.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4)];
+
+    expect([image.width, image.height]).toEqual([1240, 1754]);
+    expect([alphaAt(image, 0, 0), alphaAt(image, 60, 908), alphaAt(image, 700, 908)]).toEqual([0, 0, 0]);
+    expect(colourAt(155, 908)).toEqual([0, 0, 0, 255]);
+    expect(colourAt(279, 908)).toEqual([255, 255, 255, 255]);
+  });
 });
 
 describe('prepareFolder', () => {

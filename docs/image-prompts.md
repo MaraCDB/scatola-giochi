@@ -12,7 +12,7 @@ Note per Mara:
 
 ## Disegni da colorare
 
-Verticali e in bianco e nero, senza fondo magenta: il bianco diventa trasparente da solo.
+Verticali e in bianco e nero, senza fondo magenta: il bianco attorno al disegno diventa trasparente da solo, quello chiuso dentro le linee resta bianco.
 
 ### Il gatto con il gomitolo — `sheet/coloring-1`
 
