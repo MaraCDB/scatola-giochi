@@ -460,6 +460,22 @@ describe('the lid of the box', () => {
     expect(container.querySelector('.box-screen')).not.toBeNull();
   });
 
+  it('goes back to the open box without the lid', async () => {
+    const { container } = await openBoxOf('Anna');
+    await advance(LID_MOTION_MS);
+    await tap(TEXT.myProfile);
+    await tap(TEXT.myDrawer);
+
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: TEXT.myDrawer }));
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+
+    await traverse(() => tap(TEXT.back));
+
+    expect(screen.getByRole('heading', { level: 1, name: TEXT.boxOf('Anna') })).toBeDefined();
+    expect(container.querySelector('[data-lid-motion]')).toBeNull();
+    expect(container.querySelector('.box-lid')).toBeNull();
+  });
+
   it('changes at once with reduced motion', async () => {
     stubMedia('(prefers-reduced-motion: reduce)');
     const { container } = await openBoxOf('Anna');

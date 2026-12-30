@@ -92,6 +92,7 @@ export const TEXT = {
   emptySlot: 'Posto libero',
   emptySlotOpensBackpack: 'Posto libero, apri lo zaino',
   myBackpack: 'Il mio zaino',
+  myDrawer: 'Il mio cassetto',
   prizeTabs: {
     box: 'Scatole',
     item: 'Oggetti',

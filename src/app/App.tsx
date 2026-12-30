@@ -21,6 +21,7 @@ import { BoxScreen } from '../screens/BoxScreen';
 import { FirstRun } from '../screens/FirstRun';
 import { StorageWarning } from '../screens/StorageWarning';
 import { BackpackScreen } from '../screens/backpack/BackpackScreen';
+import { DrawerScreen } from '../screens/drawer/DrawerScreen';
 import { PartyScreen } from '../screens/party/PartyScreen';
 import { markCelebrated, pendingCelebration } from '../progress/celebration';
 import { finishGame } from '../progress/finish-game';
@@ -192,6 +193,16 @@ function Screens() {
         />
       );
     }
+    if (screen.name === 'drawer') {
+      return (
+        <DrawerScreen
+          key={profile.id}
+          profile={profile}
+          onOpen={(id) => router.go({ name: 'sheet', id })}
+          onBack={() => router.back()}
+        />
+      );
+    }
     const game = 'game' in screen ? screen.game : null;
     if (!game) {
       const party = leftVisit === visit ? null : partyScreen(profile);
@@ -205,6 +216,7 @@ function Screens() {
           onLeave={() => router.back()}
           onPlay={(chosen) => router.go({ name: 'setup', game: chosen })}
           onOpenBackpack={() => router.go({ name: 'backpack' })}
+          onOpenDrawer={() => router.go({ name: 'drawer' })}
         />
       );
     }

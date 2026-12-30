@@ -22,6 +22,7 @@ function renderBox(changes: Partial<typeof profile> = {}, onPlay = vi.fn(), onLe
       onLeave={onLeave}
       onPlay={onPlay}
       onOpenBackpack={vi.fn()}
+      onOpenDrawer={vi.fn()}
     />,
   );
 }

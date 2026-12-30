@@ -13,8 +13,8 @@ type PrizeButtonProps = {
 };
 
 /**
- * A prize on the shelf of the backpack, shown only as its picture and named `label` for screen readers. With `level`
- * it is still to be won: it shows that level instead of `badge` and ignores presses.
+ * A prize in the backpack or in the drawer, shown only as its picture and named `label` for screen readers. With
+ * `level` it is still to be won: it shows that level instead of `badge` and ignores presses.
  */
 export function PrizeButton({ label, pressed, waiting, level, onPress, children, badge }: PrizeButtonProps) {
   const isLocked = level !== undefined;

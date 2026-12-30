@@ -34,20 +34,32 @@ type ProfilePanelProps = {
   onExit(): void;
   onClose(): void;
   onOpenBackpack(): void;
+  onOpenDrawer(): void;
 };
 
 /**
  * The child's side of the box: face, name, level, favourite items, which play a short animation, the way to the
- * backpack, from its button or an empty place, and the way out. A panel over the box, which takes the focus when it
- * appears and is closed with `onClose`. `onExit` is called at every press of the way out.
+ * backpack, from its button or an empty place, the way to the drawer, and the way out. A panel over the box, which takes
+ * the focus when it appears and is closed with `onClose`. `onExit` is called at every press of the way out.
  */
-export function ProfilePanel({ profile, isLeftoverTap, onExit, onClose, onOpenBackpack }: ProfilePanelProps) {
+export function ProfilePanel({
+  profile,
+  isLeftoverTap,
+  onExit,
+  onClose,
+  onOpenBackpack,
+  onOpenDrawer,
+}: ProfilePanelProps) {
   const panel = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => panel.current!.focus(), []);
 
   function openBackpack() {
     if (!isLeftoverTap()) onOpenBackpack();
+  }
+
+  function openDrawer() {
+    if (!isLeftoverTap()) onOpenDrawer();
   }
 
   return (
@@ -84,9 +96,14 @@ export function ProfilePanel({ profile, isLeftoverTap, onExit, onClose, onOpenBa
               ),
             )}
           </div>
-          <ChildButton class="profile-backpack" label={TEXT.myBackpack} onPress={openBackpack}>
-            <Artwork kind="sign" id="backpack" />
-          </ChildButton>
+          <div class="panel-pair">
+            <ChildButton label={TEXT.myBackpack} onPress={openBackpack}>
+              <Artwork kind="sign" id="backpack" />
+            </ChildButton>
+            <ChildButton label={TEXT.myDrawer} onPress={openDrawer}>
+              <Artwork kind="sign" id="drawer" />
+            </ChildButton>
+          </div>
         </div>
       </div>
       <ChildButton class="profile-exit" label={TEXT.leaveBox} onPress={onExit}>

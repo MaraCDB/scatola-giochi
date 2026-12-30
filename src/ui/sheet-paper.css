@@ -1,0 +1,40 @@
+.page-card {
+  position: relative;
+  display: grid;
+  grid-template: 100% / 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2.5px solid #141414;
+  border-radius: 4px 22px 4px 4px;
+  background: #fff;
+  box-shadow: 0 3px 5px #0005;
+  contain: size;
+}
+
+.page-card::after {
+  content: '';
+  position: absolute;
+  top: -2.5px;
+  right: -2.5px;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid #141414;
+  border-radius: 0 0 0 6px;
+  background: #e8e2d4;
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+
+.page-card[data-locked] {
+  border-color: #0004;
+  background: #ffffff80;
+  box-shadow: none;
+}
+
+.page-card[data-locked]::after {
+  border-color: #0004;
+  background: #0001;
+}
+
+.page-card > .artwork[data-silhouette] {
+  filter: brightness(0) opacity(0.28);
+}

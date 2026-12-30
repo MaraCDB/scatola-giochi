@@ -16,6 +16,7 @@ function renderPanel(props: Partial<Parameters<typeof ProfilePanel>[0]> = {}) {
       onExit={vi.fn()}
       onClose={vi.fn()}
       onOpenBackpack={vi.fn()}
+      onOpenDrawer={vi.fn()}
       {...props}
     />,
   );
@@ -77,6 +78,31 @@ describe('ProfilePanel', () => {
     isLeftover = false;
     for (const opener of openers) await fireEvent.click(opener);
     expect(onOpenBackpack).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the empty places on the backpack', async () => {
+    const onOpenBackpack = vi.fn();
+    const onOpenDrawer = vi.fn();
+    renderPanel({ onOpenBackpack, onOpenDrawer });
+
+    for (const place of screen.getAllByRole('button', { name: TEXT.emptySlotOpensBackpack })) await fireEvent.click(place);
+
+    expect(onOpenBackpack).toHaveBeenCalledTimes(5);
+    expect(onOpenDrawer).not.toHaveBeenCalled();
+  });
+
+  it('opens the drawer from its button, but not with a leftover tap', async () => {
+    let isLeftover = true;
+    const onOpenDrawer = vi.fn();
+    renderPanel({ isLeftoverTap: () => isLeftover, onOpenDrawer });
+    const drawer = screen.getByRole('button', { name: TEXT.myDrawer });
+
+    await fireEvent.click(drawer);
+    expect(onOpenDrawer).not.toHaveBeenCalled();
+
+    isLeftover = false;
+    await fireEvent.click(drawer);
+    expect(onOpenDrawer).toHaveBeenCalledTimes(1);
   });
 
   it('shows the open door on the way out', () => {
