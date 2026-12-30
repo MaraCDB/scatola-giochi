@@ -19,6 +19,23 @@ export interface Router {
 
 const PLAIN_NAMES = ['picker', 'new-profile', 'box', 'backpack', 'drawer', 'parents'] as const;
 const PICKER: Route = { screen: { name: 'picker' }, profileId: null };
+const SHEET_ADDRESS = '#foglio=';
+
+/**
+ * The part of the address that opens a sheet directly, without choosing a child.
+ */
+export function sheetAddress(id: SheetId): string {
+  return `${SHEET_ADDRESS}${id}`;
+}
+
+function parseAddress({ hash }: Location): Route {
+  const id = SHEET_IDS.find((candidate) => hash === sheetAddress(candidate));
+  return id ? { screen: { name: 'sheet', id }, profileId: null } : PICKER;
+}
+
+function plainAddress({ href }: Location): string {
+  return href.split('#')[0];
+}
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
@@ -47,28 +64,43 @@ function parseRoute(state: unknown): Route {
 
 /**
  * Creates the router of the app, which keeps the screen in the history state so that the browser back button works.
- * Creating it turns the current history entry into the picker, so a reload always starts there.
+ * Creating it turns the current history entry into the picker, so a reload always starts there, or into the sheet named
+ * by a direct address. The same goes for an address typed while the app is open.
  */
 export function createRouter(history: History, target: Window): Router {
   const listeners = new Set<() => void>();
-  history.replaceState(PICKER, '');
+  const current = () => (history.state ? parseRoute(history.state) : parseAddress(target.location));
+
+  function openAddress() {
+    const route = parseAddress(target.location);
+    history.replaceState(route, '', route === PICKER ? plainAddress(target.location) : undefined);
+  }
+
+  openAddress();
 
   return {
-    current: () => parseRoute(history.state),
+    current,
     go(screen, options = {}) {
-      const { profileId = parseRoute(history.state).profileId, replace } = options;
+      const { profileId = current().profileId, replace } = options;
       const route = createRoute(screen, profileId);
-      if (replace) history.replaceState(route, '');
-      else history.pushState(route, '');
+      const address = plainAddress(target.location);
+      if (replace) history.replaceState(route, '', address);
+      else history.pushState(route, '', address);
       [...listeners].forEach((listener) => listener());
     },
     back: () => history.back(),
     subscribe(listener) {
+      const onAddressChange = () => {
+        if (!history.state) openAddress();
+        listener();
+      };
       listeners.add(listener);
-      target.addEventListener('popstate', listener);
+      target.addEventListener('popstate', onAddressChange);
+      target.addEventListener('hashchange', onAddressChange);
       return () => {
         listeners.delete(listener);
-        target.removeEventListener('popstate', listener);
+        target.removeEventListener('popstate', onAddressChange);
+        target.removeEventListener('hashchange', onAddressChange);
       };
     },
   };

@@ -22,6 +22,7 @@ import { FirstRun } from '../screens/FirstRun';
 import { StorageWarning } from '../screens/StorageWarning';
 import { BackpackScreen } from '../screens/backpack/BackpackScreen';
 import { DrawerScreen } from '../screens/drawer/DrawerScreen';
+import { SheetScreen } from '../screens/drawer/SheetScreen';
 import { PartyScreen } from '../screens/party/PartyScreen';
 import { markCelebrated, pendingCelebration } from '../progress/celebration';
 import { finishGame } from '../progress/finish-game';
@@ -254,7 +255,7 @@ function Screens() {
       style={{ '--lid-motion-duration': `${LID_MOTION_MS}ms` }}
     >
       <StorageWarning problem={isLidArriving || problem === 'not-saved' ? problem : 'none'} />
-      {(!profile || lidMotion) && (
+      {screen.name !== 'sheet' && (!profile || lidMotion) && (
         <BoxLid
           profiles={profiles}
           isAppStart={isAppStart.current}
@@ -263,7 +264,16 @@ function Screens() {
           onAdd={() => router.go({ name: 'new-profile' })}
         />
       )}
-      {profile && childScreen(profile)}
+      {screen.name === 'sheet' ? (
+        <SheetScreen
+          key={screen.id}
+          id={screen.id}
+          profile={profile ?? null}
+          onBack={() => (profile ? router.back() : router.go({ name: 'picker' }, { replace: true }))}
+        />
+      ) : (
+        profile && childScreen(profile)
+      )}
     </div>
   );
 }

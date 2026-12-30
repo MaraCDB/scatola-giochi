@@ -1,10 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRouter } from './router';
+import { createRouter, sheetAddress } from './router';
 
 const picker = { screen: { name: 'picker' }, profileId: null };
+const recipe = { screen: { name: 'sheet', id: 'recipe-1' }, profileId: null };
 
 function create() {
   return createRouter(window.history, window);
+}
+
+function changeAddress(hash: string) {
+  const changed = new Promise((resolve) => window.addEventListener('hashchange', resolve, { once: true }));
+  window.location.hash = hash;
+  return changed;
 }
 
 function waitForPopState() {
@@ -80,5 +87,77 @@ describe('router', () => {
     window.history.replaceState(state, '');
 
     expect(router.current()).toEqual(picker);
+  });
+
+  it('opens a sheet from the direct address', () => {
+    window.history.replaceState({ screen: { name: 'box' }, profileId: 'one' }, '', '/#foglio=recipe-1');
+
+    expect(sheetAddress('recipe-1')).toBe('#foglio=recipe-1');
+    expect(create().current()).toEqual(recipe);
+    expect(window.location.hash).toBe('#foglio=recipe-1');
+  });
+
+  it.each([
+    '#foglio=',
+    '#foglio=recipe-3',
+    '#foglio=recipe-1x',
+    '#foglio=recipe%2D1',
+    '#foglio=%E0%A4%A',
+    '#foglio=__proto__',
+    '#recipe-1',
+  ])('ignores an unknown sheet address: %s', (hash) => {
+    window.history.replaceState(null, '', `/?stars=3${hash}`);
+
+    expect(create().current()).toEqual(picker);
+    expect(window.location.href).toBe(`${window.location.origin}/?stars=3`);
+  });
+
+  it('follows an address changed while open', async () => {
+    const router = create();
+    const seen: unknown[] = [];
+    router.go({ name: 'play', game: 'snakes' }, { profileId: 'one' });
+    const unsubscribe = router.subscribe(() => seen.push(router.current()));
+
+    await changeAddress('#foglio=recipe-1');
+    expect(seen.at(-1)).toEqual(recipe);
+
+    await changeAddress('#foglio=unknown');
+    expect(seen.at(-1)).toEqual(picker);
+    expect(window.location.hash).toBe('');
+    unsubscribe();
+  });
+
+  it('cleans the address when leaving', () => {
+    window.history.replaceState(null, '', '/?stars=3#foglio=recipe-1');
+    const router = create();
+
+    router.go({ name: 'picker' }, { replace: true });
+
+    expect(router.current()).toEqual(picker);
+    expect(window.location.href).toBe(`${window.location.origin}/?stars=3`);
+  });
+
+  it('never writes the address of a sheet opened from the drawer', () => {
+    const router = create();
+
+    router.go({ name: 'sheet', id: 'recipe-1' }, { profileId: 'one' });
+
+    expect(router.current()).toEqual({ ...recipe, profileId: 'one' });
+    expect(window.location.hash).toBe('');
+  });
+
+  it('reads the same address once when both events arrive', () => {
+    const router = create();
+    const unsubscribe = router.subscribe(vi.fn());
+    window.history.pushState(null, '', '/#foglio=recipe-1');
+    const replace = vi.spyOn(window.history, 'replaceState');
+
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(router.current()).toEqual(recipe);
+    replace.mockRestore();
+    unsubscribe();
   });
 });

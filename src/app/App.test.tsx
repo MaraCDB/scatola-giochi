@@ -2,6 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSoundPlayer, type SoundPlayer } from '../audio/sound-player';
 import { renderSound, SOUND_IDS } from '../audio/synth';
+import { SHEETS } from '../content/sheets';
 import { AVATAR_NAMES, PREVIEW_TEXT, SOUND_PREVIEW_TEXT, STYLE_NAMES, TEXT } from '../content/text.it';
 import { CURRENT_VERSION, type AppData, type GameId, type GameStates, type Seat } from '../data/model';
 import { updateProfile } from '../data/profiles';
@@ -907,5 +908,104 @@ describe('the level party', () => {
     expect(partyLevel()).toBe(2);
     expect(document.querySelector('.child-view > main.party')).not.toBeNull();
     expect(document.querySelector('.final-sheet')).toBeNull();
+  });
+});
+
+describe('a printable sheet', () => {
+  const STARS_FOR_LEVEL_4 = 12;
+  const recipe = SHEETS['recipe-1'].title;
+  const openSheet = () => screen.queryByRole('region', { name: recipe });
+  const lid = () => document.querySelector('.box-lid');
+  const nextEvent = (name: string) =>
+    new Promise<void>((resolve) => window.addEventListener(name, () => resolve(), { once: true }));
+  const leaveSheet = async (tap: ReturnType<typeof createTapper>) => {
+    const popped = nextEvent('popstate');
+    await tap(TEXT.back);
+    await act(() => popped);
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+    localStorage.clear();
+  });
+
+  function renderAnna() {
+    const [anna] = makeProfiles('Anna');
+    saveData({ profiles: [celebrated({ ...anna, stars: STARS_FOR_LEVEL_4 })] });
+    return { ...renderApp(), tap: createTapper() };
+  }
+
+  async function openFromDrawer() {
+    const view = renderAnna();
+    for (const name of ['Anna', TEXT.myProfile, TEXT.myDrawer, recipe]) await view.tap(name);
+    return view;
+  }
+
+  it('opens a sheet from the direct address without a profile', async () => {
+    window.history.replaceState(null, '', '/#foglio=recipe-1');
+    const tap = createTapper();
+    renderApp();
+
+    expect(openSheet()).not.toBeNull();
+    expect(lid()).toBeNull();
+    expect(document.querySelector('.child-view')!.getAttribute('data-box-style')).toBe('tin');
+
+    await tap(TEXT.back);
+
+    expect(openSheet()).toBeNull();
+    expect(lid()).not.toBeNull();
+    expect(window.location.hash).toBe('');
+  });
+
+  it('opens a sheet that was not won from its address', () => {
+    window.history.replaceState(null, '', '/#foglio=together-2');
+    renderAnna();
+
+    expect(screen.getByRole('region', { name: SHEETS['together-2'].title })).toBeDefined();
+  });
+
+  it('goes back to the lid when the child is gone', async () => {
+    const { tap } = await openFromDrawer();
+    saveData({ profiles: [] });
+
+    await act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: DATA_KEY, storageArea: localStorage }));
+    });
+    expect(openSheet()).not.toBeNull();
+    expect(lid()).toBeNull();
+
+    await tap(TEXT.back);
+
+    expect(openSheet()).toBeNull();
+    expect(lid()).not.toBeNull();
+    expect(window.history.state).toEqual({ screen: { name: 'picker' }, profileId: null });
+  });
+
+  it('finds the game again after an address opened during a game', async () => {
+    const { tap } = renderAnna();
+    for (const name of ['Anna', TEXT.snakesName, TEXT.startGame]) await tap(name);
+    const saved = localStorage.getItem(DATA_KEY);
+
+    const changed = nextEvent('hashchange');
+    window.location.hash = '#foglio=recipe-1';
+    await act(() => changed);
+    expect(openSheet()).not.toBeNull();
+    expect(localStorage.getItem(DATA_KEY)).toBe(saved);
+
+    for (const name of [TEXT.back, 'Anna', TEXT.snakesName]) await tap(name);
+
+    expect(screen.getByRole('button', { name: TEXT.resumeGame })).toBeDefined();
+  });
+
+  it('goes back from the sheet to the drawer', async () => {
+    const { tap } = await openFromDrawer();
+    expect(openSheet()).not.toBeNull();
+    expect(window.location.hash).toBe('');
+
+    await leaveSheet(tap);
+
+    expect(openSheet()).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: TEXT.myDrawer })).toBeDefined();
   });
 });
