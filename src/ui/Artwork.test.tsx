@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/preact';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SHEET_IDS } from '../data/model';
 import { Artwork } from './Artwork';
 
 const artUrl = vi.hoisted(() => vi.fn<(kind: string, id: string) => string | undefined>());
@@ -24,6 +25,12 @@ describe('Artwork', () => {
 
     expect(drawing.getAttribute('data-source')).toBe('placeholder');
     expect(drawing.childElementCount).toBeGreaterThan(0);
+  });
+
+  it.each([...SHEET_IDS.map((id) => ['sheet', id] as const), ['sign', 'drawer'] as const])('has a draft drawing for the %s %s', (kind, id) => {
+    const drawing = renderArtwork(<Artwork kind={kind} id={id} />);
+
+    expect(drawing.getAttribute('data-source')).toBe('draft');
   });
 
   it('draws a background without an image', () => {

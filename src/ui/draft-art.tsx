@@ -10,6 +10,35 @@ const PLACEHOLDER = 'var(--line, #6f7a82)';
 
 const outline = { stroke: INK, 'stroke-width': LINE_WIDTH, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
 
+const SHEET_INK = '#2d211a';
+const coloringOutline = { ...outline, stroke: '#000', 'stroke-width': 1.8, fill: '#fff' } as const;
+const sheetOutline = { ...outline, stroke: SHEET_INK, 'stroke-width': 3, transform: 'translate(0 10) scale(0.8333)' } as const;
+
+const coconutBall = (x: number, y: number) => (
+  <g transform={`translate(${x} ${y})`}>
+    <circle r="15" fill="#fffdf5" />
+    <path fill="none" stroke="#d9c49a" stroke-width="2" d="m-8-4 4-3M2-9l5 2M-5 6l5 1M5 1l4 4" />
+  </g>
+);
+
+const cushion = (x: number, y: number, color: string) => (
+  <path fill={color} d={`M${x} ${y}q12 4 24 0-4 10 0 20-12-4-24 0 4-10 0-20z`} />
+);
+
+const yogurtGlass = (x: number) => (
+  <g transform={`translate(${x} 0)`}>
+    <path fill="#d8eef7" stroke="none" d="M0 8h44l-6 78H6z" />
+    <path fill="#fffdf5" stroke="none" d="M1 18h42l-5 68H6z" />
+    <g fill="none" stroke-linecap="butt" stroke-width="9">
+      <path stroke="#3f62b5" d="M2 30h40" />
+      <path stroke="#6cb04a" d="M3 46h38" />
+      <path stroke="#ffd23f" d="M4.5 62h35" />
+      <path stroke="#e2472f" d="M5.5 80h33" />
+    </g>
+    <path fill="none" d="M0 8h44l-6 78H6z" />
+  </g>
+);
+
 export const DRAFT_ART: Partial<Record<string, ComponentChild>> = {
   cat: (
     <g {...outline}>
@@ -111,6 +140,125 @@ export const DRAFT_ART: Partial<Record<string, ComponentChild>> = {
       <path fill="none" d="M30 66h40" />
     </g>
   ),
+  drawer: (
+    <g {...outline}>
+      <path fill="#7b4a1e" d="M10 34h80v14H10z" />
+      <path fill={W} d="m24 12 26-4 4 40H27z" />
+      <path fill={W} d="m46 14 30 4-6 32H42z" />
+      <path fill="none" stroke={C} d="m52 26 14 2M51 33l12 2" />
+      <circle cx="35" cy="24" r="6" fill="#ffd23f" />
+      <rect x="4" y="44" width="92" height="46" rx="6" fill="#d98b3a" />
+      <path fill="#ffe27a" d="M36 66a14 10 0 0 0 28 0z" />
+    </g>
+  ),
+  'coloring-1': (
+    <g {...coloringOutline}>
+      <path d="M28 82c-14 2-17-8-14-20 2-10-10-12-11-1-3 20 6 33 25 31z" />
+      <path d="M24 92c-6-20 2-38 17-38s23 18 17 38z" />
+      <path fill="none" d="M35 92V76M47 92V76" />
+      <path d="M20 36 17 10l15 10q9-3 18 0l15-10-3 26q4 26-21 27-25-1-21-27z" />
+      <path d="M37 45h8l-4 5z" />
+      <path fill="none" d="M41 50v3M41 53q-5 5-8 1M41 53q5 5 8 1M26 47l-14-3M26 52l-13 3M56 47l14-3M56 52l13 3" />
+      <g fill="#000" stroke="none">
+        <circle cx="32" cy="38" r="3" />
+        <circle cx="50" cy="38" r="3" />
+      </g>
+      <circle cx="79" cy="77" r="15" />
+      <path fill="none" d="M67 68q14 2 21 21M72 64q15 3 20 18M65 77q10 3 15 15M91 69q-15 1-22 18M94 77q-10 0-17 15M90 87q8 5 6 9-9 4-16 0" />
+    </g>
+  ),
+  'coloring-2': (
+    <g {...coloringOutline}>
+      <path d="M56 16V6l8 3-8 3M87 16V6l8 3-8 3" />
+      <path d="M60 90V46h5v5h5v-5h5v5h5v-5h5v44z" />
+      <path d="M50 34h13v56H50zM81 34h13v56H81zM46.5 34l10-19 10 19zM77.5 34l10-19 10 19z" />
+      <path d="M66 90V74a6 6 0 0 1 12 0v16zM54 50v-4a2.5 2.5 0 0 1 5 0v4zM85 50v-4a2.5 2.5 0 0 1 5 0v4z" />
+      <path d="M15 66 3 50q-2 12 1 22 6-3 12 1zM41 66l12-16q2 12-1 22-6-3-12 1z" />
+      <path d="M18 86c-7 1-9-2-8-6l4 1-7-9-5 10 4-1c-2 9 3 13 12 11z" />
+      <path d="M14 92c-4-20 2-36 14-36s18 16 14 36z" />
+      <path d="M21 92c-2-17 1-26 7-26s9 9 7 26z" />
+      <path fill="none" d="M21 75h14M20.5 83h15" />
+      <path d="M18 34 15 20l8 5 5-10 5 10 8-5-3 14z" />
+      <ellipse cx="28" cy="43" rx="18" ry="16" />
+      <ellipse cx="28" cy="50" rx="11" ry="7" />
+      <path fill="none" d="M23 52q5 3 10 0" />
+      <ellipse cx="18" cy="92" rx="6" ry="3.5" />
+      <ellipse cx="38" cy="92" rx="6" ry="3.5" />
+      <g fill="#000" stroke="none">
+        <circle cx="20" cy="38" r="2.5" />
+        <circle cx="36" cy="38" r="2.5" />
+        <circle cx="25" cy="47" r="1" />
+        <circle cx="31" cy="47" r="1" />
+      </g>
+    </g>
+  ),
+  'recipe-1': (
+    <g {...sheetOutline}>
+      <ellipse cx="60" cy="74" rx="52" ry="15" fill="#6db7d8" />
+      <ellipse cx="60" cy="70" rx="40" ry="9" fill="#d8eef7" />
+      {coconutBall(40, 58)}
+      {coconutBall(80, 58)}
+      {coconutBall(60, 62)}
+      {coconutBall(50, 36)}
+      {coconutBall(72, 36)}
+    </g>
+  ),
+  'recipe-2': (
+    <g {...sheetOutline}>
+      {yogurtGlass(10)}
+      {yogurtGlass(66)}
+    </g>
+  ),
+  'craft-1': (
+    <g {...sheetOutline}>
+      <path fill="none" stroke-width="10" d="M78 76q26 4 22-24" />
+      <path fill="none" stroke="#ef8a2b" stroke-width="5" d="M78 76q26 4 22-24" />
+      <path fill="#ef8a2b" d="M38 10q22 20 44 0v72q-22 14-44 0z" />
+      <path fill="#c96a17" d="M38 10q22 20 44 0-22 6-44 0z" />
+      <path fill="#fff3d6" d="M48 62q12-8 24 0v18q-12 5-24 0z" />
+      <path fill="#d63a3a" d="M56 45h8l-4 5z" />
+      <path fill="none" stroke-width="2.4" d="M60 50q-5 6-9 1M60 50q5 6 9 1M44 47l-14-3M44 51l-13 3M76 47l14-3M76 51l13 3" />
+      <g stroke="none" fill={SHEET_INK}>
+        <circle cx="51" cy="38" r="4" />
+        <circle cx="69" cy="38" r="4" />
+      </g>
+    </g>
+  ),
+  'craft-2': (
+    <g {...sheetOutline}>
+      <g transform="rotate(-9 34 48)">
+        <rect x="12" y="20" width="42" height="56" rx="5" fill="#c1935f" />
+        <path fill="none" stroke="#8d6336" stroke-width="2.5" d="M20 30h26M20 40h26M20 50h26M20 60h26" />
+      </g>
+      <g transform="rotate(7 84 48)">
+        <rect x="62" y="20" width="42" height="56" rx="5" fill="#fffdf5" />
+        <path fill="#ffd23f" d="m83 32 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" />
+      </g>
+    </g>
+  ),
+  'together-1': (
+    <g {...sheetOutline}>
+      {cushion(8, 62, '#2b7fc4')}
+      {cushion(33, 66, '#ffd23f')}
+      {cushion(57, 56, '#e2472f')}
+      {cushion(46, 32, '#6cb04a')}
+      {cushion(64, 10, '#f28c28')}
+      <path fill="#3f9d4f" d="M92 24q-3-15 11-15t13 14-14 13-10-12z" />
+      <circle cx="106" cy="19" r="2.4" fill={SHEET_INK} />
+      <path fill="none" stroke="#e2472f" d="M100 36v9l-4 5M100 45l4 5" />
+    </g>
+  ),
+  'together-2': (
+    <g {...sheetOutline}>
+      <circle cx="24" cy="28" r="15" fill="#e2472f" />
+      <path fill="#ffd23f" d="m84 12 16 28H68z" />
+      <rect x="10" y="56" width="28" height="28" rx="4" fill="#2b7fc4" />
+      <path stroke-width="12" d="m80 70 18 16" />
+      <circle cx="62" cy="54" r="24" fill="#d8eef7" />
+      <path fill="#6cb04a" d="M48 58q2-20 28-18-2 26-28 18z" />
+      <path fill="none" d="m48 60 16-12" />
+    </g>
+  ),
 };
 
 export const PLACEHOLDER_ART: Partial<Record<string, ComponentChild>> = {
@@ -129,7 +277,5 @@ export const PLACEHOLDER_ART: Partial<Record<string, ComponentChild>> = {
     </g>
   ),
 };
-
-export const SHEET_PLACEHOLDER = <path fill={PLACEHOLDER} d="M22 8h40l18 18v66H22z" />;
 
 export const UNKNOWN_PLACEHOLDER = <circle cx="50" cy="50" r="38" fill={PLACEHOLDER} />;

@@ -1,6 +1,6 @@
 import type { PawnFigure, PawnMaterial } from '../data/model';
 import { artUrl, type ArtKind } from './art-images';
-import { DRAFT_ART, PLACEHOLDER_ART, SHEET_PLACEHOLDER, UNKNOWN_PLACEHOLDER } from './draft-art';
+import { DRAFT_ART, PLACEHOLDER_ART, UNKNOWN_PLACEHOLDER } from './draft-art';
 import './styles/base.css';
 
 type ArtworkProps = { kind: ArtKind; id: string; label?: string; silhouette?: boolean };
@@ -31,11 +31,10 @@ export function Artwork({ kind, id, label, silhouette }: ArtworkProps) {
   }
 
   const draft = DRAFT_ART[id];
-  const placeholder = kind === 'sheet' ? SHEET_PLACEHOLDER : (PLACEHOLDER_ART[id] ?? UNKNOWN_PLACEHOLDER);
 
   return (
     <svg {...shared} class="artwork" viewBox="0 0 100 100" data-source={draft ? 'draft' : 'placeholder'}>
-      {draft ?? placeholder}
+      {draft ?? PLACEHOLDER_ART[id] ?? UNKNOWN_PLACEHOLDER}
     </svg>
   );
 }

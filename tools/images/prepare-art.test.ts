@@ -114,12 +114,15 @@ describe('figure pictures', () => {
 });
 
 describe('prepareLineArt', () => {
-  it('turns a drawing into black and white on an A4 page', async () => {
+  it('keeps coloring lines black on a transparent page', async () => {
     const image = await readRgba(await prepareLineArt(await subjectOn('#dddddd', '#444444')));
     expect([image.width, image.height]).toEqual([1240, 1754]);
-    const reds = new Set<number>();
-    for (let offset = 0; offset < image.rgba.length; offset += 4) reds.add(image.rgba[offset]);
-    expect([...reds].sort((a, b) => a - b)).toEqual([0, 255]);
+    expect([alphaAt(image, 0, 0), alphaAt(image, 1239, 877), alphaAt(image, 279, 899)]).toEqual([0, 0, 255]);
+    const colours = new Set<number>();
+    const alphas = new Set<number>();
+    image.rgba.forEach((value, index) => (index % 4 === 3 ? alphas : colours).add(value));
+    expect([...colours]).toEqual([0]);
+    expect([...alphas].sort((a, b) => a - b)).toEqual([0, 255]);
   });
 });
 
@@ -257,6 +260,21 @@ describe('prepareFolder', () => {
     expect([sign.width, sign.height, alphaAt(sign, 0, 0), alphaAt(sign, 256, 256)]).toEqual([512, 512, 0, 255]);
   });
 
+  it('keeps the colours of the other sheets', async () => {
+    await addOriginal('sheet', 'recipe-1.png');
+
+    await prepareFolder(source, output);
+
+    const sheet = await readOutput('sheet', 'recipe-1');
+    expect([sheet.width, sheet.height, alphaAt(sheet, 0, 0), alphaAt(sheet, 500, 500)]).toEqual([1000, 1000, 0, 255]);
+    const bounds = alphaBounds(sheet.rgba, sheet.width, sheet.height, 0)!;
+    expect([bounds.top, bounds.height]).toEqual([60, 880]);
+    const centre = (500 * 1000 + 500) * 4;
+    [0x3a, 0x20, 0x18].forEach((channel, index) => {
+      expect(Math.abs(sheet.rgba[centre + index] - channel)).toBeLessThanOrEqual(4);
+    });
+  });
+
   it('chooses the preparation from the kind and the id', async () => {
     await addOriginal('item', 'cat.png');
     await addOriginal('item', 'rainbow.png', '#ffffff');
@@ -274,6 +292,6 @@ describe('prepareFolder', () => {
     const board = await readOutput('board', 'farm-small');
     expect([board.width, board.height, alphaAt(board, 0, 0)]).toEqual([400, 300, 255]);
     const sheet = await readOutput('sheet', 'coloring-1');
-    expect([sheet.width, sheet.height]).toEqual([1240, 1754]);
+    expect([sheet.width, sheet.height, alphaAt(sheet, 0, 0)]).toEqual([1240, 1754, 0]);
   }, 30_000);
 });

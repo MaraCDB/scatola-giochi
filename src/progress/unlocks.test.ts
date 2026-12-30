@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOX_STYLES, GAME_SIZES, type Profile } from '../data/model';
+import { BOX_STYLES, GAME_SIZES, SHEET_IDS, type Profile } from '../data/model';
 import { makeProfiles } from '../test/render-app';
 import { boxStyleLevel, chooseBoxStyle, prizeLevel, sizeLevel, unlocked } from './unlocks';
 
@@ -82,6 +82,19 @@ describe('prizeLevel', () => {
     expect(prizeLevel('avatar', 'rabbit')).toBe(11);
     expect(prizeLevel('pawn', 'silver-dragon')).toBe(20);
     expect(prizeLevel('frame', 'rope')).toBe(3);
+  });
+
+  it('tells the level that wins each sheet', () => {
+    expect(Object.fromEntries(SHEET_IDS.map((id) => [id, prizeLevel('sheet', id)]))).toEqual({
+      'coloring-1': 2,
+      'coloring-2': 7,
+      'recipe-1': 4,
+      'recipe-2': 9,
+      'craft-1': 5,
+      'craft-2': 10,
+      'together-1': 6,
+      'together-2': 12,
+    });
   });
 });
 

@@ -9,7 +9,7 @@ export const GAME_SIZES = ['small', 'medium', 'large'] as const;
 export const SHEET_IDS = ['coloring-1', 'coloring-2', 'recipe-1', 'recipe-2', 'craft-1', 'craft-2', 'together-1', 'together-2'] as const;
 export const BOARD_IDS = ['farm-small', 'farm-medium', 'farm-large', 'farm-end', 'goose-farm'] as const;
 export const FIGURE_IDS = ['goose', 'mother-goose', 'coop', 'bridge', 'puddle', 'barn', 'maze', 'well', 'fence'] as const;
-export const SIGN_IDS = ['backpack'] as const;
+export const SIGN_IDS = ['backpack', 'drawer'] as const;
 
 export type BoxStyle = (typeof BOX_STYLES)[number];
 export type ItemId = (typeof ITEM_IDS)[number];

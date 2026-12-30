@@ -8,7 +8,8 @@ import { fromRgba, readRgba } from './sharp-io.ts';
 import { isNearWhite, keyWhite } from './white-keying.ts';
 
 const CUTOUT_SIZE = 512;
-const CUTOUT_MARGIN = Math.ceil(CUTOUT_SIZE * 0.06);
+const CUTOUT_MARGIN_SHARE = 0.06;
+const SHEET_CUTOUT_SIZE = 1000;
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 const CUTOUT_WEBP = { quality: 90, smartSubsample: true };
 const BACKGROUND_MAX_BYTES = 150_000;
@@ -50,10 +51,16 @@ type ArtKind = keyof typeof ART_IDS;
 type Original = { kind: ArtKind; id: string; file: string };
 
 /**
- * Cuts the subject out of a plain magenta or white background and centres it in a transparent 512x512 webp with a 6% margin.
+ * Cuts the subject out of a plain magenta or white background and centres it in a transparent square webp of `size` pixels with a
+ * 6% margin.
  * A grey subject also loses every magenta tint that the background left on it.
  */
-export async function prepareCutout(input: Buffer, key: 'magenta' | 'white', greySubject = false): Promise<Buffer> {
+export async function prepareCutout(
+  input: Buffer,
+  key: 'magenta' | 'white',
+  greySubject = false,
+  size = CUTOUT_SIZE,
+): Promise<Buffer> {
   const image = await readRgba(input);
   const { rgba, width, height } = image;
   const backdrop = estimateBackground(rgba, width, height);
@@ -70,11 +77,12 @@ export async function prepareCutout(input: Buffer, key: 'magenta' | 'white', gre
   if (greySubject) removeMagentaTint(rgba);
   const bounds = alphaBounds(rgba, width, height);
   if (!bounds) throw new Error('No subject found: the whole image is background.');
-  const innerSize = CUTOUT_SIZE - 2 * CUTOUT_MARGIN;
+  const margin = Math.ceil(size * CUTOUT_MARGIN_SHARE);
+  const innerSize = size - 2 * margin;
   return fromRgba(image)
     .extract(bounds)
     .resize(innerSize, innerSize, { fit: 'contain', background: TRANSPARENT })
-    .extend({ top: CUTOUT_MARGIN, bottom: CUTOUT_MARGIN, left: CUTOUT_MARGIN, right: CUTOUT_MARGIN, background: TRANSPARENT })
+    .extend({ top: margin, bottom: margin, left: margin, right: margin, background: TRANSPARENT })
     .webp(CUTOUT_WEBP)
     .toBuffer();
 }
@@ -145,15 +153,19 @@ export async function prepareFigure(input: Buffer): Promise<Buffer> {
 }
 
 /**
- * Converts a drawing to pure black lines on a white A4 portrait page.
+ * Converts a drawing to pure black lines on a transparent A4 portrait page.
  */
 export async function prepareLineArt(input: Buffer): Promise<Buffer> {
-  return sharp(input)
+  const drawing = await sharp(input)
     .flatten({ background: '#ffffff' })
     .resize(A4_WIDTH, A4_HEIGHT, { fit: 'contain', background: '#ffffff' })
     .threshold(LINE_THRESHOLD)
-    .webp({ lossless: true })
+    .png()
     .toBuffer();
+  const page = await readRgba(drawing);
+  const { rgba } = page;
+  for (let offset = 0; offset < rgba.length; offset += 4) rgba.set([0, 0, 0, 255 - rgba[offset]], offset);
+  return fromRgba(page).webp({ lossless: true }).toBuffer();
 }
 
 function isArtKind(name: string): name is ArtKind {
@@ -199,7 +211,9 @@ async function prepareOriginal({ kind, id }: Original, input: Buffer): Promise<{
 
 function preparePicture(kind: ArtKind, id: string, input: Buffer): Promise<Buffer> {
   if (kind === 'background' || kind === 'board') return prepareBackground(input);
-  if (kind === 'sheet') return prepareLineArt(input);
+  if (kind === 'sheet') {
+    return id.startsWith('coloring-') ? prepareLineArt(input) : prepareCutout(input, 'magenta', false, SHEET_CUTOUT_SIZE);
+  }
   if (kind === 'figure') return prepareFigure(input);
   return prepareCutout(input, id === 'rainbow' ? 'white' : 'magenta');
 }

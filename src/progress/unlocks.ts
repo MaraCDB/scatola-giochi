@@ -42,7 +42,7 @@ export function sizeLevel(game: GameId, size: GameSize): number | undefined {
 /**
  * Level that wins a prize, or `undefined` for a first prize.
  */
-export function prizeLevel(kind: 'item' | 'avatar' | 'pawn' | 'frame' | 'background', id: string): number | undefined {
+export function prizeLevel(kind: 'item' | 'avatar' | 'pawn' | 'frame' | 'background' | 'sheet', id: string): number | undefined {
   return openingLevel((reward) => reward.kind === kind && reward.id === id);
 }
 
