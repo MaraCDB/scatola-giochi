@@ -1,177 +1,79 @@
 # Testi per il generatore di immagini
 
+Qui ci sono solo le immagini ancora da fare: gli 8 fogli da stampare e il cassetto.
+
 Note per Mara:
 
-- Copia tutto il riquadro, così com'è.
+- Copia tutto il riquadro, così com'è: formato e requisiti sono già dentro.
 - Salva l'originale in `_materiale/lab/scatola-dei-giochi/sorgenti/<tipo>/<id>.png` (vanno bene anche `.jpg` e `.jpeg`): tipo e id sono scritti nel titolo di ogni riquadro. Un solo file per id.
 - Poi, nella cartella del progetto, `npm run images:prepare` ritaglia, alleggerisce e mette le immagini in `src/assets/art/`.
-- Il viola e il magenta nel soggetto si confondono con il fondo: se il generatore li usa, rigenera.
-- I disegni da colorare arrivano nella fase 5.
+- Nelle immagini a colori il viola e il magenta nel soggetto si confondono con il fondo: se il generatore li usa, rigenera.
+- Nei disegni da colorare non ci devono essere grigi né parti nere piene: se il generatore li usa, rigenera.
 
-## Oggetti
+## Disegni da colorare
 
-### Gallina — `item/hen`
+Verticali e in bianco e nero, senza fondo magenta: il bianco diventa trasparente da solo.
+
+### Il gatto con il gomitolo — `sheet/coloring-1`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a plump white hen with warm cream feathers, red comb and wattle, orange beak and orange legs, full body, standing, body in three-quarter view, face turned toward the viewer with both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, small shiny dark brown eyes, simple friendly expression, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+Portrait image, 3:4 aspect ratio. A coloring book page for children aged 3 to 6: one happy cat sitting, seen from the front, big round head, pointed ears, whiskers, eyes happily closed drawn as two curved lines, a plain collar, tail curled up on one side, and next to it on the ground one big round ball of wool with a few wide crossing strands and one short loose thread. Black and white line drawing only: thick uniform pure black outlines (#000000), every outline closed so that each area can be colored in, large simple areas, very few small details, rounded kawaii proportions, simple friendly expression. All the areas inside the outlines stay pure white. The whole drawing is visible, centered, filling 85% of the page, with an empty margin on every side and nothing touching the edges, on a solid flat pure white background (#FFFFFF). No grey, no colors, no solid black areas, no shading, no hatching, no gradients, no shadows, no background scenery, no frame, no border, no text, no letters, no numbers, no logo.
 ```
 
-### Castello — `item/castle`
+### Il drago e il castello — `sheet/coloring-2`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a small toy castle with two round towers and a central gate, warm cream stone walls, red pointed roofs, brown wooden door, tiny orange flags, whole object visible, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+Portrait image, 3:4 aspect ratio. A coloring book page for children aged 3 to 6: one small friendly dragon sitting in front, big round head, two short horns, eyes happily closed drawn as two curved lines, two small wings, a wide striped belly and a curled tail, and behind it a simple castle with two round towers, pointed roofs, one small blank flag on each roof, a few large windows and one big arched gate. Black and white line drawing only: thick uniform pure black outlines (#000000), every outline closed so that each area can be colored in, large simple areas, very few small details, rounded kawaii proportions, simple friendly expression. All the areas inside the outlines stay pure white. The whole drawing is visible, centered, filling 85% of the page, with an empty margin on every side and nothing touching the edges, on a solid flat pure white background (#FFFFFF). No grey, no colors, no solid black areas, no shading, no hatching, no gradients, no shadows, no background scenery, no frame, no border, no text, no letters, no numbers, no logo.
 ```
 
-### Dado — `item/die`
+## Ricette
+
+### Palline al cocco — `sheet/recipe-1`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a single six-sided game die seen in three-quarter view, three visible faces in cream white, orange and red, large round dark brown dots, rounded corners, whole object visible, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a small pile of seven round white coconut balls, each as big as a walnut and covered with short cream flakes of grated coconut, on a simple round light blue plate, seen from the front and slightly above, no face, no eyes, no chocolate, no whole coconut, no leaves, clean thick uniform dark brown outlines around every shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, simple enough to stay readable when very small, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF) that also shows through every gap, no white border, no sticker outline, no magenta, purple or hot pink in the subject, no floor, no table, no ground shadow, no drop shadow, no glow, no gradients, no text, no letters, no numbers, no logo.
 ```
 
-### Drago — `item/dragon`
+### Yogurt arcobaleno — `sheet/recipe-2`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a small friendly green dragon sitting, warm yellow belly, small red wings, orange spikes, curled tail, full body, body in three-quarter view, face turned toward the viewer with both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, small shiny dark brown eyes, simple friendly expression, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of two identical transparent drinking glasses side by side, seen exactly from the side, each filled with the same flat horizontal layers separated by a layer of white yogurt: from the bottom to the top red strawberry pieces, white yogurt, yellow banana slices, white yogurt, green kiwi pieces, white yogurt, dark blue crushed blueberries, white yogurt on top, the glass drawn in opaque very light blue with a dark brown outline, whole glasses visible, no face, no eyes, no spoon, no straw, no whipped cream, clean thick uniform dark brown outlines around every shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, simple enough to stay readable when very small, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF) that also shows through every gap, no white border, no sticker outline, no magenta, purple or hot pink in the subject, no floor, no table, no ground shadow, no drop shadow, no glow, no gradients, no text, no letters, no numbers, no logo.
 ```
 
-### Corona — `item/crown`
+## Lavoretti
+
+### Il gatto di cartone — `sheet/craft-1`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a chunky golden yellow royal crown with three rounded points, red band, one large teal gem in the middle and two small cream white gems, whole object visible, front view, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a handmade toy cat made from one empty toilet paper roll standing upright, seen from the front: the top edge of the cardboard tube is folded inward so that its two side corners stick up as two pointed ears, the whole tube is colored orange with a few darker orange felt-tip stripes, two round eyes, a small red nose, a smiling mouth and whiskers are drawn on it with a dark felt-tip pen, a curled strip of orange paper glued behind it sticks out on one side as the tail, no legs, no arms, no separate ears glued on, no scissors, no glue, clean thick uniform dark brown outlines around every shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, simple enough to stay readable when very small, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF) that also shows through every gap, no white border, no sticker outline, no magenta, purple or hot pink in the subject, no floor, no table, no ground shadow, no drop shadow, no glow, no gradients, no text, no letters, no numbers, no logo.
 ```
 
-### Razzo — `item/rocket`
+### Il memory di cartone — `sheet/craft-2`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a chubby cream white toy rocket standing upright, red nose cone, red fins, one round light blue window, small orange and yellow flame at the bottom, whole object visible, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no smoke, no text, no logo.
+Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a handmade matching pairs game made of six square cardboard tiles laid flat in two rows of three with wide gaps between them, seen from directly above, four tiles face down with the same plain light brown cardboard back and nothing on it, two tiles face up with the same simple yellow sun drawn by a child with colored pencils on light brown cardboard, all the tiles of the same size with straight hand-cut edges, no faces, no eyes, no scissors, no pencils, no box, clean thick uniform dark brown outlines around every shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, simple enough to stay readable when very small, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF) that also shows through every gap, no white border, no sticker outline, no magenta, purple or hot pink in the subject, no floor, no table, no ground shadow, no drop shadow, no glow, no gradients, no text, no letters, no numbers, no logo.
 ```
 
-### Pesce — `item/fish`
+## Giochi insieme
+
+### Il sentiero del serpente — `sheet/together-1`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a plump orange fish seen from the side, cream white belly, red fins and red tail, one big shiny dark brown eye, small smile, full body, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, simple friendly expression, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no water, no bubbles, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a floor game made of eight plump square cushions laid one after the other in a single winding row with two wide curves like a snake, seen from above at an angle, the cushions in plain red, orange, yellow, green and blue, one striped sock lying beside the third cushion and one striped sock lying beside the sixth cushion, one big cream white die with dark brown dots beside the first cushion, no children, no real snake, no face, no eyes, clean thick uniform dark brown outlines around every shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, simple enough to stay readable when very small, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF) that also shows through every gap, no white border, no sticker outline, no magenta, purple or hot pink in the subject, no floor, no table, no ground shadow, no drop shadow, no glow, no gradients, no text, no letters, no numbers, no logo.
 ```
 
-### Automobile — `item/car`
+### Caccia ai colori — `sheet/together-2`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a small rounded red toy car seen from the side, light blue windows, cream white bumpers, two big dark brown wheels with cream hubs, whole object visible, no face, no eyes, no driver, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no road, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
+Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a color hunt game: four square sheets of paper laid flat in two rows of two with a gap between them, seen from above at an angle, each sheet completely filled in with one flat color, one red, one yellow, one green and one blue, and on each sheet one everyday object of the same color as the sheet in a slightly lighter shade: a red apple, a yellow banana, a green toy car and a blue cup, whole objects visible, no children, no faces, no pencils, clean thick uniform dark brown outlines around every shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, simple enough to stay readable when very small, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF) that also shows through every gap, no white border, no sticker outline, no magenta, purple or hot pink in the subject, no floor, no table, no ground shadow, no drop shadow, no glow, no gradients, no text, no letters, no numbers, no logo.
 ```
 
-### Arcobaleno (fondo bianco) — `item/rainbow`
+## Segni
+
+Sta accanto allo zaino, sul pulsante giallo: stesso stile e stesso fondo.
+
+### Cassetto — `sign/drawer`
 
 ```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a thick rainbow arch with five wide bands in red, orange, yellow, green and blue, a small rounded cream white cloud with a dark brown outline at each end, whole object visible, no face, no eyes, clean thick uniform dark brown outlines around the whole shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of the image, on a solid flat pure white background (#FFFFFF), no sticker outline, no purple, no pink, no sky, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
-```
-
-### Già fatti con i testi di prima
-
-Gatto, mucca e gomitolo nascono da testi più vecchi e stanno bene con gli altri. Questi testi nello stile nuovo servono solo se un giorno vuoi rifarli.
-
-#### Gatto — `item/cat`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a sitting orange cat, cream white muzzle, chest and paws, cream inner ears, small red nose, teal collar, tail raised and curled on the right, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, small shiny dark brown eyes, simple friendly expression, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
-```
-
-#### Mucca — `item/cow`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a cream white cow standing on four legs, dark brown patches, peach muzzle, two small beige horns, curly tuft on the forehead, dark hooves, thin tail with a dark tip, full body, body in three-quarter view, face turned toward the viewer with both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions, small shiny dark brown eyes, simple friendly expression, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
-```
-
-#### Gomitolo — `item/yarn`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a round ball of red wool with crossing wound strands and one short loose thread at the bottom making a wavy loop, whole object visible, no face, no eyes, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no needles, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
-```
-
-## Avatar
-
-Sono personaggi in piedi che salutano, per distinguerli dagli oggetti con lo stesso animale.
-
-### Gatto — `avatar/cat`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a cheerful orange cat character standing upright on two legs, waving one paw, cream white muzzle and belly, teal scarf, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
-```
-
-### Mucca — `avatar/cow`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a cheerful black and white cow character standing upright on two legs, waving one hoof, dark brown patches, peach muzzle, two small beige horns, red neckerchief, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
-```
-
-### Drago — `avatar/dragon`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a cheerful small green dragon character standing upright on two legs, waving one paw, warm yellow belly, small red wings, orange spikes, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
-```
-
-### Coniglio — `avatar/rabbit`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a cheerful light beige rabbit character standing upright on two legs, waving one paw, long ears with peach inside, cream white belly, orange overalls, full body, front view, both eyes visible, clean thick uniform dark brown outlines, natural warm vibrant colors, minimal flat cel-shading, rounded kawaii proportions with a big head, small shiny dark brown eyes, happy smile, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF), no white border, no sticker outline, no magenta or hot pink in the subject, no ground shadow, no drop shadow, no glow, no gradients, no text, no logo.
-```
-
-## Pedine
-
-Le pedine di Scale e Serpenti. Serve solo la versione d'argento: quella di legno la ricava il codice. Sono fatte tutte e otto (`sorgenti/pawn/`). Se ne rifai una, deve somigliare alle altre: peltro anticato, vista di tre quarti, base tonda e sottile, fondo magenta pieno.
-
-### Gatto — `pawn/cat`
-
-```text
-Square image, 1:1 aspect ratio. A photograph of a small antique pewter miniature of a sitting cat, a solid cast metal figurine with a warm grey silver finish, darker patina in the grooves and soft bright highlights, round head, pointed ears, tail curled around the paws, simple friendly face, chunky simple shapes with a few large engraved details so that it stays readable when very small, standing on a thin flat round pewter disc, three-quarter view seen from slightly above, turned toward the left, soft studio light, centered, the figurine and its disc filling 85% of the image, on a solid flat pure magenta background (#FF00FF), one single object, no cast shadow, no reflection, no glow, no magenta tint on the metal, no text, no logo.
-```
-
-### Mucca — `pawn/cow`
-
-```text
-Square image, 1:1 aspect ratio. A photograph of a small antique pewter miniature of a standing cow, a solid cast metal figurine with a warm grey silver finish, darker patina in the grooves and soft bright highlights, two small horns, large muzzle, a few raised patches on the body, four sturdy legs, chunky simple shapes with a few large engraved details so that it stays readable when very small, standing on a thin flat round pewter disc, three-quarter view seen from slightly above, turned toward the left, soft studio light, centered, the figurine and its disc filling 85% of the image, on a solid flat pure magenta background (#FF00FF), one single object, no cast shadow, no reflection, no glow, no magenta tint on the metal, no text, no logo.
-```
-
-### Automobile — `pawn/car`
-
-```text
-Square image, 1:1 aspect ratio. A photograph of a small antique pewter miniature of an invented wind-up toy car that resembles no real car model or brand, a solid cast metal figurine with a warm grey silver finish, darker patina in the grooves and soft bright highlights, chunky toy proportions with a short rounded body and a domed roof, two round headlights, a small flat grille with three horizontal slots, a blank plate on the front bumper, big wheels, a large wind-up key with two round holes sticking out of the back, empty open windows with no glass so that the background shows through them, no driver, no face, chunky simple shapes with a few large engraved details so that it stays readable when very small, standing on a thin flat round pewter disc, three-quarter view seen from slightly above, turned toward the left, soft studio light, centered, the figurine and its disc filling 85% of the image, on a solid flat pure magenta background (#FF00FF), one single object, no cast shadow, no reflection, no glow, no magenta tint on the metal, no text, no logo.
-```
-
-### Razzo — `pawn/rocket`
-
-```text
-Square image, 1:1 aspect ratio. A photograph of a small antique pewter miniature of a toy rocket standing upright, a solid cast metal figurine with a warm grey silver finish, darker patina in the grooves and soft bright highlights, pointed nose, three thick fins, one round window, a short solid metal flame joining it to the disc, no face, chunky simple shapes with a few large engraved details so that it stays readable when very small, standing on a thin flat round pewter disc, three-quarter view seen from slightly above, turned toward the left, soft studio light, centered, the figurine and its disc filling 85% of the image, on a solid flat pure magenta background (#FF00FF), one single object, no cast shadow, no reflection, no glow, no magenta tint on the metal, no text, no logo.
-```
-
-### Coniglio — `pawn/rabbit`
-
-```text
-Square image, 1:1 aspect ratio. A photograph of a small antique pewter miniature of a rabbit standing upright, a solid cast metal figurine with a warm grey silver finish, darker patina in the grooves and soft bright highlights, two long ears, one paw raised in greeting, round fluffy tail, simple friendly face, chunky simple shapes with a few large engraved details so that it stays readable when very small, standing on a thin flat round pewter disc, three-quarter view seen from slightly above, turned toward the left, soft studio light, centered, the figurine and its disc filling 85% of the image, on a solid flat pure magenta background (#FF00FF), one single object, no cast shadow, no reflection, no glow, no magenta tint on the metal, no text, no logo.
-```
-
-### Castello — `pawn/castle`
-
-```text
-Square image, 1:1 aspect ratio. A photograph of a small antique pewter miniature of a small toy castle, a solid cast metal figurine with a warm grey silver finish, darker patina in the grooves and soft bright highlights, two round towers with pointed roofs, a central arched gate, a few large stone blocks, a small flag, no face, chunky simple shapes with a few large engraved details so that it stays readable when very small, standing on a thin flat round pewter disc, three-quarter view seen from slightly above, turned toward the left, soft studio light, centered, the figurine and its disc filling 85% of the image, on a solid flat pure magenta background (#FF00FF), one single object, no cast shadow, no reflection, no glow, no magenta tint on the metal, no text, no logo.
-```
-
-### Drago — `pawn/dragon`
-
-```text
-Square image, 1:1 aspect ratio. A photograph of a small antique pewter miniature of a small friendly dragon sitting, a solid cast metal figurine with a warm grey silver finish, darker patina in the grooves and soft bright highlights, small raised wings, a row of thick spikes, curled tail, simple friendly face, chunky simple shapes with a few large engraved details so that it stays readable when very small, standing on a thin flat round pewter disc, three-quarter view seen from slightly above, turned toward the left, soft studio light, centered, the figurine and its disc filling 85% of the image, on a solid flat pure magenta background (#FF00FF), one single object, no cast shadow, no reflection, no glow, no magenta tint on the metal, no text, no logo.
-```
-
-## Sfondi
-
-Sono scene intere: niente fondo magenta e niente soggetto singolo. Il centro resta calmo perché sopra ci stanno gli oggetti.
-
-### Prato — `background/meadow`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a sunny meadow, full square scene filling the whole image edge to edge, light blue sky in the upper part, soft green grass in the lower part, horizon a little below the middle, a few tiny flowers and grass tufts only near the bottom corners, one small cloud near a top corner, calm and almost empty center, clean dark brown outlines on the small details only, soft warm colors, minimal flat cel-shading, rounded simple shapes, no characters, no animals, no border, no frame, no gradients, no text, no logo.
-```
-
-### Notte — `background/night`
-
-```text
-Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of a quiet night sky, full square scene filling the whole image edge to edge, deep navy blue sky (#26386F), one very large flat pale cream full moon filling the center, light enough for dark brown drawings placed on it to stay readable, a few small yellow stars only near the corners, calm and empty center, minimal flat cel-shading, rounded simple shapes, no characters, no animals, no face on the moon, no border, no frame, no gradients, no text, no logo.
+Square image, 1:1 aspect ratio. A cute flat 2D vector illustration of one single wide wooden drawer pulled open, seen from the front and slightly from above, warm orange brown wood, dark brown inside, one half-moon golden yellow handle in the middle of the front, three white sheets of paper sticking out of the top at slightly different angles, the first with a simple orange cat drawn on it, the second with a yellow star, the third with a red apple, the drawer alone without any cabinet, whole object visible, no face or eyes on the drawer, no teal, clean thick uniform dark brown outlines around every shape, natural warm vibrant colors, minimal flat cel-shading, chunky rounded proportions, simple enough to stay readable when very small, centered, filling 85% of the image, on a solid flat pure magenta background (#FF00FF) that also shows through every gap, no white border, no sticker outline, no magenta, purple or hot pink in the subject, no floor, no table, no ground shadow, no drop shadow, no glow, no gradients, no text, no letters, no numbers, no logo.
 ```
