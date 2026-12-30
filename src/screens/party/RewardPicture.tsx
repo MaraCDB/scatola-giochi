@@ -11,6 +11,7 @@ import {
 import { BOX_STYLES, type BoxStyle, type Profile } from '../../data/model';
 import { GAMES } from '../../games/registry';
 import { Artwork } from '../../ui/Artwork';
+import { SheetPaper } from '../../ui/SheetPaper';
 import { ToyBox } from '../../ui/ToyBox';
 import { BackgroundSample, FrameSample, ProfilePawn } from '../backpack/PrizeShelf';
 
@@ -56,8 +57,9 @@ export function RewardPicture({
 }) {
   switch (reward.kind) {
     case 'item':
+      return <Artwork kind="item" id={reward.id} />;
     case 'sheet':
-      return <Artwork kind={reward.kind} id={reward.id} />;
+      return <SheetPaper id={reward.id} />;
     case 'avatar':
       return (
         <span class="party-avatar">

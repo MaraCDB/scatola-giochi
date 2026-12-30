@@ -12,9 +12,10 @@ import { INTO_BACKPACK_MS, PartyScreen } from './PartyScreen';
 
 const [anna] = makeProfiles('Anna');
 
-const partyOf = (level: number): Party => ({
+const partyOf = (level: number): Party => ({ level, rewards: [...(REWARDS[level] ?? [])] });
+const sheetPartyOf = (level: number): Party => ({
   level,
-  rewards: (REWARDS[level] ?? []).filter((reward) => reward.kind !== 'sheet'),
+  rewards: partyOf(level).rewards.filter((reward) => reward.kind === 'sheet'),
 });
 
 function renderParty(party: Party, changes: Partial<Profile> = {}, lidMotion: LidMotion = null) {
@@ -52,6 +53,9 @@ const closedParcel = (number: number) => screen.getByRole('button', { name: TEXT
 const playButton = () => screen.queryByRole('button', { name: TEXT.next });
 const status = () => screen.getByRole('status').textContent;
 const intoPrizes = () => document.querySelectorAll('.into-prize');
+const places = () => [...document.querySelectorAll<HTMLElement>('.into')].map((into) => into.dataset.place);
+const prizesInto = (place: string) => document.querySelectorAll(`.into[data-place="${place}"] .into-prize`);
+const sheetPictures = () => document.querySelectorAll('.page-card [data-kind="sheet"]');
 const boxLooks = () => [...document.querySelectorAll<HTMLElement>('.parcel .toy-box')].map((box) => box.dataset.look);
 
 const boxChoices = () => [...document.querySelectorAll('.choose-box')];
@@ -101,7 +105,7 @@ describe('PartyScreen', () => {
   it('shows one closed parcel for each prize', () => {
     renderParty(partyOf(5));
 
-    expect(parcelNames()).toEqual([1, 2, 3].map(TEXT.openParcel));
+    expect(parcelNames()).toEqual([1, 2, 3, 4].map(TEXT.openParcel));
     expect(screen.getByRole('heading', { level: 1, name: 'Anna, livello 5!' })).toBe(document.activeElement);
     expect(screen.getByRole('button', { name: TEXT.backToBox })).toBeTruthy();
     expect(status()).toBe('');
@@ -115,11 +119,40 @@ describe('PartyScreen', () => {
     expect(status()).toBe(goose);
     await tap(closedParcel(1));
     expect(status()).toBe(ITEM_NAMES.dragon);
+    await tap(closedParcel(4));
     await tap(closedParcel(2));
 
-    expect(parcelNames()).toEqual([ITEM_NAMES.dragon, `${TEXT.snakesName}, ${TEXT.boardSizes.medium}`, goose]);
-    expect(parcels().map((parcel) => parcel.getAttribute('aria-disabled'))).toEqual(['true', 'true', 'true']);
-    expect(played('pop')).toBe(3);
+    expect(parcelNames()).toEqual([
+      ITEM_NAMES.dragon,
+      `${TEXT.snakesName}, ${TEXT.boardSizes.medium}`,
+      goose,
+      TEXT.printableSheet,
+    ]);
+    expect(parcels().map((parcel) => parcel.getAttribute('aria-disabled'))).toEqual(['true', 'true', 'true', 'true']);
+    expect(played('pop')).toBe(4);
+  });
+
+  it('gives the sheet its own parcel', async () => {
+    const { tap } = renderParty(partyOf(2));
+
+    await tap(closedParcel(2));
+
+    expect(status()).toBe(TEXT.printableSheet);
+    expect(sheetPictures()).toHaveLength(1);
+    expect(parcels()[1].contains(sheetPictures()[0])).toBe(true);
+  });
+
+  it('shows five parcels at level 10', async () => {
+    const { tap } = renderParty(partyOf(10));
+
+    expect(parcelNames()).toEqual([1, 2, 3, 4, 5].map(TEXT.openParcel));
+    expect(document.querySelector<HTMLElement>('.parcels')!.dataset.count).toBe('5');
+    const papers = parcels().map((parcel) => parcel.querySelector('.parcel-picture > path')!.getAttribute('fill'));
+    expect(papers[4]).toBe(papers[0]);
+    expect(new Set(papers).size).toBe(4);
+    await openAll(tap);
+
+    expect(playButton()).toBeTruthy();
   });
 
   it('puts the prize in the place of the opened parcel', async () => {
@@ -141,9 +174,11 @@ describe('PartyScreen', () => {
     await tap(closedParcel(1));
     expect(playButton()).toBeNull();
     await tap(closedParcel(2));
+    expect(playButton()).toBeNull();
+    await tap(closedParcel(3));
 
     expect(playButton()).toBeTruthy();
-    expect(parcelNames()).toEqual([ITEM_NAMES.cat, pawnName('wood-car')]);
+    expect(parcelNames()).toEqual([ITEM_NAMES.cat, TEXT.printableSheet, pawnName('wood-car')]);
   });
 
   it('counts a double tap on a parcel once', async () => {
@@ -163,18 +198,18 @@ describe('PartyScreen', () => {
     await fireEvent.click(closedParcel(1));
     await fireEvent.click(screen.getByRole('button', { name: TEXT.backToBox }));
 
-    expect(parcelNames()).toEqual([1, 2].map(TEXT.openParcel));
+    expect(parcelNames()).toEqual([1, 2, 3].map(TEXT.openParcel));
     expect(played('pop')).toBe(0);
     expect(onLeave).not.toHaveBeenCalled();
   });
 
-  it('puts the prizes into the backpack and ends after two seconds', async () => {
+  it('puts the prizes away and ends after two seconds', async () => {
     useFakeClock();
     const { tap, onDone } = renderParty(partyOf(2));
     await openAll(tap);
 
     await tap(TEXT.next);
-    expect(intoPrizes()).toHaveLength(2);
+    expect(intoPrizes()).toHaveLength(3);
     expect(parcels()).toHaveLength(0);
     expect(playButton()).toBeNull();
 
@@ -188,12 +223,42 @@ describe('PartyScreen', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('says that the prizes go into the backpack', async () => {
-    const { tap } = renderParty(partyOf(2));
+  it('puts the sheet into the drawer and the rest into the backpack', async () => {
+    const { tap } = renderParty(partyOf(4));
     await openAll(tap);
 
     await tap(TEXT.next);
 
+    expect(places()).toEqual(['backpack', 'drawer']);
+    expect(prizesInto('backpack')).toHaveLength(3);
+    expect(prizesInto('drawer')).toHaveLength(1);
+    expect(prizesInto('drawer')[0].contains(sheetPictures()[0])).toBe(true);
+    expect(sheetPictures()).toHaveLength(1);
+    expect(status()).toBe(TEXT.prizesAndSheetPutAway);
+  });
+
+  it('shows only the drawer for a lone sheet', async () => {
+    useFakeClock();
+    const { tap, onDone } = renderParty(sheetPartyOf(4));
+    await openAll(tap);
+
+    await tap(TEXT.next);
+
+    expect(places()).toEqual(['drawer']);
+    expect(prizesInto('drawer')).toHaveLength(1);
+    expect(status()).toBe(TEXT.sheetIntoDrawer);
+    expect(onDone).not.toHaveBeenCalled();
+    await advance(INTO_BACKPACK_MS);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows only the backpack without a sheet', async () => {
+    const { tap } = renderParty(partyOf(3));
+    await openAll(tap);
+
+    await tap(TEXT.next);
+
+    expect(places()).toEqual(['backpack']);
     expect(status()).toBe(TEXT.prizesIntoBackpack);
   });
 
@@ -203,7 +268,7 @@ describe('PartyScreen', () => {
 
     await tap(TEXT.next);
 
-    expect(intoPrizes()).toHaveLength(1);
+    expect(prizesInto('backpack')).toHaveLength(1);
     expect(document.querySelector('.into .party-board')).toBeNull();
   });
 
@@ -223,12 +288,12 @@ describe('PartyScreen', () => {
 
   it('has no parcel for a second box already chosen', async () => {
     const chosen = renderParty(partyOf(6), { secondStyle: 'tin' });
-    expect(parcels()).toHaveLength(2);
+    expect(parcels()).toHaveLength(3);
     chosen.unmount();
 
     const { tap, show } = renderParty(partyOf(6));
     show({ secondStyle: 'tin' });
-    expect(parcels()).toHaveLength(3);
+    expect(parcels()).toHaveLength(4);
     await tap(closedParcel(2));
 
     expect(status()).toBe(`${STYLE_NAMES.tin} o ${STYLE_NAMES.print}`);
@@ -328,7 +393,8 @@ describe('PartyScreen', () => {
     show(changed);
 
     expect(container.querySelector('main')!.dataset.boxStyle).toBe('tin');
-    expect(intoPrizes()).toHaveLength(3);
+    expect(prizesInto('backpack')).toHaveLength(3);
+    expect(prizesInto('drawer')).toHaveLength(1);
     expect([...document.querySelectorAll<HTMLElement>('.into .toy-box')].map((box) => box.dataset.look)).toEqual([
       'tin',
     ]);
@@ -341,7 +407,7 @@ describe('PartyScreen', () => {
     await reachBoxChoice({ ...levelSix, secondStyle: 'tin' });
 
     expect(boxChoices()).toHaveLength(0);
-    expect(intoPrizes()).toHaveLength(2);
+    expect(intoPrizes()).toHaveLength(3);
   });
 
   it('goes straight to the backpack when the second box was chosen in another tab', async () => {
@@ -352,7 +418,7 @@ describe('PartyScreen', () => {
     await tap(TEXT.next);
 
     expect(boxChoices()).toHaveLength(0);
-    expect(intoPrizes()).toHaveLength(3);
+    expect(intoPrizes()).toHaveLength(4);
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -362,7 +428,7 @@ describe('PartyScreen', () => {
 
     show({ ...levelSix, secondStyle: 'tin' });
     expect(boxChoices()).toHaveLength(0);
-    expect(intoPrizes()).toHaveLength(3);
+    expect(intoPrizes()).toHaveLength(4);
     await advance(INTO_BACKPACK_MS);
 
     expect(onDone).toHaveBeenCalledTimes(1);

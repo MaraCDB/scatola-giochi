@@ -564,7 +564,8 @@ describe('the level party', () => {
   });
 
   const [anna, bruno] = makeProfiles('Anna', 'Bruno');
-  const STARS_FOR_LEVEL = { 2: 2, 3: 6, 4: 12, 5: 20, 6: 30, 11: 80 } as const;
+  const STARS_FOR_LEVEL = { 2: 2, 3: 6, 4: 12, 5: 20, 6: 30, 11: 80, 12: 90 } as const;
+  const SHEET_LEVELS = [2, 4, 5, 6, 7, 9, 10, 12];
 
   const advance = (ms: number) =>
     act(() => {
@@ -607,6 +608,14 @@ describe('the level party', () => {
   const partyLevel = () => Number(document.querySelector('.party .big-shield')?.textContent ?? 0);
   const box = () => document.querySelector('.box-screen');
   const storedAnna = () => JSON.parse(localStorage.getItem(DATA_KEY) as string).profiles[0];
+
+  function openBoxWithOverdueSheets() {
+    const seen = celebrated({ ...anna, secondStyle: 'tin', stars: STARS_FOR_LEVEL[12] });
+    return openBoxWith({
+      ...seen,
+      celebratedRewards: seen.celebratedRewards.filter((key) => !key.startsWith('sheet:')),
+    });
+  }
 
   async function openParcels() {
     for (const parcel of document.querySelectorAll('.parcel')) await tap(parcel);
@@ -696,6 +705,41 @@ describe('the level party', () => {
     await leaveBox();
     await open('Anna');
     expect(partyLevel()).toBe(3);
+  });
+
+  it('celebrates every overdue sheet once', async () => {
+    await openBoxWithOverdueSheets();
+    const levels = [];
+
+    while (partyLevel()) {
+      levels.push(partyLevel());
+      expect(document.querySelectorAll('.parcel')).toHaveLength(1);
+      await finishParty();
+    }
+
+    expect(levels).toEqual(SHEET_LEVELS);
+    expect(box()).not.toBeNull();
+    await leaveBox();
+    await open('Anna');
+    expect(partyLevel()).toBe(0);
+  });
+
+  it('keeps the finished sheet parties when left midway', async () => {
+    await openBoxWithOverdueSheets();
+    for (let finished = 0; finished < 3; finished += 1) await finishParty();
+    expect(partyLevel()).toBe(SHEET_LEVELS[3]);
+
+    await tap(TEXT.backToBox);
+
+    expect(box()).not.toBeNull();
+    await leaveBox();
+    await open('Anna');
+    const levels = [];
+    while (partyLevel()) {
+      levels.push(partyLevel());
+      await finishParty();
+    }
+    expect(levels).toEqual(SHEET_LEVELS.slice(3));
   });
 
   it('keeps the party when home is pressed while the prizes jump into the backpack', async () => {

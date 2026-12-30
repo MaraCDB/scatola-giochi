@@ -11,14 +11,13 @@ function levelsBetween(first: number, last: number): number[] {
 
 /**
  * Parties still to be shown, in level order: the levels passed since the last one and the prizes added to older ones.
- * The sheets wait for their drawer, and the third box for the choice of the second. Past the last prize only the latest
- * levels are kept.
+ * The third box waits for the choice of the second. Past the last prize only the latest levels are kept.
  */
 export function pendingCelebration(profile: Profile): { level: number; rewards: Reward[] }[] {
   const { level } = starProgress(profile.stars);
   const celebrated = new Set(profile.celebratedRewards);
   const isWaiting = (reward: Reward) =>
-    reward.kind === 'sheet' || (reward.kind === 'boxStyle' && reward.id === 'third' && profile.secondStyle === null);
+    reward.kind === 'boxStyle' && reward.id === 'third' && profile.secondStyle === null;
   const firstWithoutPrizes = Math.max(
     profile.celebratedLevel + 1,
     LAST_PRIZE_LEVEL + 1,

@@ -51,11 +51,14 @@ function Confetti() {
 
 const isSecondBox = (reward: Reward) => reward.kind === 'boxStyle' && reward.id === 'second';
 
-function IntoBackpack({ profile, rewards }: { profile: Profile; rewards: readonly Reward[] }) {
+type IntoPlaceProps = { place: 'backpack' | 'drawer'; profile: Profile; rewards: readonly Reward[] };
+
+function IntoPlace({ place, profile, rewards }: IntoPlaceProps) {
+  if (rewards.length === 0) return null;
   return (
-    <div class="into" aria-hidden="true">
+    <div class="into" data-place={place}>
       <span class="rays" />
-      <Artwork kind="sign" id="backpack" />
+      <Artwork kind="sign" id={place} />
       {rewards.map((reward, index) => (
         <span key={rewardKey(reward)} class="into-prize" style={{ '--turn': index - (rewards.length - 1) / 2 }}>
           <RewardPicture profile={profile} reward={reward} chosenStyle={profile.secondStyle} />
@@ -63,6 +66,11 @@ function IntoBackpack({ profile, rewards }: { profile: Profile; rewards: readonl
       ))}
     </div>
   );
+}
+
+function putAwayText(hasPrizes: boolean, hasSheet: boolean) {
+  if (!hasSheet) return TEXT.prizesIntoBackpack;
+  return hasPrizes ? TEXT.prizesAndSheetPutAway : TEXT.sheetIntoDrawer;
 }
 
 type PartyScreenProps = {
@@ -76,8 +84,9 @@ type PartyScreenProps = {
 
 /**
  * Party for one level: a parcel to open for each prize, the choice of the second box if it is one of them, then the
- * prizes jump into the backpack. Level and prizes are those of the moment it appears. `onDone` tells that it was seen
- * to the end and `onLeave` that it was left half way: only one of the two is called, and only once.
+ * prizes jump into the backpack and the sheet into the drawer. Level and prizes are those of the moment it appears.
+ * `onDone` tells that it was seen to the end and `onLeave` that it was left half way: only one of the two is called, and
+ * only once.
  */
 export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone, onLeave }: PartyScreenProps) {
   const [{ level, rewards }] = useState(() => ({
@@ -92,7 +101,8 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
   const isLeftoverTap = useTapSettle(shownStep);
   const focusTarget = useViewFocus(shownStep);
   const playShownSound = useShownSound();
-  const backpackRewards = rewards.filter((reward) => reward.kind !== 'size');
+  const sheets = rewards.filter((reward) => reward.kind === 'sheet');
+  const backpackRewards = rewards.filter((reward) => reward.kind !== 'size' && reward.kind !== 'sheet');
   const lastOpened = opened.at(-1);
 
   function endOnce(end: () => void) {
@@ -110,7 +120,7 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
   function goOn() {
     if (isLeftoverTap()) return;
     if (profile.secondStyle === null && rewards.some(isSecondBox)) setStep('box');
-    else if (backpackRewards.length > 0) setStep('backpack');
+    else if (backpackRewards.length + sheets.length > 0) setStep('backpack');
     else endOnce(onDone);
   }
 
@@ -151,7 +161,10 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
           {shownStep === 'box' ? (
             <BoxChoice profile={profile} onChoose={chooseBox} />
           ) : shownStep === 'backpack' ? (
-            <IntoBackpack profile={profile} rewards={backpackRewards} />
+            <div class="into-places" aria-hidden="true">
+              <IntoPlace place="backpack" profile={profile} rewards={backpackRewards} />
+              <IntoPlace place="drawer" profile={profile} rewards={sheets} />
+            </div>
           ) : (
             <>
               {rewards.length > 0 && <Parcels profile={profile} rewards={rewards} opened={opened} onOpen={open} />}
@@ -161,7 +174,7 @@ export function PartyScreen({ profile, party, lidMotion = null, onChange, onDone
         </div>
         <p class="visually-hidden" role="status">
           {shownStep === 'backpack'
-            ? TEXT.prizesIntoBackpack
+            ? putAwayText(backpackRewards.length > 0, sheets.length > 0)
             : lastOpened !== undefined && rewardName(profile, rewards[lastOpened])}
         </p>
       </BoxFrame>

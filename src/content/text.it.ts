@@ -149,6 +149,8 @@ export const TEXT = {
   levelParty: (name: string, level: number) => `${name}, livello ${level}!`,
   openParty: (level: number) => `Livello ${level}! Apri la festa`,
   prizesIntoBackpack: 'I premi vanno nello zaino',
+  sheetIntoDrawer: 'Il foglio va nel cassetto',
+  prizesAndSheetPutAway: 'I premi vanno nello zaino e il foglio nel cassetto',
   openParcel: (number: number) => `Apri il pacchetto ${number}`,
   wonFrame: (name: string) => `Cornice ${name}`,
   wonBackground: (name: string) => `Sfondo ${name}`,
