@@ -122,6 +122,18 @@ describe('PartyScreen', () => {
     expect(played('pop')).toBe(3);
   });
 
+  it('puts the prize in the place of the opened parcel', async () => {
+    const { tap } = renderParty(partyOf(2));
+    const parcel = closedParcel(1);
+    expect(parcel.querySelector('.parcel-picture')).not.toBeNull();
+
+    await tap(parcel);
+
+    expect(parcel.querySelector('.parcel-picture')).toBeNull();
+    expect(parcel.querySelector('.parcel-prize')).not.toBeNull();
+    expect(closedParcel(2).querySelector('.parcel-picture')).not.toBeNull();
+  });
+
   it('shows the play button only when all are open', async () => {
     const { tap } = renderParty(partyOf(2));
 
