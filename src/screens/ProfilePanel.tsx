@@ -78,6 +78,14 @@ export function ProfilePanel({
           <LevelHeader stars={profile.stars} />
         </div>
         <div class="profile-collection">
+          <div class="panel-pair">
+            <ChildButton label={TEXT.myBackpack} onPress={openBackpack}>
+              <Artwork kind="sign" id="backpack" />
+            </ChildButton>
+            <ChildButton label={TEXT.myDrawer} onPress={openDrawer}>
+              <Artwork kind="sign" id="drawer" />
+            </ChildButton>
+          </div>
           <h2 class="profile-heading">{TEXT.myFavourites}</h2>
           <div class="profile-favourites" {...backgroundAttributes(profile.background)}>
             {profile.slots.map((itemId, index) =>
@@ -95,14 +103,6 @@ export function ProfilePanel({
                 </button>
               ),
             )}
-          </div>
-          <div class="panel-pair">
-            <ChildButton label={TEXT.myBackpack} onPress={openBackpack}>
-              <Artwork kind="sign" id="backpack" />
-            </ChildButton>
-            <ChildButton label={TEXT.myDrawer} onPress={openDrawer}>
-              <Artwork kind="sign" id="drawer" />
-            </ChildButton>
           </div>
         </div>
       </div>

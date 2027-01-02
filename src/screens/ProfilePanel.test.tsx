@@ -105,6 +105,14 @@ describe('ProfilePanel', () => {
     expect(onOpenDrawer).toHaveBeenCalledTimes(1);
   });
 
+  it('puts the backpack and the drawer before the favourites, so that short screens show them at once', () => {
+    renderPanel();
+    const labels = screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+    const backpack = labels.indexOf(TEXT.myBackpack);
+
+    expect(labels.slice(backpack, backpack + 3)).toEqual([TEXT.myBackpack, TEXT.myDrawer, ITEM_NAMES.die]);
+  });
+
   it('shows the open door on the way out', () => {
     const door = render(<Icon name="door" />).container.innerHTML;
     renderPanel();
