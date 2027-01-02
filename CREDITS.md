@@ -24,7 +24,7 @@ La configurazione di Vite, TypeScript ed ESLint, il file `publish.json` e il cal
 
 ## Immagini
 
-Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-25 e il 2026-12-29, poi ritagliate con `tools/images/prepare-art.ts`.
+Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-25 e il 2027-01-02, poi ritagliate con `tools/images/prepare-art.ts`.
 
 | Immagine | File |
 | --- | --- |
@@ -78,6 +78,15 @@ Generate con l'intelligenza artificiale (Google Gemini) da Mara tra il 2026-12-2
 | Pozzo | `src/assets/art/figure/well.webp` |
 | Recinto | `src/assets/art/figure/fence.webp` |
 | Zaino | `src/assets/art/sign/backpack.webp` |
+| Cassetto | `src/assets/art/sign/drawer.webp` |
+| Il gatto con il gomitolo (foglio da colorare) | `src/assets/art/sheet/coloring-1.webp` |
+| Il drago e il castello (foglio da colorare) | `src/assets/art/sheet/coloring-2.webp` |
+| Palline al cocco (foglio) | `src/assets/art/sheet/recipe-1.webp` |
+| Yogurt arcobaleno (foglio) | `src/assets/art/sheet/recipe-2.webp` |
+| Il gatto di cartone (foglio) | `src/assets/art/sheet/craft-1.webp` |
+| Il memory di cartone (foglio) | `src/assets/art/sheet/craft-2.webp` |
+| Il sentiero del serpente (foglio) | `src/assets/art/sheet/together-1.webp` |
+| Caccia ai colori (foglio) | `src/assets/art/sheet/together-2.webp` |
 
 Il logo del Lab (`materials/brand/lab-logo.svg`) è ripreso dal sito della stessa autrice.
 
